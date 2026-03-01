@@ -1,6 +1,10 @@
 import Navbar from "@/components/Navbar";
 import JapanMapHero from "@/components/JapanMapHero";
 import VideoCard from "@/components/VideoCard";
+import DiscoveryCategories from "@/components/DiscoveryCategories";
+import TrendingRanking from "@/components/TrendingRanking";
+import PopularCreators from "@/components/PopularCreators";
+import FoodPhotoGrid from "@/components/FoodPhotoGrid";
 import HowItWorks from "@/components/HowItWorks";
 import { Video, Store, ArrowRight, Sparkles } from "lucide-react";
 
@@ -16,11 +20,11 @@ const videos = [
   { image: foodThumb2, title: "外カリ中トロ！絶品たこ焼き", creator: "osaka_gourmet", location: "大阪", views: "8.7万回", saves: "1.4k", tags: ["コスパ良し", "友人とワイワイ"] },
   { image: foodThumb3, title: "至福の抹茶ラテアート", creator: "cafe_lover", location: "京都", views: "5.2万回", saves: "890", tags: ["落ち着いた雰囲気"] },
   { image: foodThumb4, title: "炎の和牛焼肉ショー", creator: "wagyu_king", location: "渋谷", views: "23.1万回", saves: "4.2k", tags: ["デート向き"], trending: true },
-  { image: foodThumb5, title: "映えパフェの裏側を公開", creator: "sweets_diary", location: "原宿", views: "15.8万回", saves: "3.1k", tags: ["一人飲みOK"] },
+  { image: foodThumb5, title: "映えパフェの裏側を公開", creator: "sweets_diary", location: "原宿", views: "15.8万回", saves: "3.1k", tags: ["映える"] },
   { image: foodThumb6, title: "コシが命！手打ちうどん", creator: "udon_artisan", location: "香川", views: "9.4万回", saves: "1.8k", tags: ["隠れ家", "コスパ良し"] },
 ];
 
-const categories = [
+const categoryPills = [
   { label: "🔥 トレンド", active: true },
   { label: "🍣 寿司", active: false },
   { label: "🍜 ラーメン", active: false },
@@ -50,6 +54,9 @@ const Index = () => {
         </div>
       </div>
 
+      {/* Discovery Categories (Denmoku-style) */}
+      <DiscoveryCategories />
+
       {/* Trending Videos Section */}
       <section className="px-6 md:px-12 lg:px-20 py-16">
         <div className="flex items-center justify-between mb-6">
@@ -63,7 +70,7 @@ const Index = () => {
 
         {/* Category pills */}
         <div className="flex gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide">
-          {categories.map((cat, i) => (
+          {categoryPills.map((cat, i) => (
             <button
               key={i}
               className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all ${
@@ -84,6 +91,15 @@ const Index = () => {
           ))}
         </div>
       </section>
+
+      {/* Trending Ranking */}
+      <TrendingRanking />
+
+      {/* Popular Creators */}
+      <PopularCreators />
+
+      {/* Food Photo Grid */}
+      <FoodPhotoGrid />
 
       {/* How It Works / Platform Value */}
       <HowItWorks />
@@ -109,7 +125,6 @@ const Index = () => {
             <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
               動画制作で収益を得て、お店とつながる。
             </p>
-            {/* Steps */}
             <div className="flex items-center gap-2 mb-6 text-xs text-muted-foreground">
               <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary font-medium">登録</span>
               <ArrowRight className="w-3 h-3" />
@@ -131,7 +146,6 @@ const Index = () => {
             <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
               来店型の動画で魅力を自然に発信。
             </p>
-            {/* Steps */}
             <div className="flex items-center gap-2 mb-6 text-xs text-muted-foreground">
               <span className="px-2.5 py-1 rounded-full bg-success/10 text-success font-medium">登録</span>
               <ArrowRight className="w-3 h-3" />
