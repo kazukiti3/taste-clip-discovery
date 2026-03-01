@@ -6,10 +6,11 @@ interface VideoCardProps {
   creator: string;
   location: string;
   views: string;
+  tags?: string[];
   delay?: number;
 }
 
-const VideoCard = ({ image, title, creator, location, views, delay = 0 }: VideoCardProps) => {
+const VideoCard = ({ image, title, creator, location, views, tags = [], delay = 0 }: VideoCardProps) => {
   return (
     <div
       className="group relative rounded-xl overflow-hidden bg-card border border-border card-shadow cursor-pointer opacity-0 animate-fade-up hover:shadow-lg transition-shadow duration-300"
@@ -36,6 +37,17 @@ const VideoCard = ({ image, title, creator, location, views, delay = 0 }: VideoC
         <button className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
           <Heart className="w-5 h-5 text-card hover:text-primary transition-colors" />
         </button>
+
+        {/* Discovery tags */}
+        {tags.length > 0 && (
+          <div className="absolute top-3 left-3 flex flex-col gap-1">
+            {tags.slice(0, 2).map((tag) => (
+              <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-card/80 backdrop-blur-sm text-foreground font-medium shadow-sm">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Duration badge */}
         <span className="absolute bottom-14 right-3 text-xs bg-foreground/60 backdrop-blur-sm px-2 py-0.5 rounded text-card">
