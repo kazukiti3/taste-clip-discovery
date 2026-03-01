@@ -19,7 +19,7 @@ const allPhotos = [...photos, ...photos];
 
 const FoodPhotoGrid = () => {
   return (
-    <section className="py-16 section-dark overflow-hidden">
+    <section id="food-grid" className="py-16 section-dark overflow-hidden">
       <div className="text-center mb-10 px-6">
         <h2 className="text-3xl md:text-4xl font-black text-card tracking-tight">
           📸 今日の<span className="text-accent">おすすめ</span>
