@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    --background: 40 33% 98%;
+    --background: 42 40% 97%;
     --foreground: 20 20% 15%;
 
     --card: 0 0% 100%;
@@ -15,43 +15,52 @@
     --popover: 0 0% 100%;
     --popover-foreground: 20 20% 15%;
 
-    --primary: 15 85% 55%;
+    --primary: 14 80% 52%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 40 30% 93%;
+    --secondary: 42 45% 92%;
     --secondary-foreground: 20 20% 25%;
 
-    --muted: 40 20% 94%;
-    --muted-foreground: 20 10% 50%;
+    --muted: 40 25% 94%;
+    --muted-foreground: 20 10% 48%;
 
-    --accent: 35 95% 55%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 45 90% 55%;
+    --accent-foreground: 25 40% 18%;
+
+    --success: 145 55% 42%;
+    --success-foreground: 0 0% 100%;
+
+    --warm-red: 5 72% 58%;
+    --warm-red-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 15% 90%;
-    --input: 30 15% 90%;
-    --ring: 15 85% 55%;
+    --border: 35 20% 90%;
+    --input: 35 20% 90%;
+    --ring: 14 80% 52%;
 
     --radius: 0.75rem;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 20 20% 15%;
-    --sidebar-primary: 15 85% 55%;
+    --sidebar-primary: 14 80% 52%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 40 30% 95%;
+    --sidebar-accent: 42 45% 95%;
     --sidebar-accent-foreground: 20 20% 25%;
-    --sidebar-border: 30 15% 90%;
-    --sidebar-ring: 15 85% 55%;
+    --sidebar-border: 35 20% 90%;
+    --sidebar-ring: 14 80% 52%;
 
     /* Custom tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(15, 85%, 55%), hsl(35, 95%, 55%));
-    --gradient-card: linear-gradient(145deg, hsla(15, 85%, 55%, 0.06), hsla(35, 95%, 55%, 0.03));
-    --shadow-glow: 0 0 30px hsla(15, 85%, 55%, 0.12);
+    --gradient-primary: linear-gradient(135deg, hsl(14, 80%, 52%), hsl(45, 90%, 55%));
+    --gradient-warm: linear-gradient(135deg, hsl(14, 80%, 52%), hsl(5, 72%, 58%));
+    --gradient-fresh: linear-gradient(135deg, hsl(145, 55%, 42%), hsl(45, 90%, 55%));
+    --gradient-card: linear-gradient(145deg, hsla(14, 80%, 52%, 0.05), hsla(45, 90%, 55%, 0.03));
+    --shadow-glow: 0 0 30px hsla(14, 80%, 52%, 0.12);
+    --shadow-warm: 0 8px 32px hsla(14, 80%, 52%, 0.1);
     --shadow-card: 0 4px 24px hsla(20, 20%, 15%, 0.06);
-    --map-bg: 40 25% 96%;
-    --pin-hover: 15 85% 55%;
+    --map-bg: 42 30% 96%;
+    --pin-hover: 14 80% 52%;
   }
 }
 
@@ -72,6 +81,16 @@
     background-image: var(--gradient-primary);
   }
 
+  .text-gradient-warm {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-warm);
+  }
+
+  .text-gradient-fresh {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-fresh);
+  }
+
   .card-glow {
     box-shadow: var(--shadow-glow);
   }
@@ -80,7 +99,15 @@
     box-shadow: var(--shadow-card);
   }
 
+  .shadow-warm {
+    box-shadow: var(--shadow-warm);
+  }
+
   .glass {
     @apply bg-card/80 backdrop-blur-xl border border-border/50;
+  }
+
+  .bg-gradient-warm {
+    background-image: var(--gradient-primary);
   }
 }

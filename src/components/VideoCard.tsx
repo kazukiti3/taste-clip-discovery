@@ -1,4 +1,4 @@
-import { Play, MapPin, Heart } from "lucide-react";
+import { Play, MapPin, Heart, Bookmark } from "lucide-react";
 
 interface VideoCardProps {
   image: string;
@@ -6,14 +6,16 @@ interface VideoCardProps {
   creator: string;
   location: string;
   views: string;
+  saves?: string;
   tags?: string[];
+  trending?: boolean;
   delay?: number;
 }
 
-const VideoCard = ({ image, title, creator, location, views, tags = [], delay = 0 }: VideoCardProps) => {
+const VideoCard = ({ image, title, creator, location, views, saves, tags = [], trending = false, delay = 0 }: VideoCardProps) => {
   return (
     <div
-      className="group relative rounded-xl overflow-hidden bg-card border border-border card-shadow cursor-pointer opacity-0 animate-fade-up hover:shadow-lg transition-shadow duration-300"
+      className="group relative rounded-2xl overflow-hidden bg-card border border-border card-shadow cursor-pointer opacity-0 animate-fade-up hover:shadow-lg transition-all duration-300"
       style={{ animationDelay: `${delay}ms` }}
     >
       {/* Thumbnail */}
@@ -33,14 +35,24 @@ const VideoCard = ({ image, title, creator, location, views, tags = [], delay = 
           </div>
         </div>
 
-        {/* Like button */}
-        <button className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-          <Heart className="w-5 h-5 text-card hover:text-primary transition-colors" />
-        </button>
+        {/* Actions */}
+        <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button className="w-8 h-8 rounded-full bg-card/70 backdrop-blur-sm flex items-center justify-center hover:bg-card transition-colors">
+            <Heart className="w-4 h-4 text-foreground" />
+          </button>
+          <button className="w-8 h-8 rounded-full bg-card/70 backdrop-blur-sm flex items-center justify-center hover:bg-card transition-colors">
+            <Bookmark className="w-4 h-4 text-foreground" />
+          </button>
+        </div>
 
         {/* Discovery tags */}
         {tags.length > 0 && (
           <div className="absolute top-3 left-3 flex flex-col gap-1">
+            {trending && (
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-warm-red/90 text-warm-red-foreground font-bold shadow-sm">
+                🔥 Trending
+              </span>
+            )}
             {tags.slice(0, 2).map((tag) => (
               <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-card/80 backdrop-blur-sm text-foreground font-medium shadow-sm">
                 {tag}
@@ -66,6 +78,12 @@ const VideoCard = ({ image, title, creator, location, views, tags = [], delay = 
           </span>
           <span>•</span>
           <span>{views}</span>
+          {saves && (
+            <>
+              <span>•</span>
+              <span>💾 {saves}</span>
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -42,6 +42,14 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        "warm-red": {
+          DEFAULT: "hsl(var(--warm-red))",
+          foreground: "hsl(var(--warm-red-foreground))",
+        },
         popover: {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
@@ -88,8 +96,12 @@ export default {
           "100%": { opacity: "1", transform: "scale(1)" },
         },
         "pulse-glow": {
-          "0%, 100%": { boxShadow: "0 0 20px hsla(30, 90%, 55%, 0.1)" },
-          "50%": { boxShadow: "0 0 40px hsla(30, 90%, 55%, 0.25)" },
+          "0%, 100%": { boxShadow: "0 0 20px hsla(14, 80%, 52%, 0.1)" },
+          "50%": { boxShadow: "0 0 40px hsla(14, 80%, 52%, 0.25)" },
+        },
+        "float": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
         },
       },
       animation: {
@@ -99,6 +111,7 @@ export default {
         "fade-in": "fade-in 0.5s ease-out forwards",
         "scale-in": "scale-in 0.4s ease-out forwards",
         "pulse-glow": "pulse-glow 3s ease-in-out infinite",
+        "float": "float 4s ease-in-out infinite",
       },
     },
   },
