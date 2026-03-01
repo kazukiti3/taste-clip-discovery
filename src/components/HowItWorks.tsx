@@ -1,6 +1,6 @@
 const HowItWorks = () => {
   return (
-    <section className="px-6 md:px-12 lg:px-20 py-20 section-cream">
+    <section id="how-it-works" className="px-6 md:px-12 lg:px-20 py-20 section-cream">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-black text-primary tracking-tight">
           動画が資産になり、<span className="text-accent">人が集まる。</span>

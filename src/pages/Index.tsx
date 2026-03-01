@@ -56,7 +56,7 @@ const Index = () => {
       <DiscoveryCategories />
 
       {/* Trending Videos Section */}
-      <section className="px-6 md:px-12 lg:px-20 py-16 section-cream">
+      <section id="trending-videos" className="px-6 md:px-12 lg:px-20 py-16 section-cream">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-3xl md:text-4xl font-black text-primary tracking-tight">
             今<span className="text-accent">話題</span>の動画
@@ -103,7 +103,7 @@ const Index = () => {
       <HowItWorks />
 
       {/* Join Section */}
-      <section className="px-6 md:px-12 lg:px-20 py-20">
+      <section id="join-section" className="px-6 md:px-12 lg:px-20 py-20">
         <div className="text-center mb-10">
           <h2 className="text-4xl md:text-5xl font-black text-primary tracking-tight">
             あなたも<span className="text-accent">TasteClip</span>に参加しよう

@@ -38,7 +38,7 @@ const RankBadge = ({ rank }: { rank: number }) => {
 
 const TrendingRanking = () => {
   return (
-    <section className="px-6 md:px-12 lg:px-20 py-16 section-cream">
+    <section id="trending-ranking" className="px-6 md:px-12 lg:px-20 py-16 section-cream">
       <div className="text-center mb-10">
         <h2 className="text-3xl md:text-4xl font-black text-primary tracking-tight">
           🔥 今<span className="text-accent">バズっている</span>グルメ

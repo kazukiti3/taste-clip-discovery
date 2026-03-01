@@ -16,7 +16,7 @@ const creators = [
 
 const PopularCreators = () => {
   return (
-    <section className="px-6 md:px-12 lg:px-20 py-16">
+    <section id="popular-creators" className="px-6 md:px-12 lg:px-20 py-16">
       <div className="text-center mb-10">
         <h2 className="text-3xl md:text-4xl font-black text-primary tracking-tight">
           👤 注目の<span className="text-accent">クリエイター</span>
