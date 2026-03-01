@@ -1,7 +1,6 @@
 import Navbar from "@/components/Navbar";
-import HeroSection from "@/components/HeroSection";
+import JapanMapHero from "@/components/JapanMapHero";
 import VideoCard from "@/components/VideoCard";
-import MapDiscoverySection from "@/components/MapDiscoverySection";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
@@ -33,7 +32,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <HeroSection />
+      <JapanMapHero />
 
       {/* Trending Videos Section */}
       <section className="px-6 md:px-12 lg:px-20 py-16">
@@ -53,7 +52,7 @@ const Index = () => {
               key={i}
               className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 cat.active
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary text-primary-foreground shadow-md"
                   : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
               }`}
             >
@@ -70,15 +69,9 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Map Discovery */}
-      <MapDiscoverySection />
-
       {/* CTA Section */}
       <section className="px-6 md:px-12 lg:px-20 py-20">
-        <div className="relative rounded-2xl overflow-hidden p-12 md:p-16 text-center" style={{
-          background: 'linear-gradient(135deg, hsla(30, 90%, 55%, 0.15), hsla(15, 85%, 50%, 0.08))',
-        }}>
-          <div className="absolute inset-0 border border-primary/20 rounded-2xl" />
+        <div className="relative rounded-2xl overflow-hidden p-12 md:p-16 text-center bg-primary/5 border border-primary/15">
           <h2 className="text-3xl md:text-4xl font-black text-foreground mb-4 opacity-0 animate-fade-up" style={{ animationDelay: '100ms' }}>
             あなたの<span className="text-gradient">味覚体験</span>をシェアしよう
           </h2>
@@ -86,7 +79,7 @@ const Index = () => {
             フードクリエイターとして参加して、お気に入りのレストランを動画で紹介しよう
           </p>
           <div className="flex items-center justify-center gap-4">
-            <button className="bg-primary text-primary-foreground px-8 py-3 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all">
+            <button className="bg-primary text-primary-foreground px-8 py-3 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all shadow-md">
               クリエイター登録
             </button>
             <button className="bg-secondary text-secondary-foreground px-8 py-3 rounded-xl text-sm font-semibold hover:bg-secondary/80 transition-all">
