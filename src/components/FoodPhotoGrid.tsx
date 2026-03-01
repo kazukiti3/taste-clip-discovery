@@ -1,4 +1,3 @@
-import { Camera } from "lucide-react";
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
 import foodThumb3 from "@/assets/food-thumb-3.jpg";
@@ -15,42 +14,39 @@ const photos = [
   { image: foodThumb6, label: "手打ちうどん", location: "香川" },
 ];
 
+// Duplicate for seamless scroll
+const allPhotos = [...photos, ...photos];
+
 const FoodPhotoGrid = () => {
   return (
-    <section className="px-6 md:px-12 lg:px-20 py-16">
-      <div className="text-center mb-10">
-        <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full bg-accent/15 border border-accent/25">
-          <Camera className="w-3.5 h-3.5 text-accent-foreground" />
-          <span className="text-xs font-medium text-accent-foreground">今日のおすすめ</span>
-        </div>
-        <h2 className="text-2xl md:text-3xl font-black text-foreground">
-          見るだけで<span className="text-gradient-warm">お腹が減る</span>
+    <section className="py-16 section-dark overflow-hidden">
+      <div className="text-center mb-10 px-6">
+        <h2 className="text-3xl md:text-4xl font-black text-card tracking-tight">
+          📸 今日の<span className="text-accent">おすすめ</span>
         </h2>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-4xl mx-auto">
-        {photos.map((p, i) => (
-          <div
-            key={i}
-            className={`relative rounded-2xl overflow-hidden group cursor-pointer opacity-0 animate-fade-up ${
-              i === 0 ? "md:row-span-2" : ""
-            }`}
-            style={{ animationDelay: `${i * 80}ms` }}
-          >
-            <div className={`${i === 0 ? "aspect-[3/4] md:aspect-auto md:h-full" : "aspect-square"}`}>
+      {/* Auto-scrolling strip */}
+      <div className="relative">
+        <div className="flex gap-4 animate-scroll-strip" style={{ width: 'max-content' }}>
+          {allPhotos.map((p, i) => (
+            <div
+              key={i}
+              className="relative w-64 h-80 rounded-2xl overflow-hidden flex-shrink-0 group cursor-pointer"
+            >
               <img
                 src={p.image}
                 alt={p.label}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-2 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                <p className="text-base font-black text-card">{p.label}</p>
+                <p className="text-sm text-card/80 font-medium">📍 {p.location}</p>
+              </div>
             </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-foreground/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-2 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-300">
-              <p className="text-sm font-bold text-card">{p.label}</p>
-              <p className="text-xs text-card/80">📍 {p.location}</p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );
