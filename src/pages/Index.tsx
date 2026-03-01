@@ -7,6 +7,8 @@ import PopularCreators from "@/components/PopularCreators";
 import FoodPhotoGrid from "@/components/FoodPhotoGrid";
 import HowItWorks from "@/components/HowItWorks";
 import { Video, Store, ArrowRight, Sparkles } from "lucide-react";
+import { useState } from "react";
+import RegistrationModal from "@/components/RegistrationModal";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
@@ -35,6 +37,8 @@ const categoryPills = [
 ];
 
 const Index = () => {
+  const [regModal, setRegModal] = useState<{ open: boolean; type: "creator" | "restaurant" }>({ open: false, type: "creator" });
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -125,7 +129,7 @@ const Index = () => {
               <ArrowRight className="w-3 h-3" />
               <span className="px-3 py-1 rounded-full bg-accent text-accent-foreground">コラボ</span>
             </div>
-            <button className="bg-primary text-primary-foreground px-8 py-3 rounded-full text-sm font-black hover:bg-primary/90 transition-all shadow-bold w-full uppercase tracking-wide">
+            <button onClick={() => setRegModal({ open: true, type: "creator" })} className="bg-primary text-primary-foreground px-8 py-3 rounded-full text-sm font-black hover:bg-primary/90 transition-all shadow-bold w-full uppercase tracking-wide">
               クリエイター登録
             </button>
           </div>
@@ -144,7 +148,7 @@ const Index = () => {
               <ArrowRight className="w-3 h-3" />
               <span className="px-3 py-1 rounded-full bg-success text-success-foreground">マッチ</span>
             </div>
-            <button className="bg-success text-success-foreground px-8 py-3 rounded-full text-sm font-black hover:bg-success/90 transition-all shadow-bold w-full uppercase tracking-wide">
+            <button onClick={() => setRegModal({ open: true, type: "restaurant" })} className="bg-success text-success-foreground px-8 py-3 rounded-full text-sm font-black hover:bg-success/90 transition-all shadow-bold w-full uppercase tracking-wide">
               レストラン登録
             </button>
           </div>
@@ -172,6 +176,12 @@ const Index = () => {
           <p className="text-xs text-card/60 font-medium">© 2026 TasteClip. All rights reserved.</p>
         </div>
       </footer>
+
+      <RegistrationModal
+        open={regModal.open}
+        onOpenChange={(open) => setRegModal((prev) => ({ ...prev, open }))}
+        type={regModal.type}
+      />
     </div>
   );
 };
