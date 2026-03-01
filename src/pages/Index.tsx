@@ -41,29 +41,27 @@ const Index = () => {
       <JapanMapHero />
 
       {/* Activity signal */}
-      <div className="px-6 md:px-12 lg:px-20 -mt-2 mb-4">
-        <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success/8 border border-success/15">
-            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-            本日 3件の動画が追加されました
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent/10 border border-accent/20">
-            <Sparkles className="w-3 h-3 text-accent" />
-            今週 12店舗が参加しました
-          </span>
-        </div>
+      <div className="px-6 md:px-12 lg:px-20 py-4 flex items-center justify-center gap-4 text-sm font-bold text-primary">
+        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10">
+          <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+          本日 3件の動画が追加されました
+        </span>
+        <span className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10">
+          <Sparkles className="w-3.5 h-3.5 text-accent" />
+          今週 12店舗が参加しました
+        </span>
       </div>
 
-      {/* Discovery Categories (Denmoku-style) */}
+      {/* Discovery Categories */}
       <DiscoveryCategories />
 
       {/* Trending Videos Section */}
-      <section className="px-6 md:px-12 lg:px-20 py-16">
+      <section className="px-6 md:px-12 lg:px-20 py-16 section-cream">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-            今<span className="text-gradient">話題</span>の動画
+          <h2 className="text-3xl md:text-4xl font-black text-primary tracking-tight">
+            今<span className="text-accent">話題</span>の動画
           </h2>
-          <a href="#" className="text-sm text-primary hover:text-primary/80 transition-colors font-medium">
+          <a href="#" className="text-sm text-primary font-bold hover:text-accent transition-colors uppercase tracking-wide">
             すべて見る →
           </a>
         </div>
@@ -73,10 +71,10 @@ const Index = () => {
           {categoryPills.map((cat, i) => (
             <button
               key={i}
-              className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-all ${
+              className={`whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
                 cat.active
-                  ? "bg-primary text-primary-foreground shadow-md"
-                  : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                  ? "bg-primary text-primary-foreground shadow-bold"
+                  : "bg-card text-card-foreground hover:bg-card/80 shadow-sm"
               }`}
             >
               {cat.label}
@@ -101,59 +99,52 @@ const Index = () => {
       {/* Food Photo Grid */}
       <FoodPhotoGrid />
 
-      {/* How It Works / Platform Value */}
+      {/* How It Works */}
       <HowItWorks />
 
-      {/* Participation Section */}
+      {/* Join Section */}
       <section className="px-6 md:px-12 lg:px-20 py-20">
         <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-black text-foreground">
-            あなたも<span className="text-gradient">TasteClip</span>に参加しよう
+          <h2 className="text-4xl md:text-5xl font-black text-primary tracking-tight">
+            あなたも<span className="text-accent">TasteClip</span>に参加しよう
           </h2>
-          <p className="text-muted-foreground mt-2 text-sm max-w-md mx-auto">
-            クリエイターとして動画を発信するか、レストランとして魅力を届けるか。あなたに合った方法で始めましょう。
-          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
           {/* Creator CTA */}
-          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-accent/5 p-8 hover:shadow-warm transition-all duration-300">
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-5">
-              <Video className="w-6 h-6 text-primary" />
-            </div>
-            <h3 className="text-lg font-bold text-foreground mb-2">クリエイターとして参加</h3>
-            <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
+          <div className="rounded-2xl bg-card p-8 shadow-bold hover:-translate-y-1 transition-all duration-300">
+            <div className="text-4xl mb-4">🎬</div>
+            <h3 className="text-xl font-black text-card-foreground mb-2">クリエイターとして参加</h3>
+            <p className="text-sm text-card-foreground/60 mb-4 leading-relaxed font-medium">
               動画制作で収益を得て、お店とつながる。
             </p>
-            <div className="flex items-center gap-2 mb-6 text-xs text-muted-foreground">
-              <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary font-medium">登録</span>
+            <div className="flex items-center gap-2 mb-6 text-xs text-card-foreground/60 font-bold">
+              <span className="px-3 py-1 rounded-full bg-accent text-accent-foreground">登録</span>
               <ArrowRight className="w-3 h-3" />
-              <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary font-medium">動画を投稿</span>
+              <span className="px-3 py-1 rounded-full bg-accent text-accent-foreground">動画を投稿</span>
               <ArrowRight className="w-3 h-3" />
-              <span className="px-2.5 py-1 rounded-full bg-primary/10 text-primary font-medium">お店とコラボ</span>
+              <span className="px-3 py-1 rounded-full bg-accent text-accent-foreground">コラボ</span>
             </div>
-            <button className="bg-primary text-primary-foreground px-8 py-3 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-all shadow-md w-full">
+            <button className="bg-primary text-primary-foreground px-8 py-3 rounded-full text-sm font-black hover:bg-primary/90 transition-all shadow-bold w-full uppercase tracking-wide">
               クリエイター登録
             </button>
           </div>
 
           {/* Restaurant CTA */}
-          <div className="rounded-2xl border border-success/20 bg-gradient-to-br from-success/5 to-accent/5 p-8 hover:shadow-warm transition-all duration-300">
-            <div className="w-14 h-14 rounded-2xl bg-success/10 flex items-center justify-center mb-5">
-              <Store className="w-6 h-6 text-success" />
-            </div>
-            <h3 className="text-lg font-bold text-foreground mb-2">飲食店として参加</h3>
-            <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
+          <div className="rounded-2xl bg-card p-8 shadow-bold hover:-translate-y-1 transition-all duration-300">
+            <div className="text-4xl mb-4">🍽️</div>
+            <h3 className="text-xl font-black text-card-foreground mb-2">飲食店として参加</h3>
+            <p className="text-sm text-card-foreground/60 mb-4 leading-relaxed font-medium">
               来店型の動画で魅力を自然に発信。
             </p>
-            <div className="flex items-center gap-2 mb-6 text-xs text-muted-foreground">
-              <span className="px-2.5 py-1 rounded-full bg-success/10 text-success font-medium">登録</span>
+            <div className="flex items-center gap-2 mb-6 text-xs text-card-foreground/60 font-bold">
+              <span className="px-3 py-1 rounded-full bg-success text-success-foreground">登録</span>
               <ArrowRight className="w-3 h-3" />
-              <span className="px-2.5 py-1 rounded-full bg-success/10 text-success font-medium">店ページ作成</span>
+              <span className="px-3 py-1 rounded-full bg-success text-success-foreground">店ページ作成</span>
               <ArrowRight className="w-3 h-3" />
-              <span className="px-2.5 py-1 rounded-full bg-success/10 text-success font-medium">クリエイターとマッチ</span>
+              <span className="px-3 py-1 rounded-full bg-success text-success-foreground">マッチ</span>
             </div>
-            <button className="bg-success text-success-foreground px-8 py-3 rounded-xl text-sm font-semibold hover:bg-success/90 transition-all shadow-md w-full">
+            <button className="bg-success text-success-foreground px-8 py-3 rounded-full text-sm font-black hover:bg-success/90 transition-all shadow-bold w-full uppercase tracking-wide">
               レストラン登録
             </button>
           </div>
@@ -161,24 +152,24 @@ const Index = () => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border px-6 md:px-12 lg:px-20 py-10">
+      <footer className="section-dark px-6 md:px-12 lg:px-20 py-10">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded bg-primary flex items-center justify-center">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" className="text-primary-foreground">
-                <path d="M8 5v14l11-7z" fill="currentColor" />
+            <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M8 5v14l11-7z" fill="currentColor" className="text-accent-foreground" />
               </svg>
             </div>
-            <span className="text-sm font-bold text-foreground">
-              Taste<span className="text-primary">Clip</span>
+            <span className="text-sm font-black text-card tracking-tight">
+              Taste<span className="text-accent">Clip</span>
             </span>
           </div>
-          <div className="flex items-center gap-6 text-xs text-muted-foreground">
-            <a href="#" className="hover:text-foreground transition-colors">利用規約</a>
-            <a href="#" className="hover:text-foreground transition-colors">プライバシー</a>
-            <a href="#" className="hover:text-foreground transition-colors">お問い合わせ</a>
+          <div className="flex items-center gap-6 text-xs text-card/60 font-medium">
+            <a href="#" className="hover:text-card transition-colors">利用規約</a>
+            <a href="#" className="hover:text-card transition-colors">プライバシー</a>
+            <a href="#" className="hover:text-card transition-colors">お問い合わせ</a>
           </div>
-          <p className="text-xs text-muted-foreground">© 2026 TasteClip. All rights reserved.</p>
+          <p className="text-xs text-card/60 font-medium">© 2026 TasteClip. All rights reserved.</p>
         </div>
       </footer>
     </div>
