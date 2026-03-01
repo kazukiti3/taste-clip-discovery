@@ -1,8 +1,8 @@
-import { Search, Menu, User } from "lucide-react";
+import { Search, Menu } from "lucide-react";
 
 const Navbar = () => {
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 glass">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-lg border-b border-border">
       <div className="flex items-center justify-between px-6 md:px-12 lg:px-20 h-16">
         {/* Logo */}
         <div className="flex items-center gap-2">
@@ -27,7 +27,7 @@ const Navbar = () => {
         {/* Right side */}
         <div className="flex items-center gap-3">
           <button className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-secondary transition-colors">
-            <Search className="w-4.5 h-4.5 text-muted-foreground" />
+            <Search className="w-4 h-4 text-muted-foreground" />
           </button>
           <button className="hidden md:flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
             ログイン
