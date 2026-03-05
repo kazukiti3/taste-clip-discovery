@@ -215,7 +215,7 @@ const VisitorTab = () => {
 
             {/* RIGHT: Map */}
             <div className="rounded-xl overflow-hidden shadow-soft border border-border min-h-[300px] lg:min-h-0">
-              <AreaMap areaId={selectedArea} restaurants={mapRestaurants} />
+              <AreaMap areaId={selectedArea} />
             </div>
           </div>
         </div>
