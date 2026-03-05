@@ -1,4 +1,4 @@
-import { Search, MapPin, Play, TrendingUp, Star, Grid3X3, Map, ExternalLink, ChevronRight } from "lucide-react";
+import { Search, MapPin, Plug, Armchair, Plane, Luggage, Clock, TrendingUp, Star, ChevronRight, Utensils, Coffee, Beer, Wine, Flame, Eye, Sparkles, Moon, Wifi, Baby, Dog, CreditCard, Users } from "lucide-react";
 import { useState } from "react";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
@@ -8,233 +8,333 @@ import foodThumb4 from "@/assets/food-thumb-4.jpg";
 import foodThumb5 from "@/assets/food-thumb-5.jpg";
 import foodThumb6 from "@/assets/food-thumb-6.jpg";
 
-const regions = ["All", "Tokyo", "Osaka", "Kyoto", "Fukuoka", "Hokkaido", "Okinawa"];
-const categories = ["All", "Ramen", "Sushi", "Izakaya", "Street Food", "Hidden Gems", "Sweets"];
-const sortOptions = ["Trending", "Most Viewed", "Editor Picks", "Only-in-Japan"];
-
-const videos = [
-  { image: foodThumb1, title: "Master Sushi Chef's Omakase", creator: "sushi_master", location: "Ginza, Tokyo", views: "123K", tags: ["Sushi", "Date Night"], trending: true },
-  { image: foodThumb2, title: "Crispy Takoyaki Street Food", creator: "osaka_gourmet", location: "Dotonbori, Osaka", views: "87K", tags: ["Street Food", "Budget"], trending: false },
-  { image: foodThumb3, title: "Matcha Latte Art Perfection", creator: "cafe_lover", location: "Arashiyama, Kyoto", views: "52K", tags: ["Cafe", "Aesthetic"], trending: false },
-  { image: foodThumb4, title: "Wagyu Flame Show Experience", creator: "wagyu_king", location: "Shibuya, Tokyo", views: "231K", tags: ["Wagyu", "Experience"], trending: true },
-  { image: foodThumb5, title: "Hidden Parfait Paradise", creator: "sweets_diary", location: "Harajuku, Tokyo", views: "158K", tags: ["Sweets", "Instagram"], trending: false },
-  { image: foodThumb6, title: "Hand-Made Udon Mastery", creator: "udon_artisan", location: "Takamatsu, Kagawa", views: "94K", tags: ["Udon", "Hidden Gem"], trending: true },
+const areas = [
+  { id: "haneda", label: "羽田空港", active: true },
+  { id: "aomono", label: "青物横丁", active: false },
+  { id: "oimachi", label: "大井町", active: false },
+  { id: "oimachi-izakaya", label: "大井町横丁", active: false },
 ];
 
-const rankings = [
-  { rank: 1, title: "Tsukiji Outer Market Sushi", area: "Tokyo", views: "450K" },
-  { rank: 2, title: "Ichiran Ramen Experience", area: "Fukuoka", views: "380K" },
-  { rank: 3, title: "Kobe Wagyu Teppanyaki", area: "Kobe", views: "320K" },
-  { rank: 4, title: "Nishiki Market Street Food", area: "Kyoto", views: "290K" },
-  { rank: 5, title: "Hakata Yatai Night Stalls", area: "Fukuoka", views: "275K" },
+const restaurants = [
+  {
+    id: 1, name: "空港食堂 天空", image: foodThumb1, area: "第1ターミナル 3F",
+    distance: "徒歩2分", tags: ["和食", "定食"], rating: 4.5, reviews: 128,
+    features: ["plug", "spacious", "runway", "suitcase"],
+    description: "滑走路を眺めながら楽しめる本格和食。到着後のランチに最適。",
+    price: "¥1,200〜", hasVideo: true,
+  },
+  {
+    id: 2, name: "麺屋 翔", image: foodThumb2, area: "第2ターミナル B1F",
+    distance: "徒歩5分", tags: ["ラーメン", "つけ麺"], rating: 4.3, reviews: 256,
+    features: ["suitcase", "nearby"],
+    description: "濃厚豚骨スープが自慢の人気ラーメン店。回転が速く待ち時間少なめ。",
+    price: "¥950〜", hasVideo: true,
+  },
+  {
+    id: 3, name: "カフェ＆バー HANEDA", image: foodThumb3, area: "国際線ターミナル 4F",
+    distance: "徒歩3分", tags: ["カフェ", "スイーツ"], rating: 4.7, reviews: 89,
+    features: ["plug", "spacious", "runway"],
+    description: "抹茶ラテとパンケーキが人気。搭乗前のゆったりした時間に。",
+    price: "¥800〜", hasVideo: false,
+  },
+  {
+    id: 4, name: "寿司処 羽田鮨", image: foodThumb4, area: "第1ターミナル 4F",
+    distance: "徒歩4分", tags: ["寿司", "海鮮"], rating: 4.8, reviews: 342,
+    features: ["spacious"],
+    description: "築地直送のネタを使った本格江戸前寿司。ランチセットがお得。",
+    price: "¥2,500〜", hasVideo: true,
+  },
+  {
+    id: 5, name: "天丼 金子半之助", image: foodThumb5, area: "第2ターミナル 3F",
+    distance: "徒歩3分", tags: ["天ぷら", "丼"], rating: 4.6, reviews: 198,
+    features: ["suitcase", "nearby"],
+    description: "サクサクの天丼が大人気。行列必至の名店が空港にも。",
+    price: "¥1,100〜", hasVideo: true,
+  },
+  {
+    id: 6, name: "炭火焼肉 空", image: foodThumb6, area: "国際線ターミナル 3F",
+    distance: "徒歩6分", tags: ["焼肉", "肉料理"], rating: 4.4, reviews: 167,
+    features: ["spacious", "runway"],
+    description: "A5ランク和牛を空港で堪能。出発前の贅沢ランチにぴったり。",
+    price: "¥3,000〜", hasVideo: false,
+  },
+];
+
+const featureIcons: Record<string, { icon: typeof Plug; label: string }> = {
+  plug: { icon: Plug, label: "電源あり" },
+  spacious: { icon: Armchair, label: "広々席" },
+  runway: { icon: Plane, label: "滑走路ビュー" },
+  suitcase: { icon: Luggage, label: "荷物OK" },
+  nearby: { icon: MapPin, label: "すぐ近く" },
+};
+
+const rankingSections = [
+  { title: "🟢 今すぐ入れるお店", emoji: "🟢", restaurants: ["カフェ＆バー HANEDA", "麺屋 翔", "天丼 金子半之助", "空港食堂 天空"] },
+  { title: "⭐ 空港スタッフおすすめ", emoji: "⭐", restaurants: ["寿司処 羽田鮨", "空港食堂 天空", "炭火焼肉 空", "カフェ＆バー HANEDA"] },
+  { title: "🔌 電源が使えるお店", emoji: "🔌", restaurants: ["カフェ＆バー HANEDA", "空港食堂 天空"] },
+  { title: "🔥 みんなが選ぶ美味しいお店", emoji: "🔥", restaurants: ["寿司処 羽田鮨", "天丼 金子半之助", "麺屋 翔", "炭火焼肉 空", "空港食堂 天空"] },
+];
+
+const campaigns = [
+  { title: "🌸 春の新生活キャンペーン", desc: "新しい門出を美味しい食事で祝おう", color: "bg-pink-50 border-pink-200" },
+  { title: "✈️ 羽田空港グルメガイド", desc: "空港スタッフ100人に聞いたベスト10", color: "bg-blue-50 border-blue-200" },
+  { title: "🏮 大井町横丁特集", desc: "サラリーマンの聖地を動画で巡る", color: "bg-amber-50 border-amber-200" },
+  { title: "🆕 新規オープンのお店", desc: "今月オープンした注目店をチェック", color: "bg-green-50 border-green-200" },
+];
+
+const genres = [
+  { icon: Beer, label: "居酒屋", count: 24 },
+  { icon: Utensils, label: "ラーメン", count: 18 },
+  { icon: Coffee, label: "カフェ", count: 15 },
+  { icon: Wine, label: "バー", count: 12 },
+  { icon: Flame, label: "焼肉", count: 9 },
+  { icon: Utensils, label: "寿司", count: 14 },
+  { icon: Utensils, label: "定食", count: 11 },
+  { icon: Utensils, label: "カレー", count: 8 },
+];
+
+const featureFilters = [
+  { icon: Plug, label: "電源あり" },
+  { icon: Users, label: "空いてる" },
+  { icon: Eye, label: "眺めが良い" },
+  { icon: Moon, label: "深夜営業" },
+  { icon: Wifi, label: "Wi-Fi" },
+  { icon: CreditCard, label: "カード可" },
+  { icon: Baby, label: "子連れOK" },
+  { icon: Dog, label: "ペットOK" },
 ];
 
 const VisitorTab = () => {
-  const [selectedRegion, setSelectedRegion] = useState("All");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedSort, setSelectedSort] = useState("Trending");
-  const [viewMode, setViewMode] = useState<"grid" | "map">("grid");
-  const [selectedVideo, setSelectedVideo] = useState<number | null>(null);
+  const [selectedArea, setSelectedArea] = useState("haneda");
+  const [searchQuery, setSearchQuery] = useState("");
 
   return (
     <div>
       {/* Hero */}
-      <section className="relative px-4 md:px-12 lg:px-20 pt-8 pb-16">
-        <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-foreground tracking-tight leading-[1.1] mb-4">
-            What Should You
+      <section className="section-primary px-4 md:px-12 lg:px-20 pt-10 pb-14">
+        <div className="max-w-5xl mx-auto">
+          <p className="text-sm font-bold opacity-70 mb-2">📍 羽田空港エリア</p>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-black tracking-tight leading-[1.05] mb-4">
+            着いたら、
             <br />
-            <span className="text-accent">Eat in Japan?</span>
+            <span className="text-accent">何食べる？</span>
           </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-            Discover restaurants through short-form creator videos.
+          <p className="text-base md:text-lg opacity-80 max-w-lg mb-8 font-medium leading-relaxed">
+            羽田空港周辺のおすすめレストランを動画で発見。
             <br className="hidden sm:block" />
-            Watch before you go. Eat what locals love.
+            到着してすぐ、美味しいお店が見つかる。
           </p>
 
-          {/* Search bar */}
-          <div className="max-w-2xl mx-auto flex flex-col sm:flex-row gap-2 bg-card rounded-2xl p-2 shadow-medium">
+          {/* Search */}
+          <div className="max-w-2xl flex flex-col sm:flex-row gap-2 bg-card rounded-2xl p-2 shadow-medium">
             <div className="flex-1 flex items-center gap-2 px-4">
               <Search className="w-5 h-5 text-muted-foreground shrink-0" />
               <input
                 type="text"
-                placeholder="Search food, area, or restaurant..."
-                className="w-full bg-transparent text-sm py-3 outline-none placeholder:text-muted-foreground"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="料理名、お店、エリアで検索..."
+                className="w-full bg-transparent text-sm py-3 outline-none placeholder:text-muted-foreground text-foreground"
               />
             </div>
-            <select
-              value={selectedRegion}
-              onChange={(e) => setSelectedRegion(e.target.value)}
-              className="bg-muted rounded-xl px-4 py-3 text-sm font-medium outline-none cursor-pointer"
-            >
-              {regions.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-            <button className="bg-accent text-accent-foreground px-6 py-3 rounded-xl text-sm font-bold hover:opacity-90 transition-opacity">
-              Search
+            <button className="bg-secondary text-secondary-foreground px-6 py-3 rounded-xl text-sm font-bold hover:opacity-90 transition-opacity">
+              検索
             </button>
           </div>
 
-          {/* Near me */}
-          <button className="mt-4 inline-flex items-center gap-1.5 text-sm text-accent font-semibold hover:underline">
-            <MapPin className="w-4 h-4" /> Use my location – Near Me
-          </button>
-        </div>
-      </section>
-
-      {/* Filters + View toggle */}
-      <section className="px-4 md:px-12 lg:px-20 pb-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-            {categories.map((cat) => (
+          {/* Area selector */}
+          <div className="flex gap-2 mt-5 overflow-x-auto scrollbar-hide pb-1">
+            {areas.map((area) => (
               <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                  selectedCategory === cat
-                    ? "bg-foreground text-background"
-                    : "bg-card text-foreground hover:bg-muted shadow-soft"
+                key={area.id}
+                onClick={() => area.active && setSelectedArea(area.id)}
+                className={`whitespace-nowrap px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
+                  selectedArea === area.id
+                    ? "bg-secondary text-secondary-foreground shadow-medium"
+                    : area.active
+                    ? "bg-card/80 text-foreground hover:bg-card shadow-soft"
+                    : "bg-card/40 text-foreground/40 cursor-not-allowed"
                 }`}
               >
-                {cat}
+                {area.label}
+                {!area.active && <span className="ml-1 text-[10px]">（準備中）</span>}
               </button>
             ))}
-          </div>
-          <div className="flex items-center gap-2">
-            <select
-              value={selectedSort}
-              onChange={(e) => setSelectedSort(e.target.value)}
-              className="bg-card rounded-lg px-3 py-2 text-sm font-medium outline-none shadow-soft cursor-pointer"
-            >
-              {sortOptions.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-            <div className="flex bg-card rounded-lg shadow-soft overflow-hidden">
-              <button
-                onClick={() => setViewMode("grid")}
-                className={`p-2 ${viewMode === "grid" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                <Grid3X3 className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setViewMode("map")}
-                className={`p-2 ${viewMode === "map" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
-              >
-                <Map className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Video grid */}
-      <section className="px-4 md:px-12 lg:px-20 pb-16">
-        {viewMode === "grid" ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 md:gap-4">
-            {videos.map((video, i) => (
-              <div
-                key={i}
-                className="group relative rounded-2xl overflow-hidden bg-card cursor-pointer hover:-translate-y-1 transition-all duration-300 shadow-soft hover:shadow-medium"
-                onClick={() => setSelectedVideo(selectedVideo === i ? null : i)}
-              >
-                <div className="aspect-[3/4] relative overflow-hidden">
-                  <img src={video.image} alt={video.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-transparent to-transparent" />
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center">
-                      <Play className="w-5 h-5 text-accent-foreground ml-0.5" fill="currentColor" />
-                    </div>
-                  </div>
-                  {video.trending && (
-                    <span className="absolute top-2 left-2 text-[10px] px-2 py-0.5 rounded-full bg-accent text-accent-foreground font-bold">
-                      🔥 Trending
-                    </span>
-                  )}
-                  <span className="absolute bottom-12 right-2 text-[10px] bg-foreground/60 backdrop-blur-sm px-1.5 py-0.5 rounded text-background font-medium">0:45</span>
-                </div>
-                <div className="absolute bottom-0 left-0 right-0 p-3">
-                  <h3 className="text-xs font-bold text-background truncate">{video.title}</h3>
-                  <p className="text-[10px] text-background/70 mt-0.5">@{video.creator}</p>
-                  <div className="flex items-center gap-1.5 mt-1 text-[10px] text-background/60">
-                    <MapPin className="w-2.5 h-2.5" /> {video.location}
-                    <span>· {video.views}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
+      {/* Recommended restaurants (Amazon-style) */}
+      <section className="px-4 md:px-12 lg:px-20 py-10">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-black">おすすめのお店</h2>
+            <p className="text-sm text-muted-foreground mt-1">羽田空港エリアの人気レストラン</p>
           </div>
-        ) : (
-          <div className="bg-card rounded-2xl shadow-soft overflow-hidden h-[400px] md:h-[500px] flex items-center justify-center text-muted-foreground">
-            <div className="text-center">
-              <Map className="w-12 h-12 mx-auto mb-3 opacity-40" />
-              <p className="font-medium">Map View</p>
-              <p className="text-sm">Interactive map with restaurant pins coming soon</p>
-            </div>
-          </div>
-        )}
+          <button className="text-sm font-bold text-accent flex items-center gap-1 hover:underline">
+            すべて見る <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
 
-        {/* Video detail overlay */}
-        {selectedVideo !== null && (
-          <div className="mt-4 bg-card rounded-2xl p-6 shadow-medium animate-fade-up-in">
-            <div className="flex flex-col sm:flex-row gap-6">
-              <img src={videos[selectedVideo].image} alt="" className="w-full sm:w-48 h-48 object-cover rounded-xl" />
-              <div className="flex-1">
-                <h3 className="text-xl font-bold mb-1">{videos[selectedVideo].title}</h3>
-                <p className="text-sm text-muted-foreground mb-3">by @{videos[selectedVideo].creator}</p>
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {videos[selectedVideo].tags.map((tag) => (
-                    <span key={tag} className="text-xs px-3 py-1 rounded-full bg-muted font-medium">{tag}</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {restaurants.map((r) => (
+            <div
+              key={r.id}
+              className="bg-card rounded-2xl overflow-hidden shadow-soft hover:shadow-medium transition-all duration-300 hover:-translate-y-1 cursor-pointer group"
+            >
+              {/* Image */}
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <img src={r.image} alt={r.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                {r.hasVideo && (
+                  <span className="absolute top-3 left-3 text-[10px] px-2.5 py-1 rounded-full bg-accent text-accent-foreground font-bold shadow-sm">
+                    🎬 動画あり
+                  </span>
+                )}
+                <span className="absolute bottom-3 right-3 text-xs bg-secondary/90 backdrop-blur-sm px-2.5 py-1 rounded-full text-secondary-foreground font-bold">
+                  {r.price}
+                </span>
+              </div>
+
+              {/* Info */}
+              <div className="p-4">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <h3 className="text-base font-bold leading-tight">{r.name}</h3>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Star className="w-3.5 h-3.5 text-primary fill-primary" />
+                    <span className="text-sm font-bold">{r.rating}</span>
+                    <span className="text-xs text-muted-foreground">({r.reviews})</span>
+                  </div>
+                </div>
+
+                <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{r.description}</p>
+
+                {/* Tags */}
+                <div className="flex flex-wrap gap-1.5 mb-3">
+                  {r.tags.map((tag) => (
+                    <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-muted font-semibold">
+                      {tag}
+                    </span>
                   ))}
                 </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-                  <MapPin className="w-4 h-4" /> {videos[selectedVideo].location}
+
+                {/* Features */}
+                <div className="flex items-center gap-3 mb-3">
+                  {r.features.map((f) => {
+                    const feat = featureIcons[f];
+                    if (!feat) return null;
+                    const Icon = feat.icon;
+                    return (
+                      <div key={f} className="flex items-center gap-1 text-muted-foreground" title={feat.label}>
+                        <Icon className="w-3.5 h-3.5" />
+                        <span className="text-[10px] font-medium">{feat.label}</span>
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="flex gap-2">
-                  <button className="bg-accent text-accent-foreground px-5 py-2 rounded-lg text-sm font-bold hover:opacity-90 transition-opacity flex items-center gap-1.5">
-                    <ExternalLink className="w-4 h-4" /> Google Maps
-                  </button>
-                  <button className="bg-muted text-foreground px-5 py-2 rounded-lg text-sm font-bold hover:bg-muted/70 transition-colors">
-                    Save
-                  </button>
+
+                {/* Location */}
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <MapPin className="w-3 h-3" /> {r.area}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> {r.distance}
+                  </span>
                 </div>
               </div>
             </div>
-          </div>
-        )}
-      </section>
-
-      {/* Rankings */}
-      <section className="px-4 md:px-12 lg:px-20 py-16 section-warm">
-        <div className="max-w-3xl mx-auto">
-          <div className="flex items-center gap-2 mb-6">
-            <TrendingUp className="w-6 h-6 text-accent" />
-            <h2 className="text-2xl md:text-3xl font-black">Top Must-Try Spots</h2>
-          </div>
-          <div className="space-y-3">
-            {rankings.map((item) => (
-              <div key={item.rank} className="flex items-center gap-4 bg-card rounded-xl px-5 py-4 shadow-soft hover:shadow-medium transition-shadow cursor-pointer group">
-                <span className={`text-2xl font-black w-8 ${item.rank <= 3 ? "text-accent" : "text-muted-foreground"}`}>
-                  {item.rank}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-bold truncate">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.area}</p>
-                </div>
-                <span className="text-sm text-muted-foreground font-medium">{item.views} views</span>
-                <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-accent transition-colors" />
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* Photo strip */}
-      <section className="py-12 overflow-hidden">
-        <div className="flex gap-3 animate-scroll-strip" style={{ width: "200%" }}>
-          {[...videos, ...videos].map((v, i) => (
-            <img key={i} src={v.image} alt="" className="w-40 h-28 md:w-56 md:h-40 object-cover rounded-xl shrink-0" />
+      {/* Rankings (horizontal scroll) */}
+      <section className="py-10">
+        {rankingSections.map((section) => (
+          <div key={section.title} className="mb-8">
+            <div className="px-4 md:px-12 lg:px-20 flex items-center justify-between mb-4">
+              <h3 className="text-lg md:text-xl font-black">{section.title}</h3>
+              <button className="text-xs font-bold text-accent flex items-center gap-0.5 hover:underline">
+                もっと見る <ChevronRight className="w-3 h-3" />
+              </button>
+            </div>
+            <div className="flex gap-3 overflow-x-auto scrollbar-hide px-4 md:px-12 lg:px-20 pb-2">
+              {section.restaurants.map((name, i) => {
+                const r = restaurants.find((rest) => rest.name === name);
+                if (!r) return null;
+                return (
+                  <div
+                    key={name}
+                    className="min-w-[260px] max-w-[260px] bg-card rounded-xl overflow-hidden shadow-soft hover:shadow-medium transition-all cursor-pointer shrink-0 group"
+                  >
+                    <div className="relative aspect-[16/10] overflow-hidden">
+                      <img src={r.image} alt={r.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <span className="absolute top-2 left-2 w-7 h-7 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center text-xs font-black">
+                        {i + 1}
+                      </span>
+                    </div>
+                    <div className="p-3">
+                      <h4 className="text-sm font-bold truncate">{r.name}</h4>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{r.area} · {r.distance}</p>
+                      <div className="flex items-center gap-1 mt-1">
+                        <Star className="w-3 h-3 text-primary fill-primary" />
+                        <span className="text-xs font-bold">{r.rating}</span>
+                        <span className="text-xs text-muted-foreground ml-1">{r.price}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Campaigns */}
+      <section className="px-4 md:px-12 lg:px-20 py-10 section-warm">
+        <h2 className="text-2xl md:text-3xl font-black mb-6">📣 特集・キャンペーン</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {campaigns.map((c) => (
+            <div
+              key={c.title}
+              className={`rounded-2xl border-2 p-5 cursor-pointer hover:shadow-medium transition-all hover:-translate-y-1 ${c.color}`}
+            >
+              <h3 className="text-base font-bold mb-1">{c.title}</h3>
+              <p className="text-xs text-muted-foreground">{c.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Denmoku-style browsing */}
+      <section className="px-4 md:px-12 lg:px-20 py-10">
+        <h2 className="text-2xl md:text-3xl font-black mb-2">🍽 ジャンルで探す</h2>
+        <p className="text-sm text-muted-foreground mb-6">食べたいジャンルをタップ</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-10">
+          {genres.map(({ icon: Icon, label, count }) => (
+            <button
+              key={label}
+              className="flex flex-col items-center gap-2 p-4 bg-card rounded-2xl shadow-soft hover:shadow-medium hover:-translate-y-1 transition-all cursor-pointer active:scale-95"
+            >
+              <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
+                <Icon className="w-6 h-6 text-foreground" />
+              </div>
+              <span className="text-sm font-bold">{label}</span>
+              <span className="text-[10px] text-muted-foreground">{count}件</span>
+            </button>
+          ))}
+        </div>
+
+        <h2 className="text-2xl md:text-3xl font-black mb-2">✨ こだわりで探す</h2>
+        <p className="text-sm text-muted-foreground mb-6">あなたの希望に合ったお店を見つけよう</p>
+        <div className="flex flex-wrap gap-2">
+          {featureFilters.map(({ icon: Icon, label }) => (
+            <button
+              key={label}
+              className="flex items-center gap-2 px-5 py-3 bg-card rounded-full shadow-soft hover:shadow-medium hover:bg-primary/10 transition-all text-sm font-semibold active:scale-95"
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </button>
           ))}
         </div>
       </section>
