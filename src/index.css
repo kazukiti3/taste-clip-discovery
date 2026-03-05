@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 98%;
+    --background: 45 20% 97%;
     --foreground: 0 0% 7%;
 
     --card: 0 0% 100%;
@@ -15,13 +15,13 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 7%;
 
-    --primary: 0 0% 7%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 45 100% 50%;
+    --primary-foreground: 0 0% 7%;
 
-    --secondary: 35 100% 50%;
+    --secondary: 0 0% 7%;
     --secondary-foreground: 0 0% 100%;
 
-    --muted: 30 10% 93%;
+    --muted: 40 15% 93%;
     --muted-foreground: 0 0% 40%;
 
     --accent: 5 100% 59%;
@@ -33,20 +33,20 @@
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 10% 88%;
-    --input: 30 10% 88%;
-    --ring: 5 100% 59%;
+    --border: 40 10% 88%;
+    --input: 40 10% 88%;
+    --ring: 45 100% 50%;
 
     --radius: 0.75rem;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 7%;
-    --sidebar-primary: 5 100% 59%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 30 10% 93%;
+    --sidebar-primary: 45 100% 50%;
+    --sidebar-primary-foreground: 0 0% 7%;
+    --sidebar-accent: 40 15% 93%;
     --sidebar-accent-foreground: 0 0% 7%;
-    --sidebar-border: 30 10% 88%;
-    --sidebar-ring: 5 100% 59%;
+    --sidebar-border: 40 10% 88%;
+    --sidebar-ring: 45 100% 50%;
   }
 }
 
@@ -57,26 +57,43 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+    font-family: 'Noto Sans JP', 'Inter', system-ui, sans-serif;
   }
 }
 
 @layer utilities {
   .shadow-soft {
-    box-shadow: 0 4px 20px hsla(0, 0%, 0%, 0.06);
+    box-shadow: 0 2px 12px hsla(0, 0%, 0%, 0.06);
   }
 
   .shadow-medium {
     box-shadow: 0 8px 30px hsla(0, 0%, 0%, 0.1);
   }
 
+  .shadow-bold {
+    box-shadow: 0 8px 24px hsla(45, 100%, 50%, 0.15), 0 4px 12px hsla(0, 0%, 0%, 0.08);
+  }
+
   .section-warm {
-    background-color: hsl(30, 40%, 96%);
+    background-color: hsl(40, 30%, 96%);
   }
 
   .section-dark {
     background-color: hsl(0, 0%, 7%);
     color: hsl(0, 0%, 100%);
+  }
+
+  .section-primary {
+    background-color: hsl(45, 100%, 50%);
+    color: hsl(0, 0%, 7%);
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 
   @keyframes scroll-strip {
@@ -94,6 +111,6 @@
   }
 
   .animate-fade-up-in {
-    animation: fade-up-in 0.6s ease-out forwards;
+    animation: fade-up-in 0.5s ease-out forwards;
   }
 }

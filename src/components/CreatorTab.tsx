@@ -1,61 +1,56 @@
-import { MapPin, DollarSign, Calendar, Users, Video, Languages, Filter, ChevronRight, Star, Award } from "lucide-react";
+import { MapPin, DollarSign, Calendar, Users, Video, Languages, Award } from "lucide-react";
 import { useState } from "react";
 
-const areas = ["All Areas", "Tokyo", "Osaka", "Kyoto", "Fukuoka", "Hokkaido", "Nagoya"];
-const budgetRanges = ["All Budgets", "¥10,000–30,000", "¥30,000–80,000", "¥80,000–150,000", "¥150,000+"];
-const videoTypes = ["All Types", "Reel / TikTok", "YouTube Short", "Long-form", "Cinematic"];
-const audiences = ["All", "Tourists", "Locals", "Both"];
+const areas = ["全エリア", "羽田空港", "青物横丁", "大井町", "大井町横丁"];
+const budgetRanges = ["予算指定なし", "¥10,000〜30,000", "¥30,000〜80,000", "¥80,000〜150,000", "¥150,000+"];
+const videoTypes = ["すべて", "リール / TikTok", "YouTube Short", "ロング動画", "シネマティック"];
 
 const projects = [
   {
-    restaurant: "Sushi Saito",
-    location: "Roppongi, Tokyo",
-    description: "We need a 60-second cinematic reel showing our omakase experience for international audience.",
-    compensation: "¥80,000 + free dinner",
-    deadline: "Mar 30, 2026",
-    videoType: "Reel / TikTok",
-    creatorType: "Cinematic / Multilingual",
-    audience: "Tourists",
-    language: "English + Japanese",
+    restaurant: "空港食堂 天空",
+    location: "羽田空港 第1ターミナル",
+    description: "到着した外国人観光客向けに、空港内レストランのランチ体験を60秒リールで紹介してください。",
+    compensation: "¥50,000 + お食事無料",
+    deadline: "2026年4月15日",
+    videoType: "リール / TikTok",
+    creatorType: "フードブロガー / 多言語対応",
+    language: "英語 + 日本語",
   },
   {
-    restaurant: "Ichiran Ramen HQ",
-    location: "Hakata, Fukuoka",
-    description: "Looking for a casual food vlogger to capture the solo ramen booth experience. Fun, authentic vibe.",
-    compensation: "¥40,000",
-    deadline: "Apr 10, 2026",
+    restaurant: "麺屋 翔",
+    location: "羽田空港 第2ターミナル",
+    description: "カジュアルなラーメンレビュー動画。一人でサクッと食べられる魅力を伝えてください。",
+    compensation: "¥30,000",
+    deadline: "2026年4月10日",
     videoType: "YouTube Short",
-    creatorType: "Food Vlogger / Casual",
-    audience: "Tourists",
-    language: "English",
+    creatorType: "フードブロガー / カジュアル",
+    language: "日本語",
   },
   {
-    restaurant: "Nishiki Market Shop",
-    location: "Nishiki, Kyoto",
-    description: "Showcase our street food stall and the surrounding market atmosphere. 3 short clips needed.",
-    compensation: "¥60,000",
-    deadline: "Apr 5, 2026",
-    videoType: "Reel / TikTok",
-    creatorType: "Casual / Energetic",
-    audience: "Both",
-    language: "English",
+    restaurant: "大井町横丁 酒場巡り",
+    location: "大井町横丁エリア",
+    description: "大井町横丁のはしご酒体験を3本のショート動画で撮影。ローカルの雰囲気を伝えてください。",
+    compensation: "¥80,000",
+    deadline: "2026年4月20日",
+    videoType: "リール / TikTok",
+    creatorType: "エネルギッシュ / ストリート系",
+    language: "日本語 + 字幕",
   },
   {
-    restaurant: "Wagyu Kaiseki Roku",
-    location: "Ginza, Tokyo",
-    description: "Premium storytelling video highlighting our wagyu kaiseki course. High production quality required.",
-    compensation: "¥150,000",
-    deadline: "Apr 20, 2026",
-    videoType: "Cinematic",
-    creatorType: "Cinematic / Professional",
-    audience: "Tourists",
-    language: "English + Subtitles",
+    restaurant: "寿司処 羽田鮨",
+    location: "羽田空港 第1ターミナル",
+    description: "プレミアムな江戸前寿司体験をシネマティックに撮影。高品質な映像制作が必要です。",
+    compensation: "¥120,000",
+    deadline: "2026年5月1日",
+    videoType: "シネマティック",
+    creatorType: "プロフェッショナル / シネマティック",
+    language: "英語 + 字幕",
   },
 ];
 
 const CreatorTab = () => {
-  const [area, setArea] = useState("All Areas");
-  const [budget, setBudget] = useState("All Budgets");
+  const [area, setArea] = useState("全エリア");
+  const [budget, setBudget] = useState("予算指定なし");
 
   return (
     <div>
@@ -63,15 +58,15 @@ const CreatorTab = () => {
       <section className="px-4 md:px-12 lg:px-20 pt-8 pb-12">
         <div className="max-w-3xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 text-accent text-sm font-semibold mb-4">
-            <Video className="w-4 h-4" /> For Creators
+            <Video className="w-4 h-4" /> クリエイター向け
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground tracking-tight leading-tight mb-3">
-            Find Restaurant Projects
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight mb-3">
+            近くのレストラン案件を
             <br />
-            <span className="text-accent">Near You</span>
+            <span className="text-accent">見つけよう</span>
           </h1>
           <p className="text-muted-foreground text-base md:text-lg max-w-xl mx-auto">
-            Browse restaurant video requests, apply to projects, and earn by creating food content.
+            飲食店の動画制作依頼を探して、応募して、グルメコンテンツで稼ごう。
           </p>
         </div>
       </section>
@@ -88,9 +83,6 @@ const CreatorTab = () => {
           <select className="bg-card rounded-lg px-4 py-2.5 text-sm font-medium shadow-soft outline-none cursor-pointer">
             {videoTypes.map((v) => <option key={v}>{v}</option>)}
           </select>
-          <select className="bg-card rounded-lg px-4 py-2.5 text-sm font-medium shadow-soft outline-none cursor-pointer">
-            {audiences.map((a) => <option key={a}>{a}</option>)}
-          </select>
         </div>
       </section>
 
@@ -103,7 +95,6 @@ const CreatorTab = () => {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="text-lg font-bold">{project.restaurant}</h3>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-success/10 text-success font-semibold">{project.audience}</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-3">
                     <MapPin className="w-3.5 h-3.5" /> {project.location}
@@ -118,7 +109,7 @@ const CreatorTab = () => {
                   </div>
                 </div>
                 <button className="bg-accent text-accent-foreground px-6 py-3 rounded-xl text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap self-start">
-                  Apply to This Project
+                  この案件に応募
                 </button>
               </div>
             </div>
@@ -129,15 +120,15 @@ const CreatorTab = () => {
       {/* Creator features */}
       <section className="px-4 md:px-12 lg:px-20 py-16 section-warm">
         <div className="max-w-3xl mx-auto text-center mb-10">
-          <h2 className="text-2xl md:text-3xl font-black mb-2">Your Creator Profile</h2>
-          <p className="text-muted-foreground">Showcase your work and attract restaurant collaborations.</p>
+          <h2 className="text-2xl md:text-3xl font-black mb-2">クリエイタープロフィール</h2>
+          <p className="text-muted-foreground">あなたの実績をアピールして、飲食店とのコラボを獲得しよう。</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
           {[
-            { icon: Video, label: "Portfolio", desc: "Link your best work" },
-            { icon: Languages, label: "Languages", desc: "English, Japanese, etc." },
-            { icon: Users, label: "Followers", desc: "Show your reach" },
-            { icon: Award, label: "Past Collabs", desc: "Build credibility" },
+            { icon: Video, label: "ポートフォリオ", desc: "過去の作品をリンク" },
+            { icon: Languages, label: "対応言語", desc: "英語、日本語 など" },
+            { icon: Users, label: "フォロワー数", desc: "リーチ力をアピール" },
+            { icon: Award, label: "実績", desc: "過去のコラボ歴" },
           ].map(({ icon: Icon, label, desc }) => (
             <div key={label} className="bg-card rounded-xl p-5 text-center shadow-soft">
               <Icon className="w-8 h-8 mx-auto mb-3 text-accent" />
