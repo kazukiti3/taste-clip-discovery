@@ -7,6 +7,7 @@ import foodThumb3 from "@/assets/food-thumb-3.jpg";
 import foodThumb4 from "@/assets/food-thumb-4.jpg";
 import foodThumb5 from "@/assets/food-thumb-5.jpg";
 import foodThumb6 from "@/assets/food-thumb-6.jpg";
+import hanedaAirport from "@/assets/haneda-airport.jpg";
 import RankingStack from "@/components/RankingStack";
 import CreatorStrip from "@/components/CreatorStrip";
 
@@ -31,29 +32,29 @@ const stacks = [
     genre: "冒険：ゼロ→プラス",
     color: "hsl(270,55%,50%)",
     darkColor: "hsl(270,55%,35%)",
-    lightColors: ["hsl(270,55%,50%)", "hsl(270,45%,60%)", "hsl(270,35%,68%)"],
+    lightColors: ["hsl(270,55%,50%)", "hsl(270,45%,58%)", "hsl(270,35%,65%)"],
     cards: [
       { label: "現役CAが選ぶお店", restaurants: [r[3], r[0], r[5]] },
-      { label: "空港スタッフおすすめ", restaurants: [r[0], r[2], r[4]] },
-      { label: "初めての人におすすめ", restaurants: [r[2], r[1], r[3]] },
+      { label: "パイロットの隠れ家", restaurants: [r[0], r[2], r[4]] },
+      { label: "初フライトの人へ", restaurants: [r[2], r[1], r[3]] },
     ],
   },
   {
     genre: "今欲しい：マイナス→プラス",
     color: "hsl(25,90%,55%)",
     darkColor: "hsl(25,90%,40%)",
-    lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,70%)"],
+    lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,68%)"],
     cards: [
       { label: "電源があるお店", restaurants: [r[0], r[2], r[4]] },
       { label: "すぐ入れるお店", restaurants: [r[1], r[4], r[2]] },
-      { label: "Wi-Fiがあるお店", restaurants: [r[2], r[0], r[5]] },
+      { label: "Wi-Fi完備のお店", restaurants: [r[2], r[0], r[5]] },
     ],
   },
   {
     genre: "コスパ：マイナス→プラス",
     color: "hsl(145,55%,40%)",
     darkColor: "hsl(145,55%,30%)",
-    lightColors: ["hsl(145,55%,40%)", "hsl(145,45%,50%)", "hsl(145,35%,58%)"],
+    lightColors: ["hsl(145,55%,40%)", "hsl(145,45%,48%)", "hsl(145,38%,55%)"],
     cards: [
       { label: "1000円以内で満足", restaurants: [r[1], r[4], r[2]] },
       { label: "ワンコインランチ", restaurants: [r[2], r[1], r[0]] },
@@ -68,15 +69,25 @@ const VisitorTab = () => {
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-60px)]">
-      {/* ===== HERO HEADER ===== */}
-      <section className="section-primary px-4 md:px-12 lg:px-20 pt-5 pb-4">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight mb-3">
-            みんなの<span className="text-accent">ランキング</span>
+      {/* ===== HERO HEADER with airport background ===== */}
+      <section className="relative overflow-hidden px-4 md:px-12 lg:px-20 pt-6 pb-5">
+        {/* Background image */}
+        <div className="absolute inset-0">
+          <img
+            src={hanedaAirport}
+            alt="羽田空港"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/60" />
+        </div>
+
+        <div className="relative max-w-6xl mx-auto">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight mb-3 text-white drop-shadow-lg">
+            みんなの<span className="text-primary">ランキング</span>
           </h1>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex gap-1 bg-card rounded-lg p-1 shadow-soft max-w-[200px]">
+            <div className="flex gap-1 bg-white/90 backdrop-blur-sm rounded-lg p-1 shadow-medium max-w-[200px]">
               <div className="flex items-center gap-1.5 px-2 flex-1">
                 <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <input
@@ -93,12 +104,12 @@ const VisitorTab = () => {
               <button
                 key={area.id}
                 onClick={() => area.active && setSelectedArea(area.id)}
-                className={`whitespace-nowrap px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 ${
+                className={`whitespace-nowrap px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 backdrop-blur-sm ${
                   selectedArea === area.id
                     ? "bg-secondary text-secondary-foreground shadow-medium"
                     : area.active
-                    ? "bg-card text-foreground hover:bg-card/80"
-                    : "bg-card/40 text-foreground/40 cursor-not-allowed"
+                    ? "bg-white/80 text-foreground hover:bg-white/90"
+                    : "bg-white/30 text-white/60 cursor-not-allowed"
                 }`}
               >
                 {area.label}
