@@ -136,11 +136,11 @@ const VisitorTab = () => {
 
       {/* ===== RANKING STACKS ===== */}
       <section className="flex-1 px-4 md:px-12 lg:px-20 py-5">
-        <div className="max-w-6xl mx-auto space-y-8">
-          {stacks.map((stack) => (
-            <div key={stack.genre}>
-              <h2 className="text-sm font-black text-foreground mb-2 px-1">{stack.genre}</h2>
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+            {stacks.map((stack) => (
               <RankingStack
+                key={stack.genre}
                 genre={stack.genre}
                 color={stack.color}
                 darkColor={stack.darkColor}
@@ -148,8 +148,8 @@ const VisitorTab = () => {
                 cards={stack.cards}
                 icon={stack.icon}
               />
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
