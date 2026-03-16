@@ -1,4 +1,5 @@
-import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp } from "lucide-react";
+import { useState } from "react";
+import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp, Play, Volume2, VolumeX } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 import interiorImg1 from "@/assets/restaurant-interior-1.jpg";
@@ -117,19 +118,75 @@ const restaurantDetails: Record<number, {
   },
 };
 
+const sampleVideos: Record<number, string> = {
+  1: "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4",
+  2: "https://videos.pexels.com/video-files/3298572/3298572-sd_640_360_25fps.mp4",
+  3: "https://videos.pexels.com/video-files/3252637/3252637-sd_640_360_25fps.mp4",
+  4: "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4",
+  5: "https://videos.pexels.com/video-files/3298572/3298572-sd_640_360_25fps.mp4",
+  6: "https://videos.pexels.com/video-files/3252637/3252637-sd_640_360_25fps.mp4",
+};
+
+const foodVideos: Record<number, string> = {
+  1: "https://videos.pexels.com/video-files/3298572/3298572-sd_640_360_25fps.mp4",
+  2: "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4",
+  3: "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4",
+  4: "https://videos.pexels.com/video-files/3252637/3252637-sd_640_360_25fps.mp4",
+  5: "https://videos.pexels.com/video-files/3252637/3252637-sd_640_360_25fps.mp4",
+  6: "https://videos.pexels.com/video-files/3298572/3298572-sd_640_360_25fps.mp4",
+};
+
 const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDetailModalProps) => {
+  const [heroPlaying, setHeroPlaying] = useState(false);
+  const [heroMuted, setHeroMuted] = useState(true);
+  const [foodPlaying, setFoodPlaying] = useState(false);
+
   if (!restaurant) return null;
 
   const details = restaurantDetails[restaurant.id] || restaurantDetails[1];
   const interior = interiorImages[restaurant.id] || interiorImg1;
+  const heroVideo = sampleVideos[restaurant.id] || sampleVideos[1];
+  const foodVideo = foodVideos[restaurant.id] || foodVideos[1];
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(o) => { setHeroPlaying(false); setFoodPlaying(false); onOpenChange(o); }}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl border-none">
-        {/* Hero image section */}
-        <div className="relative h-64 sm:h-80">
-          <img src={interior} alt={`${restaurant.name}の店内`} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        {/* Hero video/image section */}
+        <div className="relative h-64 sm:h-80 bg-black">
+          {heroPlaying ? (
+            <video
+              src={heroVideo}
+              autoPlay
+              loop
+              muted={heroMuted}
+              playsInline
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <img src={interior} alt={`${restaurant.name}の店内`} className="w-full h-full object-cover" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
+
+          {/* Play button overlay */}
+          {!heroPlaying && (
+            <button
+              onClick={() => setHeroPlaying(true)}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/30 transition-all hover:scale-110"
+            >
+              <Play className="w-7 h-7 text-white fill-white" />
+            </button>
+          )}
+
+          {/* Mute toggle when playing */}
+          {heroPlaying && (
+            <button
+              onClick={() => setHeroMuted(!heroMuted)}
+              className="absolute top-4 left-4 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center hover:bg-black/60 transition-colors"
+            >
+              {heroMuted ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-white" />}
+            </button>
+          )}
+
           <button
             onClick={() => onOpenChange(false)}
             className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center hover:bg-black/60 transition-colors"
@@ -184,9 +241,30 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             ))}
           </div>
 
-          {/* Food photo + price */}
+          {/* Food video + price */}
           <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
-            <img src={restaurant.image} alt={restaurant.name} className="w-20 h-20 rounded-lg object-cover shadow-md" />
+            <div className="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 shadow-md bg-black">
+              {foodPlaying ? (
+                <video
+                  src={foodVideo}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <>
+                  <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
+                  <button
+                    onClick={() => setFoodPlaying(true)}
+                    className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/40 transition-colors"
+                  >
+                    <Play className="w-6 h-6 text-white fill-white" />
+                  </button>
+                </>
+              )}
+            </div>
             <div>
               <p className="text-xs text-muted-foreground mb-1">人気メニューの価格帯</p>
               <p className="text-2xl font-black text-foreground">{restaurant.price}</p>
