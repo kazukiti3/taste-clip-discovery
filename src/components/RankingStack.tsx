@@ -124,6 +124,7 @@ const RankingStack = ({ genre, darkColor, lightColors, cards, onRestaurantClick 
                     <div
                       key={r.id}
                       className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/20 transition-colors cursor-pointer"
+                      onClick={(e) => { e.stopPropagation(); onRestaurantClick?.(r); }}
                       style={{
                         background: "rgba(255,255,255,0.1)",
                         border: "1px solid rgba(255,255,255,0.1)",
