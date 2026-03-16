@@ -45,7 +45,9 @@ const r = [
   { id: 6, name: "炭火焼肉 空", image: foodThumb6, area: "国際線 3F", rating: 4.4, price: "¥3,000〜" },
 ];
 
-const stacks = [
+const stacksBySubLocation: Record<string, typeof stacksT1> = {};
+
+const stacksT1 = [
   {
     genre: "冒険：ゼロ→プラス",
     color: "hsl(270,55%,50%)",
@@ -83,6 +85,95 @@ const stacks = [
     ],
   },
 ];
+
+const stacksT2 = [
+  {
+    genre: "冒険：ゼロ→プラス",
+    color: "hsl(270,55%,50%)",
+    darkColor: "hsl(270,55%,35%)",
+    lightColors: ["hsl(270,55%,50%)", "hsl(270,45%,58%)", "hsl(270,35%,65%)"],
+    icon: Compass,
+    cards: [
+      { label: "空の上のビストロ", restaurants: [r[1], r[3], r[5]], bgImage: foodThumb2 },
+      { label: "地元民が通う名店", restaurants: [r[4], r[0], r[2]], bgImage: foodThumb5 },
+      { label: "旅の始まりに一杯", restaurants: [r[5], r[2], r[0]], bgImage: foodThumb6 },
+    ],
+  },
+  {
+    genre: "今欲しい：マイナス→プラス",
+    color: "hsl(25,90%,55%)",
+    darkColor: "hsl(25,90%,40%)",
+    lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,68%)"],
+    icon: Zap,
+    cards: [
+      { label: "充電スポット付き", restaurants: [r[2], r[4], r[0]], bgImage: foodThumb3 },
+      { label: "待ち時間ゼロの店", restaurants: [r[0], r[5], r[1]], bgImage: foodThumb1 },
+      { label: "静かに過ごせる店", restaurants: [r[3], r[1], r[4]], bgImage: foodThumb4 },
+    ],
+  },
+  {
+    genre: "コスパ：マイナス→プラス",
+    color: "hsl(145,55%,40%)",
+    darkColor: "hsl(145,55%,30%)",
+    lightColors: ["hsl(145,55%,40%)", "hsl(145,45%,48%)", "hsl(145,38%,55%)"],
+    icon: Wallet,
+    cards: [
+      { label: "800円以下ランチ", restaurants: [r[4], r[1], r[2]], bgImage: foodThumb5 },
+      { label: "お得なセットメニュー", restaurants: [r[0], r[3], r[5]], bgImage: foodThumb1 },
+      { label: "学生にオススメ", restaurants: [r[2], r[5], r[0]], bgImage: foodThumb3 },
+    ],
+  },
+];
+
+const stacksT3 = [
+  {
+    genre: "冒険：ゼロ→プラス",
+    color: "hsl(270,55%,50%)",
+    darkColor: "hsl(270,55%,35%)",
+    lightColors: ["hsl(270,55%,50%)", "hsl(270,45%,58%)", "hsl(270,35%,65%)"],
+    icon: Compass,
+    cards: [
+      { label: "海外気分を味わえる店", restaurants: [r[2], r[5], r[3]], bgImage: foodThumb3 },
+      { label: "深夜でも入れるお店", restaurants: [r[5], r[0], r[1]], bgImage: foodThumb6 },
+      { label: "インスタ映えグルメ", restaurants: [r[3], r[4], r[2]], bgImage: foodThumb4 },
+    ],
+  },
+  {
+    genre: "今欲しい：マイナス→プラス",
+    color: "hsl(25,90%,55%)",
+    darkColor: "hsl(25,90%,40%)",
+    lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,68%)"],
+    icon: Zap,
+    cards: [
+      { label: "免税店の近くで食事", restaurants: [r[1], r[3], r[5]], bgImage: foodThumb2 },
+      { label: "ゲート近くのお店", restaurants: [r[4], r[2], r[0]], bgImage: foodThumb5 },
+      { label: "朝早くから開いてる店", restaurants: [r[0], r[1], r[3]], bgImage: foodThumb1 },
+    ],
+  },
+  {
+    genre: "コスパ：マイナス→プラス",
+    color: "hsl(145,55%,40%)",
+    darkColor: "hsl(145,55%,30%)",
+    lightColors: ["hsl(145,55%,40%)", "hsl(145,45%,48%)", "hsl(145,38%,55%)"],
+    icon: Wallet,
+    cards: [
+      { label: "外貨が使えるお店", restaurants: [r[5], r[2], r[4]], bgImage: foodThumb6 },
+      { label: "ファミリー向けの店", restaurants: [r[3], r[0], r[1]], bgImage: foodThumb4 },
+      { label: "お土産も買える店", restaurants: [r[1], r[4], r[5]], bgImage: foodThumb2 },
+    ],
+  },
+];
+
+// Map sub-location IDs to their stacks
+stacksBySubLocation["haneda-t1"] = stacksT1;
+stacksBySubLocation["haneda-t2"] = stacksT2;
+stacksBySubLocation["haneda-t3"] = stacksT3;
+// Default other sub-locations to T1 stacks for now
+stacksBySubLocation["aomono-east"] = stacksT1;
+stacksBySubLocation["aomono-west"] = stacksT2;
+stacksBySubLocation["oimachi-east"] = stacksT1;
+stacksBySubLocation["oimachi-west"] = stacksT2;
+stacksBySubLocation["oimachi-izakaya"] = stacksT3;
 
 const VisitorTab = () => {
   const [selectedArea, setSelectedArea] = useState("haneda");
@@ -170,9 +261,9 @@ const VisitorTab = () => {
       <section className="flex-1 px-4 md:px-12 lg:px-20 py-5">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-            {stacks.map((stack) => (
+            {(stacksBySubLocation[selectedSubLocation] || stacksT1).map((stack) => (
               <RankingStack
-                key={stack.genre}
+                key={`${selectedSubLocation}-${stack.genre}`}
                 genre={stack.genre}
                 color={stack.color}
                 darkColor={stack.darkColor}
