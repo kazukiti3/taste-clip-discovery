@@ -181,7 +181,7 @@ const VisitorTab = () => {
   const [selectedArea, setSelectedArea] = useState("haneda");
   const [selectedSubLocation, setSelectedSubLocation] = useState("haneda-t1");
   const [searchQuery, setSearchQuery] = useState("");
-
+  const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const currentSubLocations = areaSubLocations[selectedArea] || [];
 
   const handleAreaChange = (areaId: string) => {
