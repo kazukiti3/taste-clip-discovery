@@ -14,10 +14,15 @@ import CreatorStrip from "@/components/CreatorStrip";
 import RecommendPopup from "@/components/RecommendPopup";
 
 const areas = [
-  { id: "haneda-t1", label: "羽田空港 T1", active: true },
-  { id: "haneda-t2", label: "羽田空港 T2", active: true },
+  { id: "haneda", label: "羽田空港", active: true },
   { id: "aomono", label: "青物横丁", active: false },
   { id: "oimachi", label: "大井町", active: false },
+];
+
+const terminals = [
+  { id: "haneda-t1", label: "ターミナル１", active: true },
+  { id: "haneda-t2", label: "ターミナル２", active: true },
+  { id: "haneda-t3", label: "ターミナル３", active: true },
 ];
 
 const r = [
