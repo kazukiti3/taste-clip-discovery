@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Search, Compass, Zap, Wallet } from "lucide-react";
 import { useState } from "react";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
@@ -33,6 +33,7 @@ const stacks = [
     color: "hsl(270,55%,50%)",
     darkColor: "hsl(270,55%,35%)",
     lightColors: ["hsl(270,55%,50%)", "hsl(270,45%,58%)", "hsl(270,35%,65%)"],
+    icon: Compass,
     cards: [
       { label: "現役CAが選ぶお店", restaurants: [r[3], r[0], r[5]] },
       { label: "パイロットの隠れ家", restaurants: [r[0], r[2], r[4]] },
@@ -44,6 +45,7 @@ const stacks = [
     color: "hsl(25,90%,55%)",
     darkColor: "hsl(25,90%,40%)",
     lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,68%)"],
+    icon: Zap,
     cards: [
       { label: "電源があるお店", restaurants: [r[0], r[2], r[4]] },
       { label: "すぐ入れるお店", restaurants: [r[1], r[4], r[2]] },
@@ -55,6 +57,7 @@ const stacks = [
     color: "hsl(145,55%,40%)",
     darkColor: "hsl(145,55%,30%)",
     lightColors: ["hsl(145,55%,40%)", "hsl(145,45%,48%)", "hsl(145,38%,55%)"],
+    icon: Wallet,
     cards: [
       { label: "1000円以内で満足", restaurants: [r[1], r[4], r[2]] },
       { label: "ワンコインランチ", restaurants: [r[2], r[1], r[0]] },
@@ -132,6 +135,7 @@ const VisitorTab = () => {
                 darkColor={stack.darkColor}
                 lightColors={stack.lightColors}
                 cards={stack.cards}
+                icon={stack.icon}
               />
             ))}
           </div>

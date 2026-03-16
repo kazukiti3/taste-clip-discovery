@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Star, LucideIcon } from "lucide-react";
 
 interface Restaurant {
   id: number;
@@ -21,24 +21,37 @@ interface RankingStackProps {
   darkColor: string;
   lightColors: string[];
   cards: CardData[];
+  icon: LucideIcon;
 }
 
-const RankingStack = ({ genre, color, darkColor, lightColors, cards }: RankingStackProps) => {
+const RankingStack = ({ genre, color, darkColor, lightColors, cards, icon: Icon }: RankingStackProps) => {
   const [activeCard, setActiveCard] = useState(0);
 
   const TAB_HEIGHT = 40;
 
   return (
-    <div className="relative" style={{ paddingTop: (cards.length - 1) * TAB_HEIGHT }}>
+    <div className="relative" style={{ paddingTop: (cards.length - 1) * TAB_HEIGHT + 60 }}>
+      {/* Genre icon header */}
+      <div 
+        className="absolute top-0 left-0 right-0 h-14 rounded-t-2xl flex items-center justify-center"
+        style={{
+          background: `linear-gradient(135deg, ${lightColors[0]}, ${lightColors[1]})`,
+          boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+          zIndex: 100,
+        }}
+      >
+        <Icon className="w-8 h-8 text-white drop-shadow-lg" strokeWidth={2.5} />
+      </div>
+
       {cards.map((card, i) => {
         const isActive = i === activeCard;
         const isBehind = i < activeCard;
 
         const topOffset = isBehind
-          ? i * TAB_HEIGHT
+          ? 56 + i * TAB_HEIGHT
           : i > activeCard
-          ? activeCard * TAB_HEIGHT + TAB_HEIGHT * (i - activeCard)
-          : i * TAB_HEIGHT;
+          ? 56 + activeCard * TAB_HEIGHT + TAB_HEIGHT * (i - activeCard)
+          : 56 + i * TAB_HEIGHT;
 
         const bgColor = lightColors[i % lightColors.length];
 
@@ -52,7 +65,7 @@ const RankingStack = ({ genre, color, darkColor, lightColors, cards }: RankingSt
               left: 0,
               right: 0,
               zIndex: isActive ? 10 : cards.length - Math.abs(i - activeCard),
-              marginTop: isActive ? -(activeCard * TAB_HEIGHT) : 0,
+              marginTop: isActive ? -(activeCard * TAB_HEIGHT + 56) : 0,
               filter: isActive ? "none" : "brightness(0.85)",
             }}
           >
