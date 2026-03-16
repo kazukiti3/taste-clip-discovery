@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Star, ChevronLeft, ChevronRight, LucideIcon } from "lucide-react";
 
-interface Restaurant {
+export interface Restaurant {
   id: number;
   name: string;
   image: string;
@@ -23,9 +23,10 @@ interface RankingStackProps {
   lightColors: string[];
   cards: CardData[];
   icon: LucideIcon;
+  onRestaurantClick?: (restaurant: Restaurant) => void;
 }
 
-const RankingStack = ({ genre, darkColor, lightColors, cards }: RankingStackProps) => {
+const RankingStack = ({ genre, darkColor, lightColors, cards, onRestaurantClick }: RankingStackProps) => {
   const [activeCard, setActiveCard] = useState(0);
 
   const goNext = () => setActiveCard((prev) => (prev + 1) % cards.length);
@@ -123,6 +124,7 @@ const RankingStack = ({ genre, darkColor, lightColors, cards }: RankingStackProp
                     <div
                       key={r.id}
                       className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/20 transition-colors cursor-pointer"
+                      onClick={(e) => { e.stopPropagation(); onRestaurantClick?.(r); }}
                       style={{
                         background: "rgba(255,255,255,0.1)",
                         border: "1px solid rgba(255,255,255,0.1)",

@@ -1,6 +1,7 @@
 import { Search, Compass, Zap, Wallet } from "lucide-react";
 import { useState } from "react";
-
+import type { Restaurant } from "@/components/RankingStack";
+import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
 import foodThumb3 from "@/assets/food-thumb-3.jpg";
@@ -180,7 +181,7 @@ const VisitorTab = () => {
   const [selectedArea, setSelectedArea] = useState("haneda");
   const [selectedSubLocation, setSelectedSubLocation] = useState("haneda-t1");
   const [searchQuery, setSearchQuery] = useState("");
-
+  const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const currentSubLocations = areaSubLocations[selectedArea] || [];
 
   const handleAreaChange = (areaId: string) => {
@@ -271,6 +272,7 @@ const VisitorTab = () => {
                 lightColors={stack.lightColors}
                 cards={stack.cards}
                 icon={stack.icon}
+                onRestaurantClick={(r) => setSelectedRestaurant(r)}
               />
             ))}
           </div>
@@ -282,6 +284,13 @@ const VisitorTab = () => {
 
       {/* ===== RECOMMEND POPUP ===== */}
       <RecommendPopup />
+
+      {/* ===== RESTAURANT DETAIL MODAL ===== */}
+      <RestaurantDetailModal
+        restaurant={selectedRestaurant}
+        open={!!selectedRestaurant}
+        onOpenChange={(open) => { if (!open) setSelectedRestaurant(null); }}
+      />
     </div>
   );
 };
