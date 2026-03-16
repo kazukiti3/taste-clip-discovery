@@ -272,6 +272,7 @@ const VisitorTab = () => {
                 lightColors={stack.lightColors}
                 cards={stack.cards}
                 icon={stack.icon}
+                onRestaurantClick={(r) => setSelectedRestaurant(r)}
               />
             ))}
           </div>
