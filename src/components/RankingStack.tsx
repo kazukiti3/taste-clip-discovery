@@ -30,7 +30,19 @@ const RankingStack = ({ genre, color, darkColor, lightColors, cards, icon: Icon 
   const TAB_HEIGHT = 40;
 
   return (
-    <div className="relative" style={{ paddingTop: (cards.length - 1) * TAB_HEIGHT }}>
+    <div className="relative" style={{ paddingTop: (cards.length - 1) * TAB_HEIGHT + 60 }}>
+      {/* Genre icon header */}
+      <div 
+        className="absolute top-0 left-0 right-0 h-14 rounded-t-2xl flex items-center justify-center"
+        style={{
+          background: `linear-gradient(135deg, ${lightColors[0]}, ${lightColors[1]})`,
+          boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+          zIndex: 100,
+        }}
+      >
+        <Icon className="w-8 h-8 text-white drop-shadow-lg" strokeWidth={2.5} />
+      </div>
+
       {cards.map((card, i) => {
         const isActive = i === activeCard;
         const isBehind = i < activeCard;
