@@ -194,10 +194,12 @@ const VisitorTab = () => {
     <div className="flex flex-col min-h-[calc(100vh-60px)]">
       {/* ===== HERO HEADER with airport background ===== */}
       <section className="relative overflow-hidden px-4 md:px-12 lg:px-20 pt-6 pb-5">
-        <div className="absolute inset-0">
-          <img src={rankingHeroBg} alt="みんなのランキング" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/40" />
-        </div>
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(135deg, hsl(35, 95%, 55%) 0%, hsl(40, 100%, 60%) 30%, hsl(45, 100%, 65%) 60%, hsl(38, 90%, 52%) 100%)",
+          }}
+        />
 
         <div className="relative max-w-6xl mx-auto">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight mb-3 text-white drop-shadow-lg">
