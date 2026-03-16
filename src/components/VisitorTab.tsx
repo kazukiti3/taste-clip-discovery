@@ -284,6 +284,13 @@ const VisitorTab = () => {
 
       {/* ===== RECOMMEND POPUP ===== */}
       <RecommendPopup />
+
+      {/* ===== RESTAURANT DETAIL MODAL ===== */}
+      <RestaurantDetailModal
+        restaurant={selectedRestaurant}
+        open={!!selectedRestaurant}
+        onOpenChange={(open) => { if (!open) setSelectedRestaurant(null); }}
+      />
     </div>
   );
 };
