@@ -34,7 +34,7 @@ const RankingStack = ({ genre, darkColor, lightColors, cards }: RankingStackProp
   return (
     <div className="flex flex-col items-center gap-3">
       {/* Fan card display */}
-      <div className="relative w-full" style={{ height: 380, perspective: "1200px" }}>
+      <div className="relative w-full" style={{ height: 340, perspective: "1200px" }}>
         {cards.map((card, i) => {
           const offset = i - activeCard;
           // Wrap around for fan effect
@@ -97,14 +97,14 @@ const RankingStack = ({ genre, darkColor, lightColors, cards }: RankingStackProp
                       <h3 className="text-sm font-black text-white drop-shadow-lg leading-tight">
                         {card.label}
                       </h3>
-                      <p className="text-[9px] text-white/60 mt-0.5">{genre}</p>
+                      
                     </div>
                   </div>
                 )}
                 {!card.bgImage && (
                   <div className="px-3 pt-3">
                     <h3 className="text-sm font-black text-white drop-shadow-sm">{card.label}</h3>
-                    <p className="text-[9px] text-white/60">{genre}</p>
+                    
                   </div>
                 )}
 
