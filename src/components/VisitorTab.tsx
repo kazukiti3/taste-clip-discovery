@@ -74,7 +74,8 @@ const stacks = [
 ];
 
 const VisitorTab = () => {
-  const [selectedArea, setSelectedArea] = useState("haneda-t1");
+  const [selectedArea, setSelectedArea] = useState("haneda");
+  const [selectedTerminal, setSelectedTerminal] = useState("haneda-t1");
   const [searchQuery, setSearchQuery] = useState("");
 
   return (
