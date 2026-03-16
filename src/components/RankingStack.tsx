@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star, LucideIcon } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight, LucideIcon } from "lucide-react";
 
 interface Restaurant {
   id: number;
@@ -25,140 +25,113 @@ interface RankingStackProps {
   icon: LucideIcon;
 }
 
-const RankingStack = ({ genre, color, darkColor, lightColors, cards, icon: Icon }: RankingStackProps) => {
+const RankingStack = ({ genre, darkColor, lightColors, cards }: RankingStackProps) => {
   const [activeCard, setActiveCard] = useState(0);
 
-  const TAB_HEIGHT = 36;
+  const goNext = () => setActiveCard((prev) => (prev + 1) % cards.length);
+  const goPrev = () => setActiveCard((prev) => (prev - 1 + cards.length) % cards.length);
 
   return (
-    <div className="relative" style={{ paddingTop: (cards.length - 1) * TAB_HEIGHT + 56 }}>
-      {/* Genre icon header */}
-      <div
-        className="absolute top-0 left-0 right-0 h-14 rounded-t-2xl flex items-center justify-center"
-        style={{
-          background: `linear-gradient(135deg, ${lightColors[0]}, ${lightColors[1]})`,
-          boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-          zIndex: 100,
-        }}
-      >
-        <Icon className="w-8 h-8 text-white drop-shadow-lg" strokeWidth={2.5} />
-      </div>
+    <div className="flex flex-col items-center gap-3">
+      {/* Fan card display */}
+      <div className="relative w-full" style={{ height: 380, perspective: "1200px" }}>
+        {cards.map((card, i) => {
+          const offset = i - activeCard;
+          // Wrap around for fan effect
+          const adjustedOffset =
+            offset > Math.floor(cards.length / 2)
+              ? offset - cards.length
+              : offset < -Math.floor(cards.length / 2)
+              ? offset + cards.length
+              : offset;
 
-      {cards.map((card, i) => {
-        const isActive = i === activeCard;
-        const isBehind = i < activeCard;
+          const isActive = adjustedOffset === 0;
+          const absOffset = Math.abs(adjustedOffset);
+          const bgColor = lightColors[i % lightColors.length];
 
-        const topOffset = isBehind
-          ? 56 + i * TAB_HEIGHT
-          : i > activeCard
-          ? 56 + activeCard * TAB_HEIGHT + TAB_HEIGHT * (i - activeCard)
-          : 56 + i * TAB_HEIGHT;
-
-        const bgColor = lightColors[i % lightColors.length];
-
-        return (
-          <div
-            key={card.label}
-            className="transition-all duration-300 ease-out"
-            style={{
-              position: isActive ? "relative" : "absolute",
-              top: isActive ? 0 : topOffset,
-              left: 0,
-              right: 0,
-              zIndex: isActive ? 10 : cards.length - Math.abs(i - activeCard),
-              marginTop: isActive ? -(activeCard * TAB_HEIGHT + 56) : 0,
-              filter: isActive ? "none" : "brightness(0.8)",
-              perspective: "800px",
-            }}
-          >
-            {/* Tab */}
-            <button
-              onClick={() => setActiveCard(i)}
-              className={`w-full text-left rounded-t-xl px-4 font-bold text-white transition-all flex items-center gap-2 ${
-                isActive
-                  ? "cursor-default text-xs"
-                  : "cursor-pointer hover:brightness-110 hover:-translate-y-0.5 text-[10px]"
-              }`}
-              style={{
-                background: bgColor,
-                height: TAB_HEIGHT,
-                borderTop: "2px solid rgba(255,255,255,0.35)",
-                borderLeft: "1px solid rgba(255,255,255,0.2)",
-                borderRight: "1px solid rgba(0,0,0,0.1)",
-                boxShadow: isActive
-                  ? "0 -4px 16px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25)"
-                  : "0 -2px 8px rgba(0,0,0,0.15)",
-              }}
-            >
-              {!isActive && <span className="w-1.5 h-1.5 rounded-full bg-white/50 shrink-0" />}
-              {card.label}
-            </button>
-
-            {/* ===== TRADING CARD BODY ===== */}
+          return (
             <div
-              className="overflow-hidden transition-all duration-300"
+              key={card.label}
+              onClick={() => setActiveCard(i)}
+              className="absolute inset-0 transition-all duration-500 ease-out"
               style={{
-                maxHeight: isActive ? 600 : 0,
-                opacity: isActive ? 1 : 0,
-                borderRadius: "0 0 16px 16px",
-                transform: isActive ? "rotateX(0deg)" : "rotateX(8deg)",
-                transformOrigin: "top center",
-                boxShadow: isActive
-                  ? "0 12px 40px rgba(0,0,0,0.35), 0 4px 12px rgba(0,0,0,0.2), inset 0 0 0 3px rgba(255,255,255,0.15)"
-                  : "none",
+                transform: `
+                  translateX(${adjustedOffset * 60}px)
+                  translateZ(${-absOffset * 80}px)
+                  rotateY(${adjustedOffset * -12}deg)
+                  scale(${1 - absOffset * 0.08})
+                `,
+                zIndex: 10 - absOffset,
+                opacity: absOffset > 2 ? 0 : 1 - absOffset * 0.2,
+                filter: isActive ? "none" : "brightness(0.75)",
+                cursor: isActive ? "default" : "pointer",
+                transformStyle: "preserve-3d",
               }}
             >
-              {/* Card inner frame — trading card style */}
+              {/* Trading card */}
               <div
-                className="relative"
+                className="mx-auto overflow-hidden"
                 style={{
+                  width: "85%",
+                  maxWidth: 280,
+                  borderRadius: 16,
                   background: `linear-gradient(160deg, ${bgColor}, ${darkColor})`,
-                  border: "3px solid rgba(255,255,255,0.2)",
-                  borderTop: "none",
-                  borderRadius: "0 0 16px 16px",
+                  border: "4px solid rgba(255,255,255,0.25)",
+                  boxShadow: isActive
+                    ? "0 16px 48px rgba(0,0,0,0.4), 0 4px 16px rgba(0,0,0,0.25), inset 0 0 0 2px rgba(255,255,255,0.1)"
+                    : "0 8px 24px rgba(0,0,0,0.3)",
                 }}
               >
-                {/* Background image area — like Pokemon card art */}
+                {/* Card art area */}
                 {card.bgImage && (
-                  <div className="relative mx-3 mt-3 rounded-lg overflow-hidden" style={{ height: 120, boxShadow: "inset 0 0 20px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2)" }}>
+                  <div
+                    className="relative mx-2.5 mt-2.5 rounded-lg overflow-hidden"
+                    style={{
+                      height: 130,
+                      boxShadow: "inset 0 0 20px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2)",
+                    }}
+                  >
                     <img src={card.bgImage} alt="" className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    {/* Card title overlay on image */}
                     <div className="absolute bottom-0 left-0 right-0 p-2.5">
-                      <h3 className="text-base font-black text-white drop-shadow-lg leading-tight">{card.label}</h3>
+                      <h3 className="text-sm font-black text-white drop-shadow-lg leading-tight">
+                        {card.label}
+                      </h3>
                       <p className="text-[9px] text-white/60 mt-0.5">{genre}</p>
                     </div>
                   </div>
                 )}
                 {!card.bgImage && (
-                  <div className="px-4 pt-3">
-                    <h3 className="text-base font-black text-white drop-shadow-sm">{card.label}</h3>
+                  <div className="px-3 pt-3">
+                    <h3 className="text-sm font-black text-white drop-shadow-sm">{card.label}</h3>
                     <p className="text-[9px] text-white/60">{genre}</p>
                   </div>
                 )}
 
                 {/* Holographic divider */}
                 <div
-                  className="mx-3 my-2 h-[2px]"
+                  className="mx-2.5 my-2 h-[2px]"
                   style={{
-                    background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.4), rgba(255,215,0,0.5), rgba(255,255,255,0.4), transparent)",
+                    background:
+                      "linear-gradient(90deg, transparent, rgba(255,255,255,0.4), rgba(255,215,0,0.5), rgba(255,255,255,0.4), transparent)",
                   }}
                 />
 
-                {/* Restaurant list — card stats area */}
-                <div className="px-3 pb-3 space-y-1.5">
+                {/* Restaurant ranking list */}
+                <div className="px-2.5 pb-2 space-y-1.5">
                   {card.restaurants.slice(0, 3).map((r, ri) => (
                     <div
                       key={r.id}
-                      className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/20 transition-colors cursor-pointer"
+                      className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/20 transition-colors cursor-pointer"
                       style={{
                         background: "rgba(255,255,255,0.1)",
                         border: "1px solid rgba(255,255,255,0.1)",
-                        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 3px rgba(0,0,0,0.15)",
+                        boxShadow:
+                          "inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 3px rgba(0,0,0,0.15)",
                       }}
                     >
                       <span
-                        className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black text-white shrink-0"
+                        className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black text-white shrink-0"
                         style={{
                           background:
                             ri === 0
@@ -171,16 +144,22 @@ const RankingStack = ({ genre, color, darkColor, lightColors, cards, icon: Icon 
                       >
                         {ri + 1}
                       </span>
-                      <div className="w-9 h-9 rounded-md overflow-hidden shrink-0" style={{ boxShadow: "0 1px 4px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.1)" }}>
+                      <div
+                        className="w-8 h-8 rounded-md overflow-hidden shrink-0"
+                        style={{
+                          boxShadow:
+                            "0 1px 4px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.1)",
+                        }}
+                      >
                         <img src={r.image} alt={r.name} className="w-full h-full object-cover" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] font-bold text-white truncate">{r.name}</p>
-                        <p className="text-[9px] text-white/50">{r.area}</p>
+                        <p className="text-[10px] font-bold text-white truncate">{r.name}</p>
+                        <p className="text-[8px] text-white/50">{r.area}</p>
                       </div>
                       <div className="flex items-center gap-0.5 shrink-0">
-                        <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                        <span className="text-[10px] font-bold text-white">{r.rating}</span>
+                        <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" />
+                        <span className="text-[9px] font-bold text-white">{r.rating}</span>
                       </div>
                     </div>
                   ))}
@@ -188,24 +167,58 @@ const RankingStack = ({ genre, color, darkColor, lightColors, cards, icon: Icon 
 
                 {/* Bottom rarity bar */}
                 <div
-                  className="mx-3 mb-3 py-1.5 px-3 rounded-md flex items-center justify-between"
+                  className="mx-2.5 mb-2.5 py-1 px-2.5 rounded-md flex items-center justify-between"
                   style={{
                     background: "rgba(0,0,0,0.25)",
                     border: "1px solid rgba(255,255,255,0.08)",
                   }}
                 >
-                  <span className="text-[8px] text-white/40 font-medium tracking-wider uppercase">Taste Clip Ranking</span>
+                  <span className="text-[7px] text-white/40 font-medium tracking-wider uppercase">
+                    Taste Clip Ranking
+                  </span>
                   <div className="flex gap-0.5">
                     {[...Array(3)].map((_, si) => (
-                      <Star key={si} className="w-2.5 h-2.5 fill-yellow-400/60 text-yellow-400/60" />
+                      <Star
+                        key={si}
+                        className="w-2 h-2 fill-yellow-400/60 text-yellow-400/60"
+                      />
                     ))}
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+
+      {/* Navigation arrows */}
+      <div className="flex items-center gap-4">
+        <button
+          onClick={goPrev}
+          className="w-8 h-8 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+        </button>
+        <div className="flex gap-1.5">
+          {cards.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setActiveCard(i)}
+              className="w-2 h-2 rounded-full transition-all"
+              style={{
+                background: i === activeCard ? lightColors[0] : "hsl(var(--muted))",
+                transform: i === activeCard ? "scale(1.3)" : "scale(1)",
+              }}
+            />
+          ))}
+        </div>
+        <button
+          onClick={goNext}
+          className="w-8 h-8 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors"
+        >
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </button>
+      </div>
     </div>
   );
 };
