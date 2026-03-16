@@ -8,6 +8,7 @@ import foodThumb4 from "@/assets/food-thumb-4.jpg";
 import foodThumb5 from "@/assets/food-thumb-5.jpg";
 import foodThumb6 from "@/assets/food-thumb-6.jpg";
 import hanedaAirport from "@/assets/haneda-airport.jpg";
+import rankingHeroBg from "@/assets/ranking-hero-bg.jpg";
 import hanedaT1 from "@/assets/haneda-t1-interior.jpg";
 import RankingStack from "@/components/RankingStack";
 import CreatorStrip from "@/components/CreatorStrip";
