@@ -97,7 +97,7 @@ const RankingStack = ({ genre, darkColor, lightColors, cards }: RankingStackProp
                       <h3 className="text-sm font-black text-white drop-shadow-lg leading-tight">
                         {card.label}
                       </h3>
-                      <p className="text-[9px] text-white/60 mt-0.5">{genre}</p>
+                      
                     </div>
                   </div>
                 )}
