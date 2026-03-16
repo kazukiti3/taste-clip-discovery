@@ -203,7 +203,7 @@ const VisitorTab = () => {
 
         <div className="relative max-w-6xl mx-auto">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight mb-3 text-white drop-shadow-lg">
-            みんなの<span className="text-primary">ランキング</span>
+            みんなの<span className="text-accent">ランキング</span>
           </h1>
 
           <div className="flex flex-wrap items-center gap-2">
