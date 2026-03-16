@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Search, Compass, Zap, Wallet } from "lucide-react";
 import { useState } from "react";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
