@@ -86,8 +86,16 @@ const stacks = [
 
 const VisitorTab = () => {
   const [selectedArea, setSelectedArea] = useState("haneda");
-  const [selectedTerminal, setSelectedTerminal] = useState("haneda-t1");
+  const [selectedSubLocation, setSelectedSubLocation] = useState("haneda-t1");
   const [searchQuery, setSearchQuery] = useState("");
+
+  const currentSubLocations = areaSubLocations[selectedArea] || [];
+
+  const handleAreaChange = (areaId: string) => {
+    setSelectedArea(areaId);
+    const subs = areaSubLocations[areaId];
+    if (subs?.length) setSelectedSubLocation(subs[0].id);
+  };
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-60px)]">
