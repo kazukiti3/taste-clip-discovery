@@ -135,6 +135,7 @@ const VisitorTab = () => {
                 darkColor={stack.darkColor}
                 lightColors={stack.lightColors}
                 cards={stack.cards}
+                icon={stack.icon}
               />
             ))}
           </div>

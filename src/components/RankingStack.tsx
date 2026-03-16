@@ -65,7 +65,7 @@ const RankingStack = ({ genre, color, darkColor, lightColors, cards, icon: Icon 
               left: 0,
               right: 0,
               zIndex: isActive ? 10 : cards.length - Math.abs(i - activeCard),
-              marginTop: isActive ? -(activeCard * TAB_HEIGHT) : 0,
+              marginTop: isActive ? -(activeCard * TAB_HEIGHT + 56) : 0,
               filter: isActive ? "none" : "brightness(0.85)",
             }}
           >
