@@ -24,7 +24,7 @@ interface RankingStackProps {
   icon: LucideIcon;
 }
 
-const RankingStack = ({ genre, color, darkColor, lightColors, cards }: RankingStackProps) => {
+const RankingStack = ({ genre, color, darkColor, lightColors, cards, icon: Icon }: RankingStackProps) => {
   const [activeCard, setActiveCard] = useState(0);
 
   const TAB_HEIGHT = 40;
