@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Star, LucideIcon } from "lucide-react";
 
 interface Restaurant {
   id: number;
