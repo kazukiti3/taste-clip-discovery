@@ -48,10 +48,10 @@ const RankingStack = ({ genre, color, darkColor, lightColors, cards, icon: Icon 
         const isBehind = i < activeCard;
 
         const topOffset = isBehind
-          ? i * TAB_HEIGHT
+          ? 56 + i * TAB_HEIGHT
           : i > activeCard
-          ? activeCard * TAB_HEIGHT + TAB_HEIGHT * (i - activeCard)
-          : i * TAB_HEIGHT;
+          ? 56 + activeCard * TAB_HEIGHT + TAB_HEIGHT * (i - activeCard)
+          : 56 + i * TAB_HEIGHT;
 
         const bgColor = lightColors[i % lightColors.length];
 
