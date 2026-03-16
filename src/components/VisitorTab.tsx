@@ -15,15 +15,26 @@ import RecommendPopup from "@/components/RecommendPopup";
 
 const areas = [
   { id: "haneda", label: "羽田空港", active: true },
-  { id: "aomono", label: "青物横丁", active: false },
-  { id: "oimachi", label: "大井町", active: false },
+  { id: "aomono", label: "青物横丁", active: true },
+  { id: "oimachi", label: "大井町", active: true },
 ];
 
-const terminals = [
-  { id: "haneda-t1", label: "ターミナル１", active: true },
-  { id: "haneda-t2", label: "ターミナル２", active: true },
-  { id: "haneda-t3", label: "ターミナル３", active: true },
-];
+const areaSubLocations: Record<string, { id: string; label: string; emoji: string; count: string }[]> = {
+  haneda: [
+    { id: "haneda-t1", label: "羽田空港 第1ターミナル", emoji: "📍", count: "レストラン・カフェ 42店舗" },
+    { id: "haneda-t2", label: "羽田空港 第2ターミナル", emoji: "📍", count: "レストラン・カフェ 38店舗" },
+    { id: "haneda-t3", label: "羽田空港 第3ターミナル", emoji: "📍", count: "レストラン・カフェ 25店舗" },
+  ],
+  aomono: [
+    { id: "aomono-east", label: "青物横丁 東口エリア", emoji: "📍", count: "レストラン・居酒屋 18店舗" },
+    { id: "aomono-west", label: "青物横丁 西口エリア", emoji: "📍", count: "レストラン・カフェ 12店舗" },
+  ],
+  oimachi: [
+    { id: "oimachi-east", label: "大井町 東口エリア", emoji: "📍", count: "レストラン・居酒屋 32店舗" },
+    { id: "oimachi-west", label: "大井町 西口エリア", emoji: "📍", count: "レストラン・カフェ 22店舗" },
+    { id: "oimachi-izakaya", label: "大井町 居酒屋街", emoji: "📍", count: "居酒屋・バー 15店舗" },
+  ],
+};
 
 const r = [
   { id: 1, name: "空港食堂 天空", image: foodThumb1, area: "T1 3F", rating: 4.5, price: "¥1,200〜" },
