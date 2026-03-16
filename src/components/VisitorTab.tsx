@@ -128,46 +128,38 @@ const VisitorTab = () => {
             {areas.map((area) => (
               <button
                 key={area.id}
-                onClick={() => area.active && setSelectedArea(area.id)}
+                onClick={() => handleAreaChange(area.id)}
                 className={`whitespace-nowrap px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 backdrop-blur-sm ${
                   selectedArea === area.id
                     ? "bg-secondary text-secondary-foreground shadow-medium"
-                    : area.active
-                    ? "bg-white/80 text-foreground hover:bg-white/90"
-                    : "bg-white/30 text-white/60 cursor-not-allowed"
+                    : "bg-white/80 text-foreground hover:bg-white/90"
                 }`}
               >
                 {area.label}
-                {!area.active && <span className="ml-0.5 text-[9px] opacity-60">準備中</span>}
               </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ===== T1 TERMINAL IMAGE STRIP ===== */}
+      {/* ===== SUB-LOCATION IMAGE STRIP ===== */}
       <section className="relative overflow-hidden" style={{ height: 140 }}>
-        <img src={hanedaT1} alt="羽田空港 第1ターミナル" className="w-full h-full object-cover" />
+        <img src={hanedaT1} alt={selectedArea} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-black/40" />
         <div className="absolute inset-0 flex items-center px-4 md:px-12 lg:px-20">
           <div className="max-w-6xl mx-auto w-full flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-sm rounded-lg px-4 py-2 shadow-medium">
-              <span className="text-xs font-black text-foreground">📍 羽田空港 第1ターミナル</span>
-              <span className="text-[10px] text-muted-foreground">レストラン・カフェ 42店舗</span>
-            </div>
-            {terminals.map((terminal) => (
+            {currentSubLocations.map((sub) => (
               <button
-                key={terminal.id}
-                onClick={() => terminal.active && setSelectedTerminal(terminal.id)}
-                className={`whitespace-nowrap px-5 py-2.5 rounded-lg text-sm font-bold transition-all shrink-0 backdrop-blur-sm ${
-                  selectedTerminal === terminal.id
-                    ? "bg-secondary text-secondary-foreground shadow-medium"
-                    : terminal.active
-                    ? "bg-white/80 text-foreground hover:bg-white/90"
-                    : "bg-white/30 text-white/60 cursor-not-allowed"
+                key={sub.id}
+                onClick={() => setSelectedSubLocation(sub.id)}
+                className={`inline-flex items-center gap-2 backdrop-blur-sm rounded-lg px-4 py-2 transition-all cursor-pointer ${
+                  selectedSubLocation === sub.id
+                    ? "bg-white/95 shadow-medium ring-2 ring-primary/30"
+                    : "bg-white/80 hover:bg-white/90 shadow-sm"
                 }`}
               >
-                {terminal.label}
+                <span className="text-xs font-black text-foreground">{sub.emoji} {sub.label}</span>
+                <span className="text-[10px] text-muted-foreground">{sub.count}</span>
               </button>
             ))}
           </div>
