@@ -8,6 +8,7 @@ import foodThumb4 from "@/assets/food-thumb-4.jpg";
 import foodThumb5 from "@/assets/food-thumb-5.jpg";
 import foodThumb6 from "@/assets/food-thumb-6.jpg";
 import hanedaAirport from "@/assets/haneda-airport.jpg";
+import rankingHeroBg from "@/assets/ranking-hero-bg.jpg";
 import hanedaT1 from "@/assets/haneda-t1-interior.jpg";
 import RankingStack from "@/components/RankingStack";
 import CreatorStrip from "@/components/CreatorStrip";
@@ -193,8 +194,8 @@ const VisitorTab = () => {
       {/* ===== HERO HEADER with airport background ===== */}
       <section className="relative overflow-hidden px-4 md:px-12 lg:px-20 pt-6 pb-5">
         <div className="absolute inset-0">
-          <img src={hanedaAirport} alt="羽田空港" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/60" />
+          <img src={rankingHeroBg} alt="みんなのランキング" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/40" />
         </div>
 
         <div className="relative max-w-6xl mx-auto">
