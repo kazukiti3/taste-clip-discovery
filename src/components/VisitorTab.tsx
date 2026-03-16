@@ -8,8 +8,10 @@ import foodThumb4 from "@/assets/food-thumb-4.jpg";
 import foodThumb5 from "@/assets/food-thumb-5.jpg";
 import foodThumb6 from "@/assets/food-thumb-6.jpg";
 import hanedaAirport from "@/assets/haneda-airport.jpg";
+import hanedaT1 from "@/assets/haneda-t1-interior.jpg";
 import RankingStack from "@/components/RankingStack";
 import CreatorStrip from "@/components/CreatorStrip";
+import RecommendPopup from "@/components/RecommendPopup";
 
 const areas = [
   { id: "haneda-t1", label: "羽田空港 T1", active: true },
@@ -35,9 +37,9 @@ const stacks = [
     lightColors: ["hsl(270,55%,50%)", "hsl(270,45%,58%)", "hsl(270,35%,65%)"],
     icon: Compass,
     cards: [
-      { label: "現役CAが選ぶお店", restaurants: [r[3], r[0], r[5]] },
-      { label: "パイロットの隠れ家", restaurants: [r[0], r[2], r[4]] },
-      { label: "初フライトの人へ", restaurants: [r[2], r[1], r[3]] },
+      { label: "現役CAが選ぶお店", restaurants: [r[3], r[0], r[5]], bgImage: foodThumb4 },
+      { label: "パイロットの隠れ家", restaurants: [r[0], r[2], r[4]], bgImage: foodThumb1 },
+      { label: "初フライトの人へ", restaurants: [r[2], r[1], r[3]], bgImage: foodThumb3 },
     ],
   },
   {
@@ -47,9 +49,9 @@ const stacks = [
     lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,68%)"],
     icon: Zap,
     cards: [
-      { label: "電源があるお店", restaurants: [r[0], r[2], r[4]] },
-      { label: "すぐ入れるお店", restaurants: [r[1], r[4], r[2]] },
-      { label: "Wi-Fi完備のお店", restaurants: [r[2], r[0], r[5]] },
+      { label: "電源があるお店", restaurants: [r[0], r[2], r[4]], bgImage: foodThumb2 },
+      { label: "すぐ入れるお店", restaurants: [r[1], r[4], r[2]], bgImage: foodThumb5 },
+      { label: "Wi-Fi完備のお店", restaurants: [r[2], r[0], r[5]], bgImage: foodThumb6 },
     ],
   },
   {
@@ -59,9 +61,9 @@ const stacks = [
     lightColors: ["hsl(145,55%,40%)", "hsl(145,45%,48%)", "hsl(145,38%,55%)"],
     icon: Wallet,
     cards: [
-      { label: "1000円以内で満足", restaurants: [r[1], r[4], r[2]] },
-      { label: "ワンコインランチ", restaurants: [r[2], r[1], r[0]] },
-      { label: "コスパ最強ディナー", restaurants: [r[5], r[3], r[4]] },
+      { label: "1000円以内で満足", restaurants: [r[1], r[4], r[2]], bgImage: foodThumb5 },
+      { label: "ワンコインランチ", restaurants: [r[2], r[1], r[0]], bgImage: foodThumb2 },
+      { label: "コスパ最強ディナー", restaurants: [r[5], r[3], r[4]], bgImage: foodThumb6 },
     ],
   },
 ];
@@ -74,13 +76,8 @@ const VisitorTab = () => {
     <div className="flex flex-col min-h-[calc(100vh-60px)]">
       {/* ===== HERO HEADER with airport background ===== */}
       <section className="relative overflow-hidden px-4 md:px-12 lg:px-20 pt-6 pb-5">
-        {/* Background image */}
         <div className="absolute inset-0">
-          <img
-            src={hanedaAirport}
-            alt="羽田空港"
-            className="w-full h-full object-cover"
-          />
+          <img src={hanedaAirport} alt="羽田空港" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/60" />
         </div>
 
@@ -123,6 +120,20 @@ const VisitorTab = () => {
         </div>
       </section>
 
+      {/* ===== T1 TERMINAL IMAGE STRIP ===== */}
+      <section className="relative overflow-hidden" style={{ height: 140 }}>
+        <img src={hanedaT1} alt="羽田空港 第1ターミナル" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-black/40" />
+        <div className="absolute inset-0 flex items-center px-4 md:px-12 lg:px-20">
+          <div className="max-w-6xl mx-auto w-full">
+            <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-sm rounded-lg px-4 py-2 shadow-medium">
+              <span className="text-xs font-black text-foreground">📍 羽田空港 第1ターミナル</span>
+              <span className="text-[10px] text-muted-foreground">レストラン・カフェ 42店舗</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ===== RANKING STACKS ===== */}
       <section className="flex-1 px-4 md:px-12 lg:px-20 py-5">
         <div className="max-w-6xl mx-auto">
@@ -144,6 +155,9 @@ const VisitorTab = () => {
 
       {/* ===== CREATOR STRIP ===== */}
       <CreatorStrip />
+
+      {/* ===== RECOMMEND POPUP ===== */}
+      <RecommendPopup />
     </div>
   );
 };
