@@ -21,6 +21,7 @@ interface RankingStackProps {
   darkColor: string;
   lightColors: string[];
   cards: CardData[];
+  icon: LucideIcon;
 }
 
 const RankingStack = ({ genre, color, darkColor, lightColors, cards }: RankingStackProps) => {
