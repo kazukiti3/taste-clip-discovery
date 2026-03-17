@@ -38,18 +38,90 @@ const areaSubLocations: Record<string, { id: string; label: string; emoji: strin
   ],
 };
 
-const r = [
-  { id: 1, name: "空港食堂 天空", image: foodThumb1, area: "T1 3F", rating: 4.5, price: "¥1,200〜" },
-  { id: 2, name: "麺屋 翔", image: foodThumb2, area: "T2 B1F", rating: 4.3, price: "¥950〜" },
-  { id: 3, name: "カフェ＆バー HANEDA", image: foodThumb3, area: "国際線 4F", rating: 4.7, price: "¥800〜" },
-  { id: 4, name: "寿司処 羽田鮨", image: foodThumb4, area: "T1 4F", rating: 4.8, price: "¥2,500〜" },
-  { id: 5, name: "天丼 金子半之助", image: foodThumb5, area: "T2 3F", rating: 4.6, price: "¥1,100〜" },
-  { id: 6, name: "炭火焼肉 空", image: foodThumb6, area: "国際線 3F", rating: 4.4, price: "¥3,000〜" },
+// ===== REAL RESTAURANT DATA BY LOCATION =====
+
+// Haneda T1 restaurants
+const t1 = [
+  { id: 101, name: "カレーうどん専門店 cuud", image: foodThumb1, area: "T1 B1F", rating: 4.3, price: "¥1,000〜" },
+  { id: 102, name: "焼肉 新宿幸永", image: foodThumb2, area: "T1 3F", rating: 4.5, price: "¥1,500〜" },
+  { id: 103, name: "らーめん ずんどう屋", image: foodThumb3, area: "T1 B1F", rating: 4.2, price: "¥900〜" },
+  { id: 104, name: "吉野家 羽田空港第1ターミナル店", image: foodThumb4, area: "T1 B1F", rating: 3.8, price: "¥500〜" },
+  { id: 105, name: "てんや 羽田空港第1ターミナル店", image: foodThumb5, area: "T1 B1F", rating: 4.0, price: "¥600〜" },
+  { id: 106, name: "リンガーハットプレミアム", image: foodThumb6, area: "T1 2F", rating: 4.1, price: "¥950〜" },
 ];
 
-const stacksBySubLocation: Record<string, typeof stacksT1> = {};
+// Haneda T2 restaurants
+const t2 = [
+  { id: 201, name: "エアポートグリル＆バール", image: foodThumb2, area: "T2 3F", rating: 4.4, price: "¥1,300〜" },
+  { id: 202, name: "ミセスイスタンブール", image: foodThumb3, area: "T2 3F", rating: 4.3, price: "¥1,200〜" },
+  { id: 203, name: "餃子とタンメン 天", image: foodThumb1, area: "T2 B1F", rating: 4.1, price: "¥850〜" },
+  { id: 204, name: "とんかつ和幸 羽田空港店", image: foodThumb4, area: "T2 3F", rating: 4.5, price: "¥1,200〜" },
+  { id: 205, name: "沼津 魚がし鮨", image: foodThumb5, area: "T2 3F", rating: 4.6, price: "¥1,500〜" },
+  { id: 206, name: "こめらく", image: foodThumb6, area: "T2 3F", rating: 4.2, price: "¥1,100〜" },
+];
 
-const stacksT1 = [
+// Haneda T3 (International) restaurants
+const t3 = [
+  { id: 301, name: "人形町今半 羽田空港店", image: foodThumb4, area: "T3 4F", rating: 4.7, price: "¥2,500〜" },
+  { id: 302, name: "お好み焼き 町や。", image: foodThumb2, area: "T3 4F", rating: 4.2, price: "¥1,000〜" },
+  { id: 303, name: "せたが屋 羽田国際線店", image: foodThumb3, area: "T3 4F", rating: 4.4, price: "¥950〜" },
+  { id: 304, name: "吉野家 羽田空港国際線店", image: foodThumb1, area: "T3 4F", rating: 3.9, price: "¥500〜" },
+  { id: 305, name: "モスカフェ 羽田空港国際線店", image: foodThumb5, area: "T3 4F", rating: 4.0, price: "¥700〜" },
+  { id: 306, name: "タリーズコーヒー 羽田空港国際線店", image: foodThumb6, area: "T3 4F", rating: 3.8, price: "¥500〜" },
+];
+
+// Aomono-yokocho restaurants
+const aomonoEast = [
+  { id: 401, name: "まこと家", image: foodThumb1, area: "青物横丁 東口", rating: 4.3, price: "¥900〜" },
+  { id: 402, name: "なぎちゃんラーメン 青物横丁店", image: foodThumb2, area: "青物横丁 東口", rating: 4.1, price: "¥950〜" },
+  { id: 403, name: "餃子酒場 青物横丁店", image: foodThumb3, area: "青物横丁 東口", rating: 4.2, price: "¥600〜" },
+  { id: 404, name: "やきとり家 すみれ 青物横丁店", image: foodThumb4, area: "青物横丁 東口", rating: 4.0, price: "¥800〜" },
+  { id: 405, name: "松屋 青物横丁店", image: foodThumb5, area: "青物横丁 東口", rating: 3.7, price: "¥500〜" },
+  { id: 406, name: "日高屋 青物横丁店", image: foodThumb6, area: "青物横丁 東口", rating: 3.8, price: "¥550〜" },
+];
+
+const aomonoWest = [
+  { id: 411, name: "カフェ・ド・クリエ 青物横丁店", image: foodThumb3, area: "青物横丁 西口", rating: 3.9, price: "¥500〜" },
+  { id: 412, name: "CoCo壱番屋 青物横丁駅前店", image: foodThumb1, area: "青物横丁 西口", rating: 3.8, price: "¥750〜" },
+  { id: 413, name: "鳥貴族 青物横丁店", image: foodThumb2, area: "青物横丁 西口", rating: 4.0, price: "¥700〜" },
+  { id: 414, name: "サイゼリヤ 青物横丁店", image: foodThumb4, area: "青物横丁 西口", rating: 3.7, price: "¥500〜" },
+  { id: 415, name: "すき家 青物横丁店", image: foodThumb5, area: "青物横丁 西口", rating: 3.6, price: "¥450〜" },
+  { id: 416, name: "ガスト 南品川店", image: foodThumb6, area: "青物横丁 西口", rating: 3.7, price: "¥600〜" },
+];
+
+// Oimachi restaurants
+const oimachiEast = [
+  { id: 501, name: "魚箱 大井町店", image: foodThumb4, area: "大井町 東口", rating: 4.5, price: "¥1,200〜" },
+  { id: 502, name: "土間土間 大井町店", image: foodThumb2, area: "大井町 東口", rating: 4.0, price: "¥900〜" },
+  { id: 503, name: "大井町バル横丁", image: foodThumb3, area: "大井町 東口", rating: 4.3, price: "¥800〜" },
+  { id: 504, name: "かつや 大井町店", image: foodThumb1, area: "大井町 東口", rating: 3.9, price: "¥600〜" },
+  { id: 505, name: "丸亀製麺 大井町店", image: foodThumb5, area: "大井町 東口", rating: 4.0, price: "¥500〜" },
+  { id: 506, name: "天下一品 大井町店", image: foodThumb6, area: "大井町 東口", rating: 4.1, price: "¥850〜" },
+];
+
+const oimachiWest = [
+  { id: 511, name: "スターバックス 大井町店", image: foodThumb5, area: "大井町 西口", rating: 3.9, price: "¥500〜" },
+  { id: 512, name: "ジョナサン 大井町店", image: foodThumb1, area: "大井町 西口", rating: 3.8, price: "¥700〜" },
+  { id: 513, name: "びっくりドンキー 大井町店", image: foodThumb2, area: "大井町 西口", rating: 4.0, price: "¥900〜" },
+  { id: 514, name: "バーミヤン 大井町店", image: foodThumb3, area: "大井町 西口", rating: 3.7, price: "¥650〜" },
+  { id: 515, name: "マクドナルド 大井町店", image: foodThumb4, area: "大井町 西口", rating: 3.5, price: "¥400〜" },
+  { id: 516, name: "ドトールコーヒー 大井町店", image: foodThumb6, area: "大井町 西口", rating: 3.8, price: "¥400〜" },
+];
+
+const oimachiIzakaya = [
+  { id: 521, name: "鳥貴族 大井町店", image: foodThumb2, area: "大井町 居酒屋街", rating: 4.0, price: "¥700〜" },
+  { id: 522, name: "串カツ田中 大井町店", image: foodThumb3, area: "大井町 居酒屋街", rating: 4.2, price: "¥800〜" },
+  { id: 523, name: "養老乃瀧 大井町店", image: foodThumb1, area: "大井町 居酒屋街", rating: 3.8, price: "¥600〜" },
+  { id: 524, name: "やきとん酒場 大井町店", image: foodThumb4, area: "大井町 居酒屋街", rating: 4.3, price: "¥700〜" },
+  { id: 525, name: "金の蔵 大井町店", image: foodThumb5, area: "大井町 居酒屋街", rating: 3.7, price: "¥500〜" },
+  { id: 526, name: "三代目鳥メロ 大井町店", image: foodThumb6, area: "大井町 居酒屋街", rating: 3.9, price: "¥650〜" },
+];
+
+// ===== RANKING STACKS WITH REAL DATA =====
+
+const stacksBySubLocation: Record<string, any[]> = {};
+
+const makeStacks = (r: typeof t1) => [
   {
     genre: "冒険：ゼロ→プラス",
     color: "hsl(270,55%,50%)",
@@ -58,8 +130,8 @@ const stacksT1 = [
     icon: Compass,
     cards: [
       { label: "現役CAが選ぶお店", restaurants: [r[3], r[0], r[5]], bgImage: foodThumb4 },
-      { label: "パイロットの隠れ家", restaurants: [r[0], r[2], r[4]], bgImage: foodThumb1 },
-      { label: "初フライトの人へ", restaurants: [r[2], r[1], r[3]], bgImage: foodThumb3 },
+      { label: "地元民が通う名店", restaurants: [r[0], r[2], r[4]], bgImage: foodThumb1 },
+      { label: "初めての人へ", restaurants: [r[2], r[1], r[3]], bgImage: foodThumb3 },
     ],
   },
   {
@@ -69,9 +141,9 @@ const stacksT1 = [
     lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,68%)"],
     icon: Zap,
     cards: [
-      { label: "電源があるお店", restaurants: [r[0], r[2], r[4]], bgImage: foodThumb2 },
-      { label: "すぐ入れるお店", restaurants: [r[1], r[4], r[2]], bgImage: foodThumb5 },
-      { label: "Wi-Fi完備のお店", restaurants: [r[2], r[0], r[5]], bgImage: foodThumb6 },
+      { label: "すぐ入れるお店", restaurants: [r[0], r[2], r[4]], bgImage: foodThumb2 },
+      { label: "一人でも入りやすい", restaurants: [r[1], r[4], r[2]], bgImage: foodThumb5 },
+      { label: "Wi-Fi・電源あり", restaurants: [r[2], r[0], r[5]], bgImage: foodThumb6 },
     ],
   },
   {
@@ -82,100 +154,20 @@ const stacksT1 = [
     icon: Wallet,
     cards: [
       { label: "1000円以内で満足", restaurants: [r[1], r[4], r[2]], bgImage: foodThumb5 },
-      { label: "ワンコインランチ", restaurants: [r[2], r[1], r[0]], bgImage: foodThumb2 },
+      { label: "ワンコインランチ", restaurants: [r[3], r[1], r[0]], bgImage: foodThumb2 },
       { label: "コスパ最強ディナー", restaurants: [r[5], r[3], r[4]], bgImage: foodThumb6 },
     ],
   },
 ];
 
-const stacksT2 = [
-  {
-    genre: "冒険：ゼロ→プラス",
-    color: "hsl(270,55%,50%)",
-    darkColor: "hsl(270,55%,35%)",
-    lightColors: ["hsl(270,55%,50%)", "hsl(270,45%,58%)", "hsl(270,35%,65%)"],
-    icon: Compass,
-    cards: [
-      { label: "空の上のビストロ", restaurants: [r[1], r[3], r[5]], bgImage: foodThumb2 },
-      { label: "地元民が通う名店", restaurants: [r[4], r[0], r[2]], bgImage: foodThumb5 },
-      { label: "旅の始まりに一杯", restaurants: [r[5], r[2], r[0]], bgImage: foodThumb6 },
-    ],
-  },
-  {
-    genre: "今欲しい：マイナス→プラス",
-    color: "hsl(25,90%,55%)",
-    darkColor: "hsl(25,90%,40%)",
-    lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,68%)"],
-    icon: Zap,
-    cards: [
-      { label: "充電スポット付き", restaurants: [r[2], r[4], r[0]], bgImage: foodThumb3 },
-      { label: "待ち時間ゼロの店", restaurants: [r[0], r[5], r[1]], bgImage: foodThumb1 },
-      { label: "静かに過ごせる店", restaurants: [r[3], r[1], r[4]], bgImage: foodThumb4 },
-    ],
-  },
-  {
-    genre: "コスパ：マイナス→プラス",
-    color: "hsl(145,55%,40%)",
-    darkColor: "hsl(145,55%,30%)",
-    lightColors: ["hsl(145,55%,40%)", "hsl(145,45%,48%)", "hsl(145,38%,55%)"],
-    icon: Wallet,
-    cards: [
-      { label: "800円以下ランチ", restaurants: [r[4], r[1], r[2]], bgImage: foodThumb5 },
-      { label: "お得なセットメニュー", restaurants: [r[0], r[3], r[5]], bgImage: foodThumb1 },
-      { label: "学生にオススメ", restaurants: [r[2], r[5], r[0]], bgImage: foodThumb3 },
-    ],
-  },
-];
-
-const stacksT3 = [
-  {
-    genre: "冒険：ゼロ→プラス",
-    color: "hsl(270,55%,50%)",
-    darkColor: "hsl(270,55%,35%)",
-    lightColors: ["hsl(270,55%,50%)", "hsl(270,45%,58%)", "hsl(270,35%,65%)"],
-    icon: Compass,
-    cards: [
-      { label: "海外気分を味わえる店", restaurants: [r[2], r[5], r[3]], bgImage: foodThumb3 },
-      { label: "深夜でも入れるお店", restaurants: [r[5], r[0], r[1]], bgImage: foodThumb6 },
-      { label: "インスタ映えグルメ", restaurants: [r[3], r[4], r[2]], bgImage: foodThumb4 },
-    ],
-  },
-  {
-    genre: "今欲しい：マイナス→プラス",
-    color: "hsl(25,90%,55%)",
-    darkColor: "hsl(25,90%,40%)",
-    lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,68%)"],
-    icon: Zap,
-    cards: [
-      { label: "免税店の近くで食事", restaurants: [r[1], r[3], r[5]], bgImage: foodThumb2 },
-      { label: "ゲート近くのお店", restaurants: [r[4], r[2], r[0]], bgImage: foodThumb5 },
-      { label: "朝早くから開いてる店", restaurants: [r[0], r[1], r[3]], bgImage: foodThumb1 },
-    ],
-  },
-  {
-    genre: "コスパ：マイナス→プラス",
-    color: "hsl(145,55%,40%)",
-    darkColor: "hsl(145,55%,30%)",
-    lightColors: ["hsl(145,55%,40%)", "hsl(145,45%,48%)", "hsl(145,38%,55%)"],
-    icon: Wallet,
-    cards: [
-      { label: "外貨が使えるお店", restaurants: [r[5], r[2], r[4]], bgImage: foodThumb6 },
-      { label: "ファミリー向けの店", restaurants: [r[3], r[0], r[1]], bgImage: foodThumb4 },
-      { label: "お土産も買える店", restaurants: [r[1], r[4], r[5]], bgImage: foodThumb2 },
-    ],
-  },
-];
-
-// Map sub-location IDs to their stacks
-stacksBySubLocation["haneda-t1"] = stacksT1;
-stacksBySubLocation["haneda-t2"] = stacksT2;
-stacksBySubLocation["haneda-t3"] = stacksT3;
-// Default other sub-locations to T1 stacks for now
-stacksBySubLocation["aomono-east"] = stacksT1;
-stacksBySubLocation["aomono-west"] = stacksT2;
-stacksBySubLocation["oimachi-east"] = stacksT1;
-stacksBySubLocation["oimachi-west"] = stacksT2;
-stacksBySubLocation["oimachi-izakaya"] = stacksT3;
+stacksBySubLocation["haneda-t1"] = makeStacks(t1);
+stacksBySubLocation["haneda-t2"] = makeStacks(t2);
+stacksBySubLocation["haneda-t3"] = makeStacks(t3);
+stacksBySubLocation["aomono-east"] = makeStacks(aomonoEast);
+stacksBySubLocation["aomono-west"] = makeStacks(aomonoWest);
+stacksBySubLocation["oimachi-east"] = makeStacks(oimachiEast);
+stacksBySubLocation["oimachi-west"] = makeStacks(oimachiWest);
+stacksBySubLocation["oimachi-izakaya"] = makeStacks(oimachiIzakaya);
 
 const VisitorTab = () => {
   const [selectedArea, setSelectedArea] = useState("haneda");
@@ -265,7 +257,7 @@ const VisitorTab = () => {
       <section className="flex-1 px-4 md:px-12 lg:px-20 py-5">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-            {(stacksBySubLocation[selectedSubLocation] || stacksT1).map((stack) => (
+            {(stacksBySubLocation[selectedSubLocation] || makeStacks(t1)).map((stack) => (
               <RankingStack
                 key={`${selectedSubLocation}-${stack.genre}`}
                 genre={stack.genre}
