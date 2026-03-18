@@ -241,6 +241,17 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             ))}
           </div>
 
+          {/* Google search link */}
+          <a
+            href={`https://www.google.com/search?q=${encodeURIComponent(restaurant.name + " " + restaurant.area)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary"
+          >
+            <ExternalLink className="w-4 h-4" />
+            Googleで詳細を見る
+          </a>
+
           {/* Food video + price */}
           <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 shadow-md bg-black">
