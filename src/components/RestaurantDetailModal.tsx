@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp, Play, Volume2, VolumeX } from "lucide-react";
+import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 import interiorImg1 from "@/assets/restaurant-interior-1.jpg";
@@ -240,6 +240,17 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               </div>
             ))}
           </div>
+
+          {/* Google search link */}
+          <a
+            href={`https://www.google.com/search?q=${encodeURIComponent(restaurant.name + " " + restaurant.area)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary"
+          >
+            <ExternalLink className="w-4 h-4" />
+            Googleで詳細を見る
+          </a>
 
           {/* Food video + price */}
           <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
