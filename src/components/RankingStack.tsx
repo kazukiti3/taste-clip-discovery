@@ -123,13 +123,26 @@ const RankingStack = ({ genre, darkColor, lightColors, cards, onRestaurantClick 
 
                 {/* Restaurant ranking list */}
                 <div className="px-2.5 pb-2 space-y-1.5">
-                  {card.restaurants.slice(0, 3).map((r, ri) => (
+                  {card.restaurants.slice(0, 3).map((r, ri) => {
+                    // Calculate vacancy rate for background color
+                    const vacancyRate = r.seats
+                      ? r.seats.filter(s => s === "occupied" || s === "reserved").length / r.seats.length
+                      : 0;
+                    const itemBg = r.seats
+                      ? vacancyRate > 0.7
+                        ? "rgba(220, 38, 38, 0.4)"   // Red: above 70% occupied
+                        : vacancyRate <= 0.3
+                        ? "rgba(234, 179, 8, 0.4)"    // Yellow: 0-30% occupied
+                        : "rgba(255,255,255,0.1)"      // Card color: 30-70%
+                      : "rgba(255,255,255,0.1)";
+
+                    return (
                     <div
                       key={r.id}
                       className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/20 transition-colors cursor-pointer"
                       onClick={(e) => { e.stopPropagation(); onRestaurantClick?.(r); }}
                       style={{
-                        background: "rgba(255,255,255,0.1)",
+                        background: itemBg,
                         border: "1px solid rgba(255,255,255,0.1)",
                         boxShadow:
                           "inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 3px rgba(0,0,0,0.15)",
@@ -160,36 +173,15 @@ const RankingStack = ({ genre, darkColor, lightColors, cards, onRestaurantClick 
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[10px] font-bold text-white truncate">{r.name}</p>
-                        {r.seats ? (
-                          <div className="flex items-center gap-0.5 mt-0.5">
-                            {r.seats.map((s, si) => (
-                              <span
-                                key={si}
-                                className="w-2 h-2 rounded-sm border border-white/30"
-                                style={{
-                                  background:
-                                    s === "available"
-                                      ? "rgba(255,255,255,0.9)"
-                                      : s === "reserved"
-                                      ? "hsl(50, 95%, 55%)"
-                                      : "hsl(0, 75%, 50%)",
-                                }}
-                              />
-                            ))}
-                            <span className="text-[7px] text-white/60 ml-1">
-                              {r.seats.filter((s) => s === "available").length}席空き
-                            </span>
-                          </div>
-                        ) : (
-                          <p className="text-[8px] text-white/50">{r.area}</p>
-                        )}
+                        <p className="text-[8px] text-white/50">{r.area}</p>
                       </div>
                       <div className="flex items-center gap-0.5 shrink-0">
                         <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" />
                         <span className="text-[9px] font-bold text-white">{r.rating}</span>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Bottom rarity bar */}
