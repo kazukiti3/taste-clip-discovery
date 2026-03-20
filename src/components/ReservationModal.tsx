@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Users } from "lucide-react";
+import { ArrowLeft, Clock, Users, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug } from "lucide-react";
 
 type SeatStatus = "available" | "reserved" | "occupied";
 
@@ -23,6 +23,17 @@ interface ReservationModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const ANIMAL_ICONS = [
+  { icon: Cat, name: "ネコ", color: "hsl(25, 80%, 50%)" },
+  { icon: Dog, name: "イヌ", color: "hsl(30, 70%, 45%)" },
+  { icon: Bird, name: "トリ", color: "hsl(200, 70%, 50%)" },
+  { icon: Fish, name: "サカナ", color: "hsl(210, 70%, 50%)" },
+  { icon: Rabbit, name: "ウサギ", color: "hsl(340, 60%, 55%)" },
+  { icon: Squirrel, name: "リス", color: "hsl(20, 65%, 45%)" },
+  { icon: Turtle, name: "カメ", color: "hsl(145, 55%, 40%)" },
+  { icon: Bug, name: "ムシ", color: "hsl(60, 60%, 45%)" },
+];
+
 const generateLayout = (): TableData[] => [
   { id: "A1", label: "テーブル1", seats: ["available", "available", "available", "available"], capacity: 4, type: "table", x: 8, y: 25, w: 18, h: 14 },
   { id: "A2", label: "テーブル2", seats: ["occupied", "occupied", "occupied", "occupied"], capacity: 4, type: "table", x: 8, y: 45, w: 18, h: 14 },
@@ -39,13 +50,10 @@ const statusColor = (s: SeatStatus) =>
 const tableColor = (seats: SeatStatus[]) => {
   const hasAvailable = seats.some(s => s === "available");
   if (!hasAvailable) {
-    // All occupied or reserved
     const allOccupied = seats.every(s => s === "occupied");
     return allOccupied ? "hsl(0, 72%, 51%)" : "hsl(45, 93%, 47%)";
   }
-  const allAvailable = seats.every(s => s === "available");
-  if (allAvailable) return "hsl(0, 0%, 95%)"; // white = fully available
-  return "hsl(0, 0%, 95%)"; // mixed but has availability
+  return "hsl(0, 0%, 95%)";
 };
 
 const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationModalProps) => {
@@ -54,7 +62,8 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [reservationName, setReservationName] = useState("");
   const [step, setStep] = useState<"map" | "confirm" | "naming" | "done">("map");
-  const [reservedTables, setReservedTables] = useState<Set<string>>(new Set());
+  const [reservedTables, setReservedTables] = useState<Map<string, number>>(new Map()); // tableId -> animal index
+  const [assignedAnimal, setAssignedAnimal] = useState<number>(0);
 
   const layout = useMemo(() => generateLayout(), []);
   const timeSlots = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"];
@@ -67,6 +76,9 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
   const handleTableClick = (table: TableData) => {
     if (!isTableAvailable(table)) return;
     setSelectedTable(table.id);
+    // Assign a random animal icon
+    const animalIdx = Math.floor(Math.random() * ANIMAL_ICONS.length);
+    setAssignedAnimal(animalIdx);
     setStep("confirm");
   };
 
@@ -76,7 +88,7 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
 
   const handleFinalConfirm = () => {
     if (selectedTable) {
-      setReservedTables(prev => new Set(prev).add(selectedTable));
+      setReservedTables(prev => new Map(prev).set(selectedTable, assignedAnimal));
     }
     setStep("done");
   };
@@ -98,6 +110,8 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
 
   const today = new Date();
   const dateStr = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()} ${selectedTime}`;
+  const AnimalIcon = ANIMAL_ICONS[assignedAnimal].icon;
+  const animalColor = ANIMAL_ICONS[assignedAnimal].color;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -166,8 +180,12 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
 
               {layout.map(table => {
                 const available = isTableAvailable(table);
-                const isReservedByUser = reservedTables.has(table.id);
+                const userReservation = reservedTables.get(table.id);
+                const isReservedByUser = userReservation !== undefined;
                 const bgColor = isReservedByUser ? "hsl(45, 93%, 47%)" : tableColor(table.seats);
+
+                // Get the animal icon for user-reserved tables
+                const ReservedAnimalIcon = isReservedByUser ? ANIMAL_ICONS[userReservation].icon : null;
 
                 return (
                   <button
@@ -185,23 +203,30 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
                       width: `${table.w}%`,
                       height: `${table.h}%`,
                       background: bgColor,
-                      opacity: !available ? 0.7 : 1,
+                      opacity: !available && !isReservedByUser ? 0.7 : 1,
                     }}
                   >
-                    <span className="text-[8px] text-foreground/70 font-bold">{table.label}</span>
-                    <div className="flex gap-0.5 mt-0.5">
-                      {table.seats.map((s, i) => (
-                        <span
-                          key={i}
-                          className="w-2.5 h-2.5 rounded-full border"
-                          style={{
-                            background: isReservedByUser ? "hsl(45, 93%, 47%)" : statusColor(s),
-                            borderColor: "rgba(0,0,0,0.15)",
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-[7px] text-foreground/50">{table.capacity}名</span>
+                    {isReservedByUser && ReservedAnimalIcon ? (
+                      // Show animal icon on user-reserved tables
+                      <ReservedAnimalIcon className="w-6 h-6" style={{ color: "hsl(0, 0%, 20%)" }} />
+                    ) : (
+                      <>
+                        <span className="text-[8px] text-foreground/70 font-bold">{table.label}</span>
+                        <div className="flex gap-0.5 mt-0.5">
+                          {table.seats.map((s, i) => (
+                            <span
+                              key={i}
+                              className="w-2.5 h-2.5 rounded-full border"
+                              style={{
+                                background: statusColor(s),
+                                borderColor: "rgba(0,0,0,0.15)",
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-[7px] text-foreground/50">{table.capacity}名</span>
+                      </>
+                    )}
                   </button>
                 );
               })}
@@ -217,6 +242,45 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
               <ArrowLeft className="w-4 h-4" /> 戻る
             </button>
             <h2 className="text-lg font-black text-foreground text-center">予約確認</h2>
+
+            {/* Show the mini floor map with selected table highlighted */}
+            <div className="relative bg-muted/30 rounded-xl border border-border overflow-hidden mx-auto" style={{ aspectRatio: "4/3", maxWidth: 220 }}>
+              {layout.map(table => {
+                const isSelected = table.id === selectedTable;
+                const userReservation = reservedTables.get(table.id);
+                const isReservedByUser = userReservation !== undefined;
+                const bgColor = isSelected
+                  ? "hsl(142, 70%, 50%)"
+                  : isReservedByUser
+                  ? "hsl(45, 93%, 47%)"
+                  : tableColor(table.seats);
+
+                return (
+                  <div
+                    key={table.id}
+                    className="absolute rounded-md border flex items-center justify-center"
+                    style={{
+                      left: `${table.x}%`,
+                      top: `${table.y}%`,
+                      width: `${table.w}%`,
+                      height: `${table.h}%`,
+                      background: bgColor,
+                      borderColor: isSelected ? "hsl(142, 70%, 35%)" : "rgba(0,0,0,0.1)",
+                      boxShadow: isSelected ? "0 0 8px rgba(34,197,94,0.4)" : "none",
+                    }}
+                  >
+                    {isSelected && (
+                      <div className="flex gap-0.5">
+                        {table.seats.map((_, i) => (
+                          <span key={i} className="w-2 h-2 rounded-full" style={{ background: "hsl(142, 70%, 90%)", border: "1px solid hsl(142, 70%, 60%)" }} />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
             <div className="bg-muted/50 rounded-xl p-4 space-y-2">
               {[
                 { label: "店名", value: restaurantName },
@@ -244,31 +308,39 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
             <button onClick={() => setStep("confirm")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
               <ArrowLeft className="w-4 h-4" /> 戻る
             </button>
-            <div className="text-center space-y-2">
-              <div className="text-4xl">🎉</div>
+            <div className="text-center space-y-1">
               <h2 className="text-lg font-black text-foreground">予約が完了しました！</h2>
             </div>
 
-            <div className="space-y-3">
-              <p className="text-sm text-muted-foreground text-center">あなたの予約名に名前を付けてください</p>
-              <input
-                type="text"
-                value={reservationName}
-                onChange={(e) => setReservationName(e.target.value)}
-                placeholder="予約名を入力"
-                className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30"
-              />
+            {/* Animal icon + reservation name input */}
+            <div className="flex items-center gap-4 bg-muted/30 rounded-xl p-4 border border-border">
+              <div
+                className="w-20 h-20 rounded-xl border-2 flex items-center justify-center shrink-0"
+                style={{ borderColor: animalColor, background: `${animalColor}15` }}
+              >
+                <AnimalIcon className="w-12 h-12" style={{ color: animalColor }} />
+              </div>
+              <div className="flex-1 space-y-2">
+                <p className="text-sm text-muted-foreground">あなたの予約名に名前を付けてください</p>
+                <input
+                  type="text"
+                  value={reservationName}
+                  onChange={(e) => setReservationName(e.target.value)}
+                  placeholder="予約名を入力"
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30"
+                />
+              </div>
             </div>
 
-            <div className="bg-muted/50 rounded-xl p-4 space-y-2">
+            <div className="bg-muted/50 rounded-xl p-4 grid grid-cols-2 gap-2">
               {[
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
                 { label: "人数", value: `${partySize}名` },
               ].map(({ label, value }) => (
-                <div key={label} className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">{label}</span>
-                  <span className="font-bold text-foreground">{value}</span>
+                <div key={label} className="text-sm">
+                  <span className="text-muted-foreground text-xs">{label}</span>
+                  <p className="font-bold text-foreground truncate">{value}</p>
                 </div>
               ))}
             </div>
@@ -288,9 +360,19 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
             <div className="text-4xl">✅</div>
             <h2 className="text-lg font-black text-foreground">予約が確定しました！</h2>
             <p className="text-sm text-muted-foreground">
-              店頭で予約名「<span className="font-bold text-foreground">{reservationName}</span>」をお伝えください
+              店頭でこのアイコンと予約名をスタッフにお伝えください
             </p>
-            <div className="bg-muted/50 rounded-xl p-4 space-y-2">
+
+            {/* Large animal icon display */}
+            <div
+              className="mx-auto w-24 h-24 rounded-2xl border-3 flex items-center justify-center"
+              style={{ borderColor: animalColor, background: `${animalColor}15`, borderWidth: 3 }}
+            >
+              <AnimalIcon className="w-14 h-14" style={{ color: animalColor }} />
+            </div>
+            <p className="text-base font-black text-foreground">「{reservationName}」</p>
+
+            <div className="bg-muted/50 rounded-xl p-4 space-y-2 text-left">
               {[
                 { label: "予約名", value: reservationName },
                 { label: "店名", value: restaurantName },
