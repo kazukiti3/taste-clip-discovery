@@ -61,7 +61,7 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [selectedSeats, setSelectedSeats] = useState<Set<number>>(new Set());
   const [reservationName, setReservationName] = useState("");
-  const [step, setStep] = useState<"map" | "naming" | "done">("map");
+  const [step, setStep] = useState<"map" | "confirm" | "naming" | "done">("map");
   const [reservedTables, setReservedTables] = useState<Map<string, number>>(new Map());
   const [assignedAnimal, setAssignedAnimal] = useState<number>(0);
 
@@ -102,6 +102,10 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
   };
 
   const handleReserve = () => {
+    setStep("confirm");
+  };
+
+  const handleConfirmToNaming = () => {
     setStep("naming");
   };
 
@@ -174,7 +178,7 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
             </div>
 
             {/* Floor plan with inline seat selection & overlay popup */}
-            <div className="relative bg-muted/30 rounded-xl border border-border overflow-hidden" style={{ aspectRatio: "4/3" }}>
+            <div className="relative bg-muted/30 rounded-xl border border-border" style={{ aspectRatio: "4/3" }}>
               <div className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10">
                 入口 ↓
               </div>
@@ -259,32 +263,36 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
                 );
               })}
 
-            </div>
-
-            {/* Reservation detail popup - below the map */}
-            {selectedTable && selectedSeats.size > 0 && (
-              <div className="bg-background rounded-xl border border-border shadow-lg p-4 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
-                <p className="text-xs text-muted-foreground font-medium">予約の詳細確認</p>
-                <div className="space-y-1.5">
-                  {[
-                    { label: "店名", value: restaurantName },
-                    { label: "日時", value: dateStr },
-                    { label: "人数", value: `${partySize}名` },
-                  ].map(({ label, value }) => (
-                    <div key={label} className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">{label}</span>
-                      <span className="font-bold text-foreground">{value}</span>
-                    </div>
-                  ))}
-                </div>
-                <Button
-                  onClick={handleReserve}
-                  className="w-full font-bold rounded-xl h-10"
+              {/* Floating reservation detail popup overlaid on map */}
+              {selectedTable && selectedSeats.size > 0 && (
+                <div
+                  className="absolute z-30 bg-background/95 backdrop-blur-sm rounded-xl border border-border shadow-xl p-3 space-y-2"
+                  style={{ top: "8%", right: "4%", width: "50%", minWidth: 180 }}
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  予約
-                </Button>
-              </div>
-            )}
+                  <p className="text-[10px] text-muted-foreground font-medium">予約の詳細確認</p>
+                  <div className="space-y-1.5">
+                    {[
+                      { label: "店名", value: restaurantName },
+                      { label: "日時", value: dateStr },
+                      { label: "人数", value: `${partySize}名` },
+                    ].map(({ label, value }) => (
+                      <div key={label} className="flex justify-between text-xs">
+                        <span className="text-muted-foreground">{label}</span>
+                        <span className="font-bold text-foreground truncate ml-2">{value}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <Button
+                    onClick={handleReserve}
+                    className="w-full font-bold rounded-lg h-9 text-xs"
+                    size="sm"
+                  >
+                    予約
+                  </Button>
+                </div>
+              )}
+            </div>
 
             <p className="text-[10px] text-muted-foreground text-center">
               👆 予約したい席をクリックすると確保できる
@@ -292,6 +300,34 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
                 <span className="block text-primary font-bold mt-0.5">テーブルの白い丸をクリックして人数を選択</span>
               )}
             </p>
+          </div>
+        )}
+
+        {step === "confirm" && (
+          <div className="p-6 space-y-4">
+            <button onClick={() => { setStep("map"); }} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+              <ArrowLeft className="w-4 h-4" /> 戻る
+            </button>
+            <h2 className="text-lg font-black text-foreground text-center">予約確認</h2>
+            <div className="bg-muted/50 rounded-xl p-4 space-y-3">
+              {[
+                { label: "店名", value: restaurantName },
+                { label: "日時", value: dateStr },
+                { label: "人数", value: `${partySize}名` },
+                { label: "席", value: selectedTable || "" },
+              ].map(({ label, value }) => (
+                <div key={label} className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">{label}</span>
+                  <span className="font-bold text-foreground">{value}</span>
+                </div>
+              ))}
+            </div>
+            <Button
+              onClick={handleConfirmToNaming}
+              className="w-full bg-primary text-primary-foreground font-bold rounded-xl h-12"
+            >
+              予約を確定する
+            </Button>
           </div>
         )}
 
