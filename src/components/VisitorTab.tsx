@@ -1,6 +1,6 @@
-import { Search, Compass, Zap, Wallet } from "lucide-react";
+import { Search, Compass, Zap, Wallet, DoorOpen } from "lucide-react";
 import { useState } from "react";
-import type { Restaurant } from "@/components/RankingStack";
+import type { Restaurant, SeatStatus } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
@@ -121,7 +121,30 @@ const oimachiIzakaya = [
 
 const stacksBySubLocation: Record<string, any[]> = {};
 
+// Generate random seat statuses for vacancy display
+const randomSeats = (): SeatStatus[] => {
+  const count = 4 + Math.floor(Math.random() * 5); // 4-8 seats
+  return Array.from({ length: count }, () => {
+    const r = Math.random();
+    return r < 0.35 ? "available" : r < 0.6 ? "reserved" : "occupied";
+  });
+};
+
+const withSeats = (r: Restaurant): Restaurant => ({ ...r, seats: randomSeats() });
+
 const makeStacks = (r: typeof t1) => [
+  {
+    genre: "今すぐ入れるお店",
+    color: "hsl(200,70%,45%)",
+    darkColor: "hsl(200,70%,30%)",
+    lightColors: ["hsl(200,70%,45%)", "hsl(200,60%,52%)", "hsl(200,50%,60%)"],
+    icon: DoorOpen,
+    cards: [
+      { label: "今すぐ空席あり", restaurants: [withSeats(r[0]), withSeats(r[2]), withSeats(r[4])], bgImage: hanedaT1 },
+      { label: "まもなく空く予定", restaurants: [withSeats(r[1]), withSeats(r[3]), withSeats(r[5])], bgImage: foodThumb2 },
+      { label: "穴場のお店", restaurants: [withSeats(r[3]), withSeats(r[0]), withSeats(r[5])], bgImage: foodThumb6 },
+    ],
+  },
   {
     genre: "冒険：ゼロ→プラス",
     color: "hsl(270,55%,50%)",
@@ -256,7 +279,7 @@ const VisitorTab = () => {
       {/* ===== RANKING STACKS ===== */}
       <section className="flex-1 px-4 md:px-12 lg:px-20 py-5">
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
             {(stacksBySubLocation[selectedSubLocation] || makeStacks(t1)).map((stack) => (
               <RankingStack
                 key={`${selectedSubLocation}-${stack.genre}`}
