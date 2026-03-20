@@ -134,172 +134,160 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl border-none">
+      <DialogContent className="max-w-lg p-0 gap-0 rounded-2xl border-none overflow-hidden">
         {step === "map" && (
-          <div className="p-5 space-y-4">
-            <div>
-              <h2 className="text-lg font-black text-foreground">{restaurantName}</h2>
-              <p className="text-xs text-muted-foreground">席マップ・空き状況</p>
-            </div>
-
-            {/* Time selection */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              <Clock className="w-4 h-4 text-primary shrink-0" />
-              {timeSlots.map(t => (
-                <button
-                  key={t}
-                  onClick={() => setSelectedTime(t)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                    selectedTime === t
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-
-            {/* Legend */}
-            <div className="flex items-center gap-4">
-              {[
-                { label: "空き", color: "hsl(0, 0%, 95%)", border: true },
-                { label: "予約済", color: "hsl(45, 93%, 47%)", border: false },
-                { label: "使用中", color: "hsl(0, 72%, 51%)", border: false },
-              ].map(({ label, color, border }) => (
-                <div key={label} className="flex items-center gap-1.5">
-                  <span
-                    className="w-3 h-3 rounded-full"
-                    style={{ background: color, border: border ? "1px solid hsl(var(--border))" : "none" }}
-                  />
-                  <span className="text-[10px] text-muted-foreground">{label}</span>
+          <div className="flex flex-col" style={{ maxHeight: "85vh" }}>
+            {/* Header */}
+            <div className="px-4 pt-4 pb-2">
+              <h2 className="text-base font-black text-foreground">{restaurantName}</h2>
+              <div className="flex items-center justify-between mt-1">
+                <p className="text-xs text-muted-foreground">席マップ・空き状況</p>
+                <div className="flex items-center gap-3">
+                  {[
+                    { label: "空き", color: "hsl(0, 0%, 95%)", border: true },
+                    { label: "予約済", color: "hsl(45, 93%, 47%)", border: false },
+                    { label: "使用中", color: "hsl(0, 72%, 51%)", border: false },
+                  ].map(({ label, color, border }) => (
+                    <div key={label} className="flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ background: color, border: border ? "1px solid hsl(var(--border))" : "none" }} />
+                      <span className="text-[9px] text-muted-foreground">{label}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
             </div>
 
-            {/* Floor plan with inline seat selection & overlay popup */}
-            <div className="relative bg-muted/30 rounded-xl border border-border" style={{ aspectRatio: "4/3" }}>
-              <div className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10">
-                入口 ↓
+            {/* Date & Time row - compact, no scroll */}
+            <div className="px-4 pb-2">
+              <div className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
+                <div className="flex gap-1 flex-wrap">
+                  {timeSlots.map(t => (
+                    <button
+                      key={t}
+                      onClick={() => setSelectedTime(t)}
+                      className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                        selectedTime === t
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground hover:bg-muted/80"
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="absolute left-1/2 -translate-x-1/2 text-[9px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10" style={{ top: "12%" }}>
-                🍳 厨房
-              </div>
-              <div className="absolute text-[8px] text-muted-foreground/50 font-bold z-10" style={{ left: "38%", top: "50%", transform: "rotate(-90deg)" }}>
-                通路
-              </div>
+            </div>
 
-              {layout.map(table => {
-                const available = isTableAvailable(table);
-                const isSelected = table.id === selectedTable;
-                const userReservation = reservedTables.get(table.id);
-                const isReservedByUser = userReservation !== undefined;
-                const bgColor = isReservedByUser ? "hsl(45, 93%, 47%)" : tableColor(table.seats);
-                const ReservedAnimalIcon = isReservedByUser ? ANIMAL_ICONS[userReservation].icon : null;
+            {/* Floor plan */}
+            <div className="px-4 flex-1 min-h-0">
+              <div className="relative bg-muted/30 rounded-xl border border-border w-full h-full" style={{ aspectRatio: "4/3" }}>
+                <div className="absolute top-1 left-1/2 -translate-x-1/2 text-[8px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10">
+                  入口 ↓
+                </div>
+                <div className="absolute left-1/2 -translate-x-1/2 text-[8px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10" style={{ top: "12%" }}>
+                  🍳 厨房
+                </div>
+                <div className="absolute text-[7px] text-muted-foreground/50 font-bold z-10" style={{ left: "38%", top: "50%", transform: "rotate(-90deg)" }}>
+                  通路
+                </div>
 
-                return (
-                  <button
-                    key={table.id}
-                    onClick={() => available && handleTableClick(table)}
-                    disabled={!available && !isSelected}
-                    className={`absolute rounded-lg border-2 flex flex-col items-center justify-center transition-all ${
-                      isSelected
-                        ? "border-primary ring-2 ring-primary/30 z-20"
-                        : !available
-                        ? "border-border/50 cursor-not-allowed"
-                        : "border-border hover:border-primary hover:shadow-md cursor-pointer"
-                    }`}
-                    style={{
-                      left: `${table.x}%`,
-                      top: `${table.y}%`,
-                      width: `${table.w}%`,
-                      height: `${table.h}%`,
-                      background: bgColor,
-                      opacity: !available && !isReservedByUser ? 0.7 : 1,
-                    }}
-                  >
-                    {isReservedByUser && ReservedAnimalIcon ? (
-                      <ReservedAnimalIcon className="w-6 h-6" style={{ color: "hsl(0, 0%, 20%)" }} />
-                    ) : isSelected ? (
-                      /* Show clickable dots when table is selected */
-                      <div className="flex gap-1 flex-wrap justify-center">
-                        {table.seats.map((s, i) => {
-                          const isChosen = selectedSeats.has(i);
-                          return (
-                            <button
-                              key={i}
-                              onClick={(e) => handleSeatToggle(e, i)}
-                              disabled={s !== "available"}
-                              className="w-3.5 h-3.5 rounded-full border transition-all"
-                              style={{
-                                background: isChosen ? "hsl(142, 70%, 45%)" : statusColor(s),
-                                borderColor: isChosen ? "hsl(142, 70%, 30%)" : "rgba(0,0,0,0.2)",
-                                cursor: s === "available" ? "pointer" : "not-allowed",
-                                transform: isChosen ? "scale(1.15)" : "scale(1)",
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <>
-                        <span className="text-[8px] text-foreground/70 font-bold">{table.label}</span>
-                        <div className="flex gap-0.5 mt-0.5">
-                          {table.seats.map((s, i) => (
-                            <span
-                              key={i}
-                              className="w-2.5 h-2.5 rounded-full border"
-                              style={{
-                                background: statusColor(s),
-                                borderColor: "rgba(0,0,0,0.15)",
-                              }}
-                            />
-                          ))}
+                {layout.map(table => {
+                  const available = isTableAvailable(table);
+                  const isSelected = table.id === selectedTable;
+                  const userReservation = reservedTables.get(table.id);
+                  const isReservedByUser = userReservation !== undefined;
+                  const bgColor = isReservedByUser ? "hsl(45, 93%, 47%)" : tableColor(table.seats);
+                  const ReservedAnimalIcon = isReservedByUser ? ANIMAL_ICONS[userReservation].icon : null;
+
+                  return (
+                    <button
+                      key={table.id}
+                      onClick={() => available && handleTableClick(table)}
+                      disabled={!available && !isSelected}
+                      className={`absolute rounded-lg border-2 flex flex-col items-center justify-center transition-all ${
+                        isSelected
+                          ? "border-primary ring-2 ring-primary/30 z-20"
+                          : !available
+                          ? "border-border/50 cursor-not-allowed"
+                          : "border-border hover:border-primary hover:shadow-md cursor-pointer"
+                      }`}
+                      style={{
+                        left: `${table.x}%`,
+                        top: `${table.y}%`,
+                        width: `${table.w}%`,
+                        height: `${table.h}%`,
+                        background: bgColor,
+                        opacity: !available && !isReservedByUser ? 0.7 : 1,
+                      }}
+                    >
+                      {isReservedByUser && ReservedAnimalIcon ? (
+                        <ReservedAnimalIcon className="w-6 h-6" style={{ color: "hsl(0, 0%, 20%)" }} />
+                      ) : isSelected ? (
+                        <div className="flex gap-1 flex-wrap justify-center">
+                          {table.seats.map((s, i) => {
+                            const isChosen = selectedSeats.has(i);
+                            return (
+                              <button
+                                key={i}
+                                onClick={(e) => handleSeatToggle(e, i)}
+                                disabled={s !== "available"}
+                                className="w-3.5 h-3.5 rounded-full border transition-all"
+                                style={{
+                                  background: isChosen ? "hsl(142, 70%, 45%)" : statusColor(s),
+                                  borderColor: isChosen ? "hsl(142, 70%, 30%)" : "rgba(0,0,0,0.2)",
+                                  cursor: s === "available" ? "pointer" : "not-allowed",
+                                  transform: isChosen ? "scale(1.15)" : "scale(1)",
+                                }}
+                              />
+                            );
+                          })}
                         </div>
-                        <span className="text-[7px] text-foreground/50">{table.capacity}名</span>
-                      </>
-                    )}
-                  </button>
-                );
-              })}
+                      ) : (
+                        <>
+                          <span className="text-[8px] text-foreground/70 font-bold">{table.label}</span>
+                          <div className="flex gap-0.5 mt-0.5">
+                            {table.seats.map((s, i) => (
+                              <span
+                                key={i}
+                                className="w-2.5 h-2.5 rounded-full border"
+                                style={{
+                                  background: statusColor(s),
+                                  borderColor: "rgba(0,0,0,0.15)",
+                                }}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-[7px] text-foreground/50">{table.capacity}名</span>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-              {/* Floating reservation detail popup overlaid on map */}
-              {selectedTable && selectedSeats.size > 0 && (
-                <div
-                  className="absolute z-30 bg-background/95 backdrop-blur-sm rounded-xl border border-border shadow-xl p-3 space-y-2"
-                  style={{ top: "8%", right: "4%", width: "50%", minWidth: 180 }}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <p className="text-[10px] text-muted-foreground font-medium">予約の詳細確認</p>
-                  <div className="space-y-1.5">
-                    {[
-                      { label: "店名", value: restaurantName },
-                      { label: "日時", value: dateStr },
-                      { label: "人数", value: `${partySize}名` },
-                    ].map(({ label, value }) => (
-                      <div key={label} className="flex justify-between text-xs">
-                        <span className="text-muted-foreground">{label}</span>
-                        <span className="font-bold text-foreground truncate ml-2">{value}</span>
-                      </div>
-                    ))}
+            {/* Bottom bar - hint or reservation details + button */}
+            <div className="px-4 py-3">
+              {selectedTable && selectedSeats.size > 0 ? (
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 flex items-center gap-4 text-xs">
+                    <span className="text-muted-foreground">店名: <span className="font-bold text-foreground">{restaurantName.length > 8 ? restaurantName.slice(0, 8) + '…' : restaurantName}</span></span>
+                    <span className="text-muted-foreground">日時: <span className="font-bold text-foreground">{selectedTime}</span></span>
+                    <span className="text-muted-foreground">人数: <span className="font-bold text-foreground">{partySize}名</span></span>
                   </div>
-                  <Button
-                    onClick={handleReserve}
-                    className="w-full font-bold rounded-lg h-9 text-xs"
-                    size="sm"
-                  >
+                  <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
                     予約
                   </Button>
                 </div>
+              ) : (
+                <p className="text-[10px] text-muted-foreground text-center">
+                  {selectedTable
+                    ? "👆 テーブルの白い丸をクリックして人数を選択"
+                    : "👆 予約したい席をクリックすると確保できる"}
+                </p>
               )}
             </div>
-
-            <p className="text-[10px] text-muted-foreground text-center">
-              👆 予約したい席をクリックすると確保できる
-              {selectedTable && selectedSeats.size === 0 && (
-                <span className="block text-primary font-bold mt-0.5">テーブルの白い丸をクリックして人数を選択</span>
-              )}
-            </p>
           </div>
         )}
 
