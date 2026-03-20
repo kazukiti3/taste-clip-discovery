@@ -102,6 +102,10 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
   };
 
   const handleReserve = () => {
+    setStep("confirm");
+  };
+
+  const handleConfirmToNaming = () => {
     setStep("naming");
   };
 
