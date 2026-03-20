@@ -279,7 +279,7 @@ const VisitorTab = () => {
       {/* ===== RANKING STACKS ===== */}
       <section className="flex-1 px-4 md:px-12 lg:px-20 py-5">
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
             {(stacksBySubLocation[selectedSubLocation] || makeStacks(t1)).map((stack) => (
               <RankingStack
                 key={`${selectedSubLocation}-${stack.genre}`}
