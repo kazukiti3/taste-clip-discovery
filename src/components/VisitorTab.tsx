@@ -121,7 +121,30 @@ const oimachiIzakaya = [
 
 const stacksBySubLocation: Record<string, any[]> = {};
 
+// Generate random seat statuses for vacancy display
+const randomSeats = (): SeatStatus[] => {
+  const count = 4 + Math.floor(Math.random() * 5); // 4-8 seats
+  return Array.from({ length: count }, () => {
+    const r = Math.random();
+    return r < 0.35 ? "available" : r < 0.6 ? "reserved" : "occupied";
+  });
+};
+
+const withSeats = (r: Restaurant): Restaurant => ({ ...r, seats: randomSeats() });
+
 const makeStacks = (r: typeof t1) => [
+  {
+    genre: "今すぐ入れるお店",
+    color: "hsl(200,70%,45%)",
+    darkColor: "hsl(200,70%,30%)",
+    lightColors: ["hsl(200,70%,45%)", "hsl(200,60%,52%)", "hsl(200,50%,60%)"],
+    icon: DoorOpen,
+    cards: [
+      { label: "今すぐ空席あり", restaurants: [withSeats(r[0]), withSeats(r[2]), withSeats(r[4])], bgImage: hanedaT1 },
+      { label: "まもなく空く予定", restaurants: [withSeats(r[1]), withSeats(r[3]), withSeats(r[5])], bgImage: foodThumb2 },
+      { label: "穴場のお店", restaurants: [withSeats(r[3]), withSeats(r[0]), withSeats(r[5])], bgImage: foodThumb6 },
+    ],
+  },
   {
     genre: "冒険：ゼロ→プラス",
     color: "hsl(270,55%,50%)",
