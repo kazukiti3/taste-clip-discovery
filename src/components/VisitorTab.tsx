@@ -1,4 +1,4 @@
-import { Search, Compass, Zap, Wallet, DoorOpen } from "lucide-react";
+import { Search, Compass, Wallet, DoorOpen } from "lucide-react";
 import { useState } from "react";
 import type { Restaurant, SeatStatus } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
