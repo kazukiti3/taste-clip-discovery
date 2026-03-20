@@ -61,7 +61,7 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [selectedSeats, setSelectedSeats] = useState<Set<number>>(new Set());
   const [reservationName, setReservationName] = useState("");
-  const [step, setStep] = useState<"map" | "naming" | "done">("map");
+  const [step, setStep] = useState<"map" | "confirm" | "naming" | "done">("map");
   const [reservedTables, setReservedTables] = useState<Map<string, number>>(new Map());
   const [assignedAnimal, setAssignedAnimal] = useState<number>(0);
 
