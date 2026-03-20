@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 import interiorImg1 from "@/assets/restaurant-interior-1.jpg";
 import interiorImg2 from "@/assets/restaurant-interior-2.jpg";
@@ -140,6 +142,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [heroPlaying, setHeroPlaying] = useState(false);
   const [heroMuted, setHeroMuted] = useState(true);
   const [foodPlaying, setFoodPlaying] = useState(false);
+  const navigate = useNavigate();
 
   if (!restaurant) return null;
 
@@ -251,6 +254,17 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             <ExternalLink className="w-4 h-4" />
             Googleで詳細を見る
           </a>
+
+          {/* Reservation button */}
+          <Button
+            onClick={() => {
+              onOpenChange(false);
+              navigate(`/reservation?name=${encodeURIComponent(restaurant.name)}&area=${encodeURIComponent(restaurant.area)}`);
+            }}
+            className="w-full py-6 rounded-xl text-base font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
+          >
+            今すぐ予約
+          </Button>
 
           {/* Food video + price */}
           <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
