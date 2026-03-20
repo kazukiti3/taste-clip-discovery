@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Star, ChevronLeft, ChevronRight, LucideIcon } from "lucide-react";
 
+export type SeatStatus = "available" | "reserved" | "occupied";
+
 export interface Restaurant {
   id: number;
   name: string;
@@ -8,6 +10,7 @@ export interface Restaurant {
   area: string;
   rating: number;
   price: string;
+  seats?: SeatStatus[];
 }
 
 interface CardData {
