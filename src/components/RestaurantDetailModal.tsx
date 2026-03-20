@@ -257,10 +257,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
 
           {/* Reservation button */}
           <Button
-            onClick={() => {
-              onOpenChange(false);
-              navigate(`/reservation?name=${encodeURIComponent(restaurant.name)}&area=${encodeURIComponent(restaurant.area)}`);
-            }}
+            onClick={() => setReservationOpen(true)}
             className="w-full py-6 rounded-xl text-base font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
           >
             今すぐ予約
