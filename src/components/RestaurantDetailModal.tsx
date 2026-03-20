@@ -142,6 +142,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [heroPlaying, setHeroPlaying] = useState(false);
   const [heroMuted, setHeroMuted] = useState(true);
   const [foodPlaying, setFoodPlaying] = useState(false);
+  const navigate = useNavigate();
 
   if (!restaurant) return null;
 
