@@ -284,7 +284,7 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
                   予約
                 </Button>
               </div>
-            )
+            )}
 
             <p className="text-[10px] text-muted-foreground text-center">
               👆 予約したい席をクリックすると確保できる
