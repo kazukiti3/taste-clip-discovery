@@ -81,6 +81,9 @@ const ReservationPage = () => {
   const handleTableClick = (table: TableData) => {
     const hasAvailable = table.seats.some((s) => s === "available");
     if (!hasAvailable) return;
+    if (table.type === "counter") {
+      setPartySize(1);
+    }
     setSelectedTable(table.id);
     setConfirmOpen(true);
   };
