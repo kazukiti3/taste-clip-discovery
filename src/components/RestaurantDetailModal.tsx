@@ -255,6 +255,17 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             Googleで詳細を見る
           </a>
 
+          {/* Reservation button */}
+          <Button
+            onClick={() => {
+              onOpenChange(false);
+              navigate(`/reservation?name=${encodeURIComponent(restaurant.name)}&area=${encodeURIComponent(restaurant.area)}`);
+            }}
+            className="w-full py-6 rounded-xl text-base font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
+          >
+            今すぐ予約
+          </Button>
+
           {/* Food video + price */}
           <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 shadow-md bg-black">
