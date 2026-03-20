@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import ReservationModal from "@/components/ReservationModal";
 
 import interiorImg1 from "@/assets/restaurant-interior-1.jpg";
 import interiorImg2 from "@/assets/restaurant-interior-2.jpg";
@@ -142,7 +142,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [heroPlaying, setHeroPlaying] = useState(false);
   const [heroMuted, setHeroMuted] = useState(true);
   const [foodPlaying, setFoodPlaying] = useState(false);
-  const navigate = useNavigate();
+  const [reservationOpen, setReservationOpen] = useState(false);
 
   if (!restaurant) return null;
 
@@ -152,6 +152,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const foodVideo = foodVideos[restaurant.id] || foodVideos[1];
 
   return (
+    <>
     <Dialog open={open} onOpenChange={(o) => { setHeroPlaying(false); setFoodPlaying(false); onOpenChange(o); }}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl border-none">
         {/* Hero video/image section */}
@@ -257,10 +258,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
 
           {/* Reservation button */}
           <Button
-            onClick={() => {
-              onOpenChange(false);
-              navigate(`/reservation?name=${encodeURIComponent(restaurant.name)}&area=${encodeURIComponent(restaurant.area)}`);
-            }}
+            onClick={() => setReservationOpen(true)}
             className="w-full py-6 rounded-xl text-base font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
           >
             今すぐ予約
@@ -330,6 +328,14 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
         </div>
       </DialogContent>
     </Dialog>
+
+    {/* Reservation modal */}
+    <ReservationModal
+      restaurantName={restaurant.name}
+      open={reservationOpen}
+      onOpenChange={setReservationOpen}
+    />
+    </>
   );
 };
 
