@@ -152,6 +152,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const foodVideo = foodVideos[restaurant.id] || foodVideos[1];
 
   return (
+    <>
     <Dialog open={open} onOpenChange={(o) => { setHeroPlaying(false); setFoodPlaying(false); onOpenChange(o); }}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl border-none">
         {/* Hero video/image section */}
