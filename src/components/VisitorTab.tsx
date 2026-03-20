@@ -1,4 +1,4 @@
-import { Search, Compass, Zap, Wallet, DoorOpen } from "lucide-react";
+import { Search, Compass, Wallet, DoorOpen } from "lucide-react";
 import { useState } from "react";
 import type { Restaurant, SeatStatus } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
@@ -158,18 +158,6 @@ const makeStacks = (r: typeof t1) => [
     ],
   },
   {
-    genre: "今欲しい：マイナス→プラス",
-    color: "hsl(25,90%,55%)",
-    darkColor: "hsl(25,90%,40%)",
-    lightColors: ["hsl(25,90%,55%)", "hsl(25,80%,62%)", "hsl(25,70%,68%)"],
-    icon: Zap,
-    cards: [
-      { label: "すぐ入れるお店", restaurants: [r[0], r[2], r[4]], bgImage: foodThumb2 },
-      { label: "一人でも入りやすい", restaurants: [r[1], r[4], r[2]], bgImage: foodThumb5 },
-      { label: "Wi-Fi・電源あり", restaurants: [r[2], r[0], r[5]], bgImage: foodThumb6 },
-    ],
-  },
-  {
     genre: "コスパ：マイナス→プラス",
     color: "hsl(145,55%,40%)",
     darkColor: "hsl(145,55%,30%)",
@@ -279,7 +267,7 @@ const VisitorTab = () => {
       {/* ===== RANKING STACKS ===== */}
       <section className="flex-1 px-4 md:px-12 lg:px-20 py-5">
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
             {(stacksBySubLocation[selectedSubLocation] || makeStacks(t1)).map((stack) => (
               <RankingStack
                 key={`${selectedSubLocation}-${stack.genre}`}
