@@ -230,41 +230,10 @@ const ReservationPage = () => {
           {/* Counter seats */}
           <div>
             <p className="text-[10px] text-muted-foreground font-bold mb-2 uppercase tracking-wider">カウンター席（1名ずつ個別予約）</p>
-            <div className="bg-muted/10 rounded-2xl border-2 border-border p-5">
-              {/* Kitchen bar visual */}
-              <div className="relative mb-4">
-                <div className="w-full h-8 rounded-xl bg-muted/40 border-2 border-border flex items-center justify-center">
-                  <span className="text-[11px] text-muted-foreground font-bold tracking-widest">🍳 厨房側</span>
-                </div>
-              </div>
-              {/* Counter surface */}
-              <div className="w-full h-2 rounded-full bg-gradient-to-r from-amber-800/30 via-amber-700/20 to-amber-800/30 mb-4" />
-              {/* Individual counter seats */}
-              <div className="grid grid-cols-6 gap-3">
-                {tableSections.counterSeats.map((table) => {
-                  const status = table.seats[0];
-                  const isAvailable = status === "available";
-                  return (
-                    <button
-                      key={table.id}
-                      onClick={() => handleTableClick(table)}
-                      disabled={!isAvailable}
-                      className={`flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all ${
-                        isAvailable
-                          ? "border-primary/30 bg-primary/5 hover:border-primary hover:bg-primary/10 cursor-pointer hover:shadow-lg hover:scale-105"
-                          : "border-border/50 bg-muted/20 opacity-50 cursor-not-allowed"
-                      }`}
-                    >
-                      <span
-                        className="w-11 h-11 rounded-full border-[3px] block shadow-sm"
-                        style={{ background: seatColor(status), borderColor: seatBorder(status) }}
-                      />
-                      <span className="text-xs font-black text-foreground">{table.id}</span>
-                      <span className="text-[9px] font-bold text-muted-foreground bg-muted/50 px-2 py-0.5 rounded-full">1名</span>
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="grid grid-cols-6 gap-2">
+              {tableSections.counterSeats.map((table) => (
+                <TableCell key={table.id} table={table} onClick={() => handleTableClick(table)} />
+              ))}
             </div>
           </div>
 
