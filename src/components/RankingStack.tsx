@@ -160,7 +160,29 @@ const RankingStack = ({ genre, darkColor, lightColors, cards, onRestaurantClick 
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[10px] font-bold text-white truncate">{r.name}</p>
-                        <p className="text-[8px] text-white/50">{r.area}</p>
+                        {r.seats ? (
+                          <div className="flex items-center gap-0.5 mt-0.5">
+                            {r.seats.map((s, si) => (
+                              <span
+                                key={si}
+                                className="w-2 h-2 rounded-sm border border-white/30"
+                                style={{
+                                  background:
+                                    s === "available"
+                                      ? "rgba(255,255,255,0.9)"
+                                      : s === "reserved"
+                                      ? "hsl(50, 95%, 55%)"
+                                      : "hsl(0, 75%, 50%)",
+                                }}
+                              />
+                            ))}
+                            <span className="text-[7px] text-white/60 ml-1">
+                              {r.seats.filter((s) => s === "available").length}席空き
+                            </span>
+                          </div>
+                        ) : (
+                          <p className="text-[8px] text-white/50">{r.area}</p>
+                        )}
                       </div>
                       <div className="flex items-center gap-0.5 shrink-0">
                         <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" />
