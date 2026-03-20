@@ -246,15 +246,16 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
           </div>
 
           {/* Google search link */}
-          <a
-            href={`https://www.google.com/search?q=${encodeURIComponent(restaurant.name + " " + restaurant.area)}`}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open(`https://www.google.com/search?q=${encodeURIComponent(restaurant.name + " " + restaurant.area)}`, "_blank", "noopener,noreferrer");
+            }}
             className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary"
           >
             <ExternalLink className="w-4 h-4" />
             Googleで詳細を見る
-          </a>
+          </button>
 
           {/* Reservation button */}
           <Button
