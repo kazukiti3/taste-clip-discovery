@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import ReservationModal from "@/components/ReservationModal";
 
 import interiorImg1 from "@/assets/restaurant-interior-1.jpg";
 import interiorImg2 from "@/assets/restaurant-interior-2.jpg";
