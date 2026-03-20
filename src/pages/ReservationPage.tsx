@@ -227,22 +227,38 @@ const ReservationPage = () => {
           {/* Counter seats */}
           <div>
             <p className="text-[10px] text-muted-foreground font-bold mb-2 uppercase tracking-wider">カウンター</p>
-            <div className="flex gap-1.5">
-              {tableSections.counterSeats.map((table) => (
-                <button
-                  key={table.id}
-                  onClick={() => handleTableClick(table)}
-                  className="flex flex-col items-center gap-1 p-1.5 rounded-lg border border-border hover:border-primary/30 transition-colors"
-                  disabled={table.seats[0] === "occupied"}
-                  style={{ opacity: table.seats[0] === "occupied" ? 0.5 : 1 }}
-                >
-                  <span
-                    className="w-5 h-5 rounded-full border-2"
-                    style={{ background: seatColor(table.seats[0]), borderColor: seatBorder(table.seats[0]) }}
-                  />
-                  <span className="text-[8px] text-muted-foreground">{table.id}</span>
-                </button>
-              ))}
+            <div className="bg-muted/20 rounded-xl border border-border p-3">
+              {/* Counter bar visual */}
+              <div className="relative">
+                <div className="w-full h-3 rounded-full bg-muted/60 border border-border mb-3" />
+                <p className="absolute top-0 left-1/2 -translate-x-1/2 text-[7px] text-muted-foreground/60 font-bold leading-3">厨房側</p>
+              </div>
+              <div className="flex justify-center gap-3">
+                {tableSections.counterSeats.map((table) => {
+                  const status = table.seats[0];
+                  const isAvailable = status === "available";
+                  return (
+                    <button
+                      key={table.id}
+                      onClick={() => handleTableClick(table)}
+                      disabled={!isAvailable}
+                      className={`flex flex-col items-center gap-1.5 p-2.5 rounded-xl border-2 transition-all ${
+                        isAvailable
+                          ? "border-border hover:border-primary hover:bg-primary/5 cursor-pointer hover:shadow-md"
+                          : "border-border/50 opacity-50 cursor-not-allowed"
+                      }`}
+                      style={{ minWidth: 56 }}
+                    >
+                      <span
+                        className="w-8 h-8 rounded-full border-2 block"
+                        style={{ background: seatColor(status), borderColor: seatBorder(status) }}
+                      />
+                      <span className="text-[10px] font-bold text-muted-foreground">{table.id}</span>
+                      <span className="text-[8px] text-muted-foreground">1名</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
