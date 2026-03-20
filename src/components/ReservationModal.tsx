@@ -259,40 +259,32 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
                 );
               })}
 
-              {/* Floating reservation detail popup - overlays on the map */}
-              {selectedTable && selectedSeats.size > 0 && (
-                <div
-                  className="absolute z-30 bg-background/95 backdrop-blur-sm rounded-xl border border-border shadow-lg p-3 space-y-2"
-                  style={{
-                    top: "10%",
-                    right: "3%",
-                    width: "48%",
-                    maxWidth: 220,
-                  }}
-                >
-                  <p className="text-[10px] text-muted-foreground font-medium">予約の詳細確認</p>
-                  <div className="space-y-1.5">
-                    {[
-                      { label: "店名", value: restaurantName },
-                      { label: "日時", value: dateStr },
-                      { label: "人数", value: `${partySize}名` },
-                    ].map(({ label, value }) => (
-                      <div key={label} className="flex justify-between text-xs">
-                        <span className="text-muted-foreground">{label}</span>
-                        <span className="font-bold text-foreground truncate ml-2">{value}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <Button
-                    onClick={handleReserve}
-                    className="w-full font-bold rounded-lg h-9 text-xs"
-                    size="sm"
-                  >
-                    予約
-                  </Button>
-                </div>
-              )}
             </div>
+
+            {/* Reservation detail popup - below the map */}
+            {selectedTable && selectedSeats.size > 0 && (
+              <div className="bg-background rounded-xl border border-border shadow-lg p-4 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                <p className="text-xs text-muted-foreground font-medium">予約の詳細確認</p>
+                <div className="space-y-1.5">
+                  {[
+                    { label: "店名", value: restaurantName },
+                    { label: "日時", value: dateStr },
+                    { label: "人数", value: `${partySize}名` },
+                  ].map(({ label, value }) => (
+                    <div key={label} className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">{label}</span>
+                      <span className="font-bold text-foreground">{value}</span>
+                    </div>
+                  ))}
+                </div>
+                <Button
+                  onClick={handleReserve}
+                  className="w-full font-bold rounded-xl h-10"
+                >
+                  予約
+                </Button>
+              </div>
+            )}
 
             <p className="text-[10px] text-muted-foreground text-center">
               👆 予約したい席をクリックすると確保できる
