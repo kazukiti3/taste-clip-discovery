@@ -327,6 +327,14 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
         </div>
       </DialogContent>
     </Dialog>
+
+    {/* Reservation modal */}
+    <ReservationModal
+      restaurantName={restaurant.name}
+      open={reservationOpen}
+      onOpenChange={setReservationOpen}
+    />
+    </>
   );
 };
 
