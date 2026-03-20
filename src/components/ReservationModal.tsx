@@ -178,7 +178,7 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
             </div>
 
             {/* Floor plan with inline seat selection & overlay popup */}
-            <div className="relative bg-muted/30 rounded-xl border border-border overflow-hidden" style={{ aspectRatio: "4/3" }}>
+            <div className="relative bg-muted/30 rounded-xl border border-border" style={{ aspectRatio: "4/3" }}>
               <div className="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10">
                 入口 ↓
               </div>
