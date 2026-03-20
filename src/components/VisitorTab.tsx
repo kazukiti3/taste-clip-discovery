@@ -1,6 +1,6 @@
-import { Search, Compass, Zap, Wallet } from "lucide-react";
+import { Search, Compass, Zap, Wallet, DoorOpen } from "lucide-react";
 import { useState } from "react";
-import type { Restaurant } from "@/components/RankingStack";
+import type { Restaurant, SeatStatus } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
