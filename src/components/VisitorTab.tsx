@@ -62,7 +62,7 @@ const t1: Restaurant[] = [
   { id: 103, name: "ラーメン ずんどう屋", image: foodThumb3, area: "羽田空港T1", rating: 4.2, price: "¥900〜", shopId: "8ee7f07e-4ac5-4e36-ba9b-c36f587240e3", videoUrl: `${VIDEO_BASE}/zundouya.mp4` },
   { id: 104, name: "吉野家 羽田空港第1ターミナル店", image: foodThumb4, area: "羽田空港T1", rating: 3.8, price: "¥500〜", videoUrl: `${VIDEO_BASE}/yosinoya-t1.mp4` },
   { id: 105, name: "てんや 羽田空港第1ターミナル店", image: foodThumb5, area: "羽田空港T1", rating: 4.0, price: "¥600〜", videoUrl: `${VIDEO_BASE}/tenya_haneda_t1.mp4` },
-  { id: 106, name: "リンガーハットプレミアム", image: foodThumb6, area: "羽田空港T1", rating: 4.1, price: "¥950〜" },
+  { id: 106, name: "リンガーハットプレミアム", image: foodThumb6, area: "羽田空港T1", rating: 4.1, price: "¥950〜", videoUrl: `${VIDEO_BASE}/ringarhat.mp4` },
 ];
 
 const t2: Restaurant[] = [
