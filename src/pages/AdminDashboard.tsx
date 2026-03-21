@@ -123,7 +123,7 @@ const AdminDashboard = () => {
   const [seats, setSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [selectedTime, setSelectedTime] = useState<number>(() => {
-    const now = new Date();
+    const now = getJSTDate();
     const cur = now.getHours() * 60 + now.getMinutes();
     const snapped = Math.round(cur / 30) * 30;
     return Math.max(11 * 60, Math.min(23 * 60, snapped));
@@ -133,7 +133,7 @@ const AdminDashboard = () => {
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
 
-  const today = new Date();
+  const today = getJSTDate();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const todayLabel = `${today.getMonth() + 1}/${today.getDate()} (${DAY_NAMES[today.getDay()]})`;
 
