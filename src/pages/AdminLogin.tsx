@@ -68,6 +68,15 @@ const AdminLogin = () => {
           </Button>
         </form>
 
+        <div className="rounded-xl border border-border bg-muted/50 p-4 space-y-1.5">
+          <p className="text-xs font-bold text-foreground">デモ用ログイン情報</p>
+          <div className="text-xs text-muted-foreground space-y-0.5">
+            <p>メールアドレス：<span className="font-mono text-foreground">admin@test.com</span></p>
+            <p>パスワード：<span className="font-mono text-foreground">12345678</span></p>
+          </div>
+          <p className="text-[11px] text-muted-foreground pt-1">こちらの情報でログインしてお試しください。</p>
+        </div>
+
         <p className="text-center text-xs text-muted-foreground">
           <a href="/" className="hover:text-foreground transition-colors">← トップに戻る</a>
         </p>
