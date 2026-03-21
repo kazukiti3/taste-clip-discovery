@@ -59,35 +59,35 @@ const ReservationPage = () => {
   const [loading, setLoading] = useState(true);
 
   // Fetch seats and reservations from DB
+  const fetchData = async () => {
+    setLoading(true);
+    const reservationDate = selectedDate.replace(/\//g, "-");
+
+    const [seatsRes, reservationsRes] = await Promise.all([
+      supabase
+        .from("seats")
+        .select("*")
+        .eq("is_active", true)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("reservations")
+        .select("*")
+        .eq("reservation_date", reservationDate)
+        .eq("status", "confirmed"),
+    ]);
+
+    if (seatsRes.data) {
+      console.log("Fetched seats:", seatsRes.data);
+      setDbSeats(seatsRes.data);
+    }
+    if (reservationsRes.data) {
+      console.log("Fetched reservations:", reservationsRes.data);
+      setReservations(reservationsRes.data);
+    }
+    setLoading(false);
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const reservationDate = selectedDate.replace(/\//g, "-");
-
-      const [seatsRes, reservationsRes] = await Promise.all([
-        supabase
-          .from("seats")
-          .select("*")
-          .eq("is_active", true)
-          .order("display_order", { ascending: true }),
-        supabase
-          .from("reservations")
-          .select("*")
-          .eq("reservation_date", reservationDate)
-          .eq("status", "confirmed"),
-      ]);
-
-      if (seatsRes.data) {
-        console.log("Fetched seats:", seatsRes.data);
-        setDbSeats(seatsRes.data);
-      }
-      if (reservationsRes.data) {
-        console.log("Fetched reservations:", reservationsRes.data);
-        setReservations(reservationsRes.data);
-      }
-      setLoading(false);
-    };
-
     fetchData();
   }, [selectedDate, shopId]);
 
