@@ -360,7 +360,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
             </div>
 
             {/* Date & Time row */}
-            <div className="px-4 pb-2">
+            <div className="px-4 pb-2 space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
                 <div className="flex gap-1 flex-wrap">
@@ -378,6 +378,10 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                     </button>
                   ))}
                 </div>
+              </div>
+              <div className="flex flex-col gap-0.5 pl-5">
+                <p className="text-[9px] text-muted-foreground">⏰ 予約は現在時刻から24時間先まで可能です</p>
+                <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime}〜{computeEndTime(selectedTime)}）</p>
               </div>
             </div>
 

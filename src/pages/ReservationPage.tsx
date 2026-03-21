@@ -327,6 +327,10 @@ const ReservationPage = () => {
               </button>
             ))}
           </div>
+          <div className="flex flex-col gap-0.5 mt-1">
+            <p className="text-[10px] text-muted-foreground">⏰ 予約は現在時刻から24時間先まで可能です</p>
+            <p className="text-[10px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime}〜{computeEndTime(selectedTime)}）</p>
+          </div>
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-primary" />
             <div className="flex items-center gap-2">
