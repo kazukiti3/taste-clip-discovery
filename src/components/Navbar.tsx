@@ -29,12 +29,9 @@ const Navbar = () => {
           <button className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-primary/10 transition-colors">
             <Search className="w-4 h-4 text-primary" />
           </button>
-          <a href="/admin/login" className="hidden md:flex items-center gap-1.5 border border-border text-primary px-4 py-2 rounded-full text-xs font-bold hover:bg-primary/5 transition-colors">
-            <Store className="w-3.5 h-3.5" /> 店舗ログイン
+          <a href="/admin/login" className="hidden md:flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 transition-colors shadow-warm">
+            <Store className="w-4 h-4" /> 店舗ログイン
           </a>
-          <button className="hidden md:flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 transition-colors shadow-warm">
-            START FREE
-          </button>
           <button className="md:hidden w-9 h-9 rounded-full flex items-center justify-center hover:bg-primary/10 transition-colors">
             <Menu className="w-5 h-5 text-primary" />
           </button>
