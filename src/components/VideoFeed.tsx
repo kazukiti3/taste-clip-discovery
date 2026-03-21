@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Star, MapPin, Volume2, VolumeX } from "lucide-react";
+import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Volume2, VolumeX, MapPin } from "lucide-react";
 import type { Restaurant } from "@/components/RankingStack";
 
 interface VideoFeedProps {
@@ -8,22 +8,31 @@ interface VideoFeedProps {
   rankingLabel?: string;
   onNextRanking?: () => void;
   onPrevRanking?: () => void;
+  allRankings?: { label: string; restaurants: Restaurant[] }[];
+  activeRankingIdx?: number;
+  onRankingSelect?: (idx: number) => void;
 }
 
-// Placeholder videos mapped by index
-const placeholderVideos = [
-  "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4",
-  "https://videos.pexels.com/video-files/3298572/3298572-sd_640_360_25fps.mp4",
-  "https://videos.pexels.com/video-files/3252637/3252637-sd_640_360_25fps.mp4",
-];
+// Fallback video
+const FALLBACK_VIDEO = "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4";
 
-const VideoFeed = ({ restaurants, onRestaurantClick, rankingLabel, onNextRanking, onPrevRanking }: VideoFeedProps) => {
+const VideoFeed = ({
+  restaurants,
+  onRestaurantClick,
+  rankingLabel,
+  onNextRanking,
+  onPrevRanking,
+  allRankings,
+  activeRankingIdx = 0,
+  onRankingSelect,
+}: VideoFeedProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [muted, setMuted] = useState(true);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const touchStartY = useRef(0);
   const touchStartX = useRef(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   const currentRestaurant = restaurants[currentIndex];
 
@@ -37,7 +46,7 @@ const VideoFeed = ({ restaurants, onRestaurantClick, rankingLabel, onNextRanking
   const goNext = useCallback(() => goTo(currentIndex + 1 < restaurants.length ? currentIndex + 1 : 0), [currentIndex, restaurants.length, goTo]);
   const goPrev = useCallback(() => goTo(currentIndex - 1 >= 0 ? currentIndex - 1 : restaurants.length - 1), [currentIndex, restaurants.length, goTo]);
 
-  // Touch/swipe handling
+  // Touch/swipe
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartY.current = e.touches[0].clientY;
     touchStartX.current = e.touches[0].clientX;
@@ -50,17 +59,14 @@ const VideoFeed = ({ restaurants, onRestaurantClick, rankingLabel, onNextRanking
     const absDeltaX = Math.abs(deltaX);
 
     if (absDeltaY > absDeltaX && absDeltaY > 50) {
-      // Vertical swipe
       if (deltaY > 0) goNext();
       else goPrev();
     } else if (absDeltaX > absDeltaY && absDeltaX > 50) {
-      // Horizontal swipe → switch ranking
       if (deltaX > 0) onNextRanking?.();
       else onPrevRanking?.();
     }
   };
 
-  // Wheel for desktop
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (Math.abs(e.deltaY) > 30) {
       if (e.deltaY > 0) goNext();
@@ -76,9 +82,24 @@ const VideoFeed = ({ restaurants, onRestaurantClick, rankingLabel, onNextRanking
     }
   }, [currentIndex]);
 
+  // Reset index when restaurants change
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [restaurants]);
+
+  // Scroll carousel to active ranking
+  useEffect(() => {
+    if (carouselRef.current && allRankings) {
+      const activeCard = carouselRef.current.children[activeRankingIdx] as HTMLElement;
+      if (activeCard) {
+        activeCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+  }, [activeRankingIdx, allRankings]);
+
   if (!currentRestaurant) return null;
 
-  const videoSrc = placeholderVideos[currentIndex % placeholderVideos.length];
+  const videoSrc = currentRestaurant.videoUrl || FALLBACK_VIDEO;
 
   return (
     <div
@@ -109,12 +130,63 @@ const VideoFeed = ({ restaurants, onRestaurantClick, rankingLabel, onNextRanking
       </div>
 
       {/* Top gradient */}
-      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-black/60 to-transparent pointer-events-none" />
+      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black/70 via-black/30 to-transparent pointer-events-none" />
 
       {/* Bottom gradient */}
       <div className="absolute bottom-0 left-0 right-0 h-64 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none" />
 
-      {/* Title overlay on video */}
+      {/* === Ranking Card Carousel (top) === */}
+      {allRankings && allRankings.length > 1 && (
+        <div className="absolute top-3 left-0 right-0 z-30 px-2">
+          <div
+            ref={carouselRef}
+            className="flex gap-2 overflow-x-auto scrollbar-hide snap-x snap-mandatory py-1"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {allRankings.map((rk, i) => {
+              const isActive = i === activeRankingIdx;
+              return (
+                <button
+                  key={i}
+                  onClick={() => onRankingSelect?.(i)}
+                  className="snap-center shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap"
+                  style={{
+                    background: isActive
+                      ? "hsla(45, 100%, 50%, 0.95)"
+                      : "hsla(0, 0%, 0%, 0.5)",
+                    color: isActive ? "hsl(0 0% 7%)" : "hsla(0, 0%, 100%, 0.7)",
+                    border: isActive
+                      ? "2px solid hsla(45, 100%, 60%, 1)"
+                      : "1px solid hsla(0, 0%, 100%, 0.15)",
+                    transform: isActive ? "scale(1.05)" : "scale(1)",
+                    backdropFilter: "blur(8px)",
+                  }}
+                >
+                  {rk.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Ranking label */}
+      {rankingLabel && (
+        <div className="absolute top-14 left-0 right-0 z-20 flex justify-center pointer-events-none">
+          <span className="text-[11px] font-bold px-3 py-1 rounded-full"
+            style={{
+              background: "hsla(0, 0%, 0%, 0.4)",
+              color: "hsla(45, 100%, 70%, 1)",
+              backdropFilter: "blur(4px)",
+              border: "1px solid hsla(45, 100%, 50%, 0.3)",
+            }}
+          >
+            {rankingLabel}
+          </span>
+        </div>
+      )}
+
+      {/* Title overlay */}
       <div className="absolute top-1/3 left-0 right-0 flex items-center justify-center pointer-events-none">
         <h2 className="text-2xl md:text-3xl font-black text-white drop-shadow-lg text-center px-8 leading-tight">
           {currentRestaurant.name}
@@ -124,32 +196,31 @@ const VideoFeed = ({ restaurants, onRestaurantClick, rankingLabel, onNextRanking
       {/* Mute toggle */}
       <button
         onClick={() => setMuted(!muted)}
-        className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/40 flex items-center justify-center hover:bg-black/60 transition-colors"
+        className="absolute top-14 right-3 z-30 w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/60 transition-colors"
+        style={{ background: "hsla(0, 0%, 0%, 0.4)" }}
       >
         {muted ? <VolumeX className="w-5 h-5 text-white" /> : <Volume2 className="w-5 h-5 text-white" />}
       </button>
 
-      {/* Right side: nav arrows */}
+      {/* Right nav arrows */}
       <div className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-20">
-        <button onClick={goPrev} className="w-10 h-10 rounded-full bg-black/30 flex items-center justify-center hover:bg-black/50 transition-colors">
+        <button onClick={goPrev} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/50 transition-colors" style={{ background: "hsla(0,0%,0%,0.3)" }}>
           <ChevronUp className="w-5 h-5 text-white" />
         </button>
         <div className="text-[10px] text-white/60 font-bold writing-vertical py-2">
           次の店をチェック
         </div>
-        <button onClick={goNext} className="w-10 h-10 rounded-full bg-black/30 flex items-center justify-center hover:bg-black/50 transition-colors">
+        <button onClick={goNext} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/50 transition-colors" style={{ background: "hsla(0,0%,0%,0.3)" }}>
           <ChevronDown className="w-5 h-5 text-white" />
         </button>
       </div>
 
-      {/* Bottom: ranking overlay */}
+      {/* Bottom ranking overlay */}
       <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-5">
-        {/* Available label */}
         <div className="mb-3 flex items-center gap-2">
           <span className="text-sm font-bold text-white/90">今すぐ空席あり🔥（タップで予約）</span>
         </div>
 
-        {/* Ranking items */}
         <div className="space-y-2">
           {restaurants.slice(0, 3).map((r, i) => {
             const isActive = i === currentIndex;
@@ -157,11 +228,8 @@ const VideoFeed = ({ restaurants, onRestaurantClick, rankingLabel, onNextRanking
               <button
                 key={r.id}
                 onClick={() => {
-                  if (isActive) {
-                    onRestaurantClick(r);
-                  } else {
-                    goTo(i);
-                  }
+                  if (isActive) onRestaurantClick(r);
+                  else goTo(i);
                 }}
                 className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 transition-all text-left"
                 style={{
@@ -170,6 +238,7 @@ const VideoFeed = ({ restaurants, onRestaurantClick, rankingLabel, onNextRanking
                     : "hsla(0, 0%, 0%, 0.45)",
                   border: isActive ? "2px solid hsla(145, 63%, 50%, 0.8)" : "1px solid hsla(0, 0%, 100%, 0.1)",
                   transform: isActive ? "scale(1.02)" : "scale(1)",
+                  backdropFilter: "blur(6px)",
                 }}
               >
                 <span className="text-xs font-black text-white/80">{"①②③④⑤⑥⑦⑧⑨⑩"[i]}</span>
