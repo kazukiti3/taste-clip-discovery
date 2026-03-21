@@ -27,6 +27,16 @@ const ANIMAL_ICONS = ["🐶", "🐱", "🐻", "🐼", "🐨", "🦊", "🐯", "�
 
 const generatePassphrase = (animalIcon: string, name: string) => `${animalIcon}${name}`;
 
+const formatDateForDb = (uiDate: string) => {
+  const [year, month, day] = uiDate.split("/").map(Number);
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+};
+
+const timeToMinutes = (timeValue: string) => {
+  const [hours, minutes] = timeValue.slice(0, 5).split(":").map(Number);
+  return hours * 60 + minutes;
+};
+
 const mapSeatType = (dbType: string): "table" | "counter" | "booth" => {
   if (dbType === "box") return "booth";
   if (dbType === "counter") return "counter";
@@ -61,20 +71,28 @@ const ReservationPage = () => {
   // Fetch seats and reservations from DB
   const fetchData = async () => {
     setLoading(true);
-    const reservationDate = selectedDate.replace(/\//g, "-");
+    const reservationDate = formatDateForDb(selectedDate);
 
     const [seatsRes, reservationsRes] = await Promise.all([
       supabase
         .from("seats")
         .select("*")
         .eq("is_active", true)
+        .eq("shop_id", shopId || "00000000-0000-0000-0000-000000000000")
         .order("display_order", { ascending: true }),
       supabase
         .from("reservations")
         .select("*")
         .eq("reservation_date", reservationDate)
-        .eq("status", "confirmed"),
+        .eq("status", "confirmed")
+        .eq("shop_id", shopId || "00000000-0000-0000-0000-000000000000"),
     ]);
+
+    console.log("Seat availability query params:", {
+      shop_id: shopId || null,
+      reservation_date: reservationDate,
+      selected_time: selectedTime,
+    });
 
     if (seatsRes.data) {
       console.log("Fetched seats:", seatsRes.data);
@@ -101,7 +119,10 @@ const ReservationPage = () => {
       // Check reservations overlapping this time slot for this seat
       const seatReservations = reservations.filter((r) => {
         if (r.seat_id !== seat.id) return false;
-        return r.start_time <= timeSlot && r.end_time > timeSlot;
+        const reservationStart = timeToMinutes(r.start_time);
+        const reservationEnd = timeToMinutes(r.end_time);
+        const selectedMinutes = timeToMinutes(timeSlot);
+        return reservationStart <= selectedMinutes && reservationEnd > selectedMinutes;
       });
 
       if (type === "counter") {
@@ -197,7 +218,7 @@ const ReservationPage = () => {
     const animal = ANIMAL_ICONS[Math.floor(Math.random() * ANIMAL_ICONS.length)];
     const phrase = generatePassphrase(animal, reservationName);
     const endTime = computeEndTime(selectedTime);
-    const reservationDate = selectedDate.replace(/\//g, "-");
+    const reservationDate = formatDateForDb(selectedDate);
 
     const insertData = {
       shop_id: shopId || null,
