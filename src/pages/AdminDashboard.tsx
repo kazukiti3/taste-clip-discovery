@@ -128,6 +128,7 @@ const AdminDashboard = () => {
     const snapped = Math.round(cur / 30) * 30;
     return Math.max(11 * 60, Math.min(23 * 60, snapped));
   });
+  const [isNowMode, setIsNowMode] = useState(true);
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [walkInSize, setWalkInSize] = useState(1);
