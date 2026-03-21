@@ -12,6 +12,14 @@ import {
 
 const DAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
 
+/** Get current time in JST */
+const getJSTDate = () => {
+  const now = new Date();
+  // Convert to JST by adding offset
+  const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+  return jst;
+};
+
 const timeToMinutes = (t: string) => {
   const [h, m] = t.slice(0, 5).split(":").map(Number);
   return h * 60 + m;
@@ -24,7 +32,7 @@ const formatTime = (mins: number) => {
 };
 
 const nowTimeString = () => {
-  const n = new Date();
+  const n = getJSTDate();
   return `${n.getHours().toString().padStart(2, "0")}:${n.getMinutes().toString().padStart(2, "0")}`;
 };
 
@@ -115,7 +123,7 @@ const AdminDashboard = () => {
   const [seats, setSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [selectedTime, setSelectedTime] = useState<number>(() => {
-    const now = new Date();
+    const now = getJSTDate();
     const cur = now.getHours() * 60 + now.getMinutes();
     const snapped = Math.round(cur / 30) * 30;
     return Math.max(11 * 60, Math.min(23 * 60, snapped));
@@ -125,7 +133,7 @@ const AdminDashboard = () => {
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
 
-  const today = new Date();
+  const today = getJSTDate();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const todayLabel = `${today.getMonth() + 1}/${today.getDate()} (${DAY_NAMES[today.getDay()]})`;
 
@@ -133,7 +141,7 @@ const AdminDashboard = () => {
   const positions = useMemo(() => mapPositions(seats), [seats]);
 
   const nowMinutes = useMemo(() => {
-    const n = new Date();
+    const n = getJSTDate();
     return n.getHours() * 60 + n.getMinutes();
   }, []);
 
