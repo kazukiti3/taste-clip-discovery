@@ -119,7 +119,10 @@ const ReservationPage = () => {
       // Check reservations overlapping this time slot for this seat
       const seatReservations = reservations.filter((r) => {
         if (r.seat_id !== seat.id) return false;
-        return r.start_time <= timeSlot && r.end_time > timeSlot;
+        const reservationStart = timeToMinutes(r.start_time);
+        const reservationEnd = timeToMinutes(r.end_time);
+        const selectedMinutes = timeToMinutes(timeSlot);
+        return reservationStart <= selectedMinutes && reservationEnd > selectedMinutes;
       });
 
       if (type === "counter") {
