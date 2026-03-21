@@ -10,6 +10,7 @@ type SeatStatus = "available" | "reserved" | "occupied";
 
 interface TableData {
   id: string;
+  dbSeatId: string | null;
   seats: SeatStatus[];
   capacity: number;
   type: "table" | "counter" | "booth";
