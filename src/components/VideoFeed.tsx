@@ -106,8 +106,8 @@ const VideoFeed = ({
               if (absOffset > 2) return null;
 
               const isActive = offset === 0;
-              const scale = 1 - absOffset * 0.07;
-              const translateX = offset * 85;
+              const scale = 1 - absOffset * 0.06;
+              const translateX = offset * 58;
               const zIndex = 10 - absOffset;
 
               return (
@@ -117,9 +117,9 @@ const VideoFeed = ({
                   className="absolute inset-0 transition-all ease-out"
                   style={{
                     transform: `translateX(${translateX}%) scale(${scale})`,
-                    opacity: isActive ? 1 : 0.5 - absOffset * 0.1,
+                    opacity: isActive ? 1 : 0.65 - absOffset * 0.1,
                     zIndex,
-                    filter: isActive ? "none" : `blur(${absOffset}px) brightness(0.6)`,
+                    filter: isActive ? "none" : `blur(${absOffset * 0.5}px) brightness(0.7)`,
                     cursor: isActive ? "default" : "pointer",
                     transitionDuration: "280ms",
                   }}
