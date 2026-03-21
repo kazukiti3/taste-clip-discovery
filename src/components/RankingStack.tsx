@@ -11,6 +11,7 @@ export interface Restaurant {
   rating: number;
   price: string;
   seats?: SeatStatus[];
+  shopId?: string;
 }
 
 interface CardData {
