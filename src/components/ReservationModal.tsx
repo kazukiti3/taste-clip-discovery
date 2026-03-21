@@ -567,7 +567,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 <div className="flex items-center gap-3">
                   <div className="flex-1 flex items-center gap-4 text-xs">
                     <span className="text-muted-foreground">店名: <span className="font-bold text-foreground">{restaurantName.length > 8 ? restaurantName.slice(0, 8) + '…' : restaurantName}</span></span>
-                    <span className="text-muted-foreground">日時: <span className="font-bold text-foreground">{selectedTime}</span></span>
+                    <span className="text-muted-foreground">日時: <span className="font-bold text-foreground">{dateStr}</span></span>
                     <span className="text-muted-foreground">人数: <span className="font-bold text-foreground">{partySize}名</span></span>
                   </div>
                   <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
