@@ -340,6 +340,17 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
       open={reservationOpen}
       onOpenChange={setReservationOpen}
     />
+
+    {/* Google info modal */}
+    <GoogleInfoModal
+      open={googleInfoOpen}
+      onOpenChange={setGoogleInfoOpen}
+      shopName={restaurant.name}
+      rating={restaurant.rating}
+      description={details.description}
+      phone={details.phone}
+      hours={details.hours}
+    />
     </>
   );
 };
