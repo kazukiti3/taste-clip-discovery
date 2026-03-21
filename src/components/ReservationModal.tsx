@@ -415,27 +415,59 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
             {/* Date & Time row */}
             <div className="px-4 pb-2 space-y-1.5">
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
-                <div className="flex gap-1 flex-wrap">
-                  {timeSlots.map(t => (
-                    <button
-                      key={t}
-                      onClick={() => setSelectedTime(t)}
-                      className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
-                        selectedTime === t
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground hover:bg-muted/80"
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
+              {todaySlots.length > 0 && (
+                <div>
+                  <p className="text-[9px] font-bold text-primary mb-1 pl-5">📅 今日 — {formatDateLabel(todaySlots[0].date)}</p>
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <div className="flex gap-1 flex-wrap">
+                      {todaySlots.map((slot, i) => {
+                        const globalIdx = allTimeSlots.indexOf(slot);
+                        return (
+                          <button
+                            key={slot.label}
+                            onClick={() => setSelectedSlotIdx(globalIdx)}
+                            className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                              selectedSlotIdx === globalIdx
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-primary/10 text-primary hover:bg-primary/20"
+                            }`}
+                          >
+                            {slot.time}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div>
+                <p className="text-[9px] font-bold text-muted-foreground mb-1 pl-5">📅 明日 — {tomorrowSlots.length > 0 ? formatDateLabel(tomorrowSlots[0].date) : ""}</p>
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                  <div className="flex gap-1 flex-wrap">
+                    {tomorrowSlots.map((slot) => {
+                      const globalIdx = allTimeSlots.indexOf(slot);
+                      return (
+                        <button
+                          key={slot.label}
+                          onClick={() => setSelectedSlotIdx(globalIdx)}
+                          className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                            selectedSlotIdx === globalIdx
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          }`}
+                        >
+                          {slot.time}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
               <div className="flex flex-col gap-0.5 pl-5">
                 <p className="text-[9px] text-muted-foreground">⏰ 予約は現在時刻から24時間先まで可能です</p>
-                <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime}〜{computeEndTime(selectedTime)}）</p>
+                <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{dateStr} 〜 {computeEndTime(selectedTime)}）</p>
               </div>
             </div>
 
