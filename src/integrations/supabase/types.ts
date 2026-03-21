@@ -221,12 +221,15 @@ export type Database = {
       }
       shops: {
         Row: {
+          address: string | null
           area: string | null
           average_budget_max: number | null
           average_budget_min: number | null
           close_time: string | null
           created_at: string | null
           description: string | null
+          google_maps_url: string | null
+          google_place_id: string | null
           id: string
           is_active: boolean | null
           last_order_time: string | null
@@ -236,12 +239,15 @@ export type Database = {
           total_seats: number | null
         }
         Insert: {
+          address?: string | null
           area?: string | null
           average_budget_max?: number | null
           average_budget_min?: number | null
           close_time?: string | null
           created_at?: string | null
           description?: string | null
+          google_maps_url?: string | null
+          google_place_id?: string | null
           id?: string
           is_active?: boolean | null
           last_order_time?: string | null
@@ -251,12 +257,15 @@ export type Database = {
           total_seats?: number | null
         }
         Update: {
+          address?: string | null
           area?: string | null
           average_budget_max?: number | null
           average_budget_min?: number | null
           close_time?: string | null
           created_at?: string | null
           description?: string | null
+          google_maps_url?: string | null
+          google_place_id?: string | null
           id?: string
           is_active?: boolean | null
           last_order_time?: string | null

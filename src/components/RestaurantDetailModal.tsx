@@ -3,6 +3,7 @@ import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp, Play, Volume2, VolumeX,
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import ReservationModal from "@/components/ReservationModal";
+import GoogleInfoModal from "@/components/GoogleInfoModal";
 
 import interiorImg1 from "@/assets/restaurant-interior-1.jpg";
 import interiorImg2 from "@/assets/restaurant-interior-2.jpg";
@@ -144,6 +145,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [heroMuted, setHeroMuted] = useState(true);
   const [foodPlaying, setFoodPlaying] = useState(false);
   const [reservationOpen, setReservationOpen] = useState(false);
+  const [googleInfoOpen, setGoogleInfoOpen] = useState(false);
 
   if (!restaurant) return null;
 
@@ -246,11 +248,11 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             ))}
           </div>
 
-          {/* Google search link */}
+          {/* Google info modal trigger */}
           <button
             onClick={(e) => {
               e.stopPropagation();
-              window.open(`https://www.google.com/search?q=${encodeURIComponent(restaurant.name + " " + restaurant.area)}`, "_blank", "noopener,noreferrer");
+              setGoogleInfoOpen(true);
             }}
             className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary"
           >
@@ -337,6 +339,17 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
       shopId={restaurant.shopId}
       open={reservationOpen}
       onOpenChange={setReservationOpen}
+    />
+
+    {/* Google info modal */}
+    <GoogleInfoModal
+      open={googleInfoOpen}
+      onOpenChange={setGoogleInfoOpen}
+      shopName={restaurant.name}
+      rating={restaurant.rating}
+      description={details.description}
+      phone={details.phone}
+      hours={details.hours}
     />
     </>
   );
