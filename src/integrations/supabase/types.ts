@@ -77,6 +77,7 @@ export type Database = {
           reservation_name: string | null
           seat_id: string | null
           shop_id: string | null
+          source: string
           start_time: string
           status: string
           updated_at: string | null
@@ -92,6 +93,7 @@ export type Database = {
           reservation_name?: string | null
           seat_id?: string | null
           shop_id?: string | null
+          source?: string
           start_time: string
           status?: string
           updated_at?: string | null
@@ -107,6 +109,7 @@ export type Database = {
           reservation_name?: string | null
           seat_id?: string | null
           shop_id?: string | null
+          source?: string
           start_time?: string
           status?: string
           updated_at?: string | null
