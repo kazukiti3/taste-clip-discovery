@@ -183,10 +183,10 @@ const AdminDashboard = () => {
     if (data) setReservations(data as Reservation[]);
   };
 
-  /* ── seat status at selected time ──────────── */
+  /* ── seat status at selected time / now ────── */
   const getSeatStatus = useCallback((seatId: string): { status: SeatDisplayStatus; reservation?: Reservation } => {
-    const slotStart = selectedTime;
-    const slotEnd = selectedTime + 120;
+    const activeStart = isNowMode ? nowMinutes : selectedTime;
+    const activeEnd = isNowMode ? nowMinutes + 1 : selectedTime + 120;
 
     const matching = reservations.filter(r =>
       r.seat_id === seatId &&
@@ -197,14 +197,14 @@ const AdminDashboard = () => {
     for (const r of matching) {
       const rStart = timeToMinutes(r.start_time);
       const rEnd = timeToMinutes(r.end_time);
-      if (rStart < slotEnd && rEnd > slotStart) {
+      if (rStart < activeEnd && rEnd > activeStart) {
         if (r.status === "checked_in" || r.status === "occupied") return { status: "occupied", reservation: r };
         if (r.status === "no_show") return { status: "unavailable", reservation: r };
         return { status: "reserved", reservation: r };
       }
     }
     return { status: "available" };
-  }, [reservations, selectedTime]);
+  }, [reservations, selectedTime, isNowMode, nowMinutes]);
 
   /* ── update status ─────────────────────────── */
   const updateStatus = async (reservationId: string, newStatus: string) => {
