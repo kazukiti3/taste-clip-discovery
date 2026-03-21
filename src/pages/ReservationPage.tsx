@@ -1,6 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Calendar, Clock, Users } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Users, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,45 +10,12 @@ type SeatStatus = "available" | "reserved" | "occupied";
 
 interface TableData {
   id: string;
-  dbSeatId: string | null;
+  dbSeatId: string;
+  seatName: string;
   seats: SeatStatus[];
   capacity: number;
   type: "table" | "counter" | "booth";
 }
-
-const generateTables = (): TableData[] => [
-  { id: "A1", dbSeatId: "9f189998-2f37-43a7-a397-1bdf07e25f94", seats: ["available", "available", "available", "available"], capacity: 4, type: "table" },
-  { id: "A2", dbSeatId: "cdda6869-0d1a-4e11-a13d-9fc60a2eee9d", seats: ["occupied", "occupied", "reserved", "available"], capacity: 4, type: "table" },
-  { id: "A3", dbSeatId: "d9200d92-2c48-4a71-9842-2a08902a6aa0", seats: ["available", "available"], capacity: 2, type: "table" },
-  { id: "B1", dbSeatId: "22625b15-1b93-48e0-957f-7f73d157d827", seats: ["reserved", "reserved", "reserved", "reserved"], capacity: 4, type: "booth" },
-  { id: "B2", dbSeatId: "42c89f3a-6bee-4db6-9d5a-2d7cc630fc29", seats: ["available", "available", "available", "available"], capacity: 4, type: "booth" },
-  { id: "B3", dbSeatId: "31e98f29-c37f-4b44-99a9-1edfa0b62083", seats: ["occupied", "occupied", "occupied", "occupied"], capacity: 4, type: "booth" },
-  { id: "C1", dbSeatId: null, seats: ["available", "available", "available", "available", "available", "available"], capacity: 6, type: "table" },
-  { id: "C2", dbSeatId: null, seats: ["available", "reserved", "occupied", "available"], capacity: 4, type: "table" },
-  { id: "D1", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["available"], capacity: 1, type: "counter" },
-  { id: "D2", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["occupied"], capacity: 1, type: "counter" },
-  { id: "D3", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["available"], capacity: 1, type: "counter" },
-  { id: "D4", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["reserved"], capacity: 1, type: "counter" },
-  { id: "D5", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["available"], capacity: 1, type: "counter" },
-  { id: "D6", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["occupied"], capacity: 1, type: "counter" },
-];
-
-const generateFutureTables = (): TableData[] => [
-  { id: "A1", dbSeatId: "9f189998-2f37-43a7-a397-1bdf07e25f94", seats: ["available", "available", "available", "available"], capacity: 4, type: "table" },
-  { id: "A2", dbSeatId: "cdda6869-0d1a-4e11-a13d-9fc60a2eee9d", seats: ["available", "available", "available", "available"], capacity: 4, type: "table" },
-  { id: "A3", dbSeatId: "d9200d92-2c48-4a71-9842-2a08902a6aa0", seats: ["available", "available"], capacity: 2, type: "table" },
-  { id: "B1", dbSeatId: "22625b15-1b93-48e0-957f-7f73d157d827", seats: ["available", "available", "reserved", "reserved"], capacity: 4, type: "booth" },
-  { id: "B2", dbSeatId: "42c89f3a-6bee-4db6-9d5a-2d7cc630fc29", seats: ["available", "available", "available", "available"], capacity: 4, type: "booth" },
-  { id: "B3", dbSeatId: "31e98f29-c37f-4b44-99a9-1edfa0b62083", seats: ["available", "available", "occupied", "occupied"], capacity: 4, type: "booth" },
-  { id: "C1", dbSeatId: null, seats: ["available", "available", "available", "available", "available", "available"], capacity: 6, type: "table" },
-  { id: "C2", dbSeatId: null, seats: ["available", "available", "available", "available"], capacity: 4, type: "table" },
-  { id: "D1", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["available"], capacity: 1, type: "counter" },
-  { id: "D2", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["available"], capacity: 1, type: "counter" },
-  { id: "D3", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["available"], capacity: 1, type: "counter" },
-  { id: "D4", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["available"], capacity: 1, type: "counter" },
-  { id: "D5", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["available"], capacity: 1, type: "counter" },
-  { id: "D6", dbSeatId: "c6b6b3af-e24b-484b-8ab4-65027f711568", seats: ["available"], capacity: 1, type: "counter" },
-];
 
 const seatColor = (s: SeatStatus) =>
   s === "available" ? "hsl(var(--background))" : s === "reserved" ? "hsl(50, 95%, 55%)" : "hsl(0, 75%, 50%)";
@@ -59,6 +26,12 @@ const seatBorder = (s: SeatStatus) =>
 const ANIMAL_ICONS = ["🐶", "🐱", "🐻", "🐼", "🐨", "🦊", "🐯", "🦁", "🐸", "🐵", "🐰", "🐷", "🐮", "🐔", "🐧", "🐢", "🦋", "🐬", "🦉", "🐝"];
 
 const generatePassphrase = (animalIcon: string, name: string) => `${animalIcon}${name}`;
+
+const mapSeatType = (dbType: string): "table" | "counter" | "booth" => {
+  if (dbType === "box") return "booth";
+  if (dbType === "counter") return "counter";
+  return "table";
+};
 
 const ReservationPage = () => {
   const [searchParams] = useSearchParams();
@@ -81,14 +54,112 @@ const ReservationPage = () => {
   const [assignedAnimal, setAssignedAnimal] = useState("");
   const [passphrase, setPassphrase] = useState("");
 
-  const currentTables = useMemo(() => generateTables(), []);
-  const futureTables = useMemo(() => generateFutureTables(), []);
-  const tables = showFuture ? futureTables : currentTables;
+  const [dbSeats, setDbSeats] = useState<any[]>([]);
+  const [reservations, setReservations] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch seats and reservations from DB
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      const reservationDate = selectedDate.replace(/\//g, "-");
+
+      const [seatsRes, reservationsRes] = await Promise.all([
+        supabase
+          .from("seats")
+          .select("*")
+          .eq("is_active", true)
+          .order("display_order", { ascending: true }),
+        supabase
+          .from("reservations")
+          .select("*")
+          .eq("reservation_date", reservationDate)
+          .eq("status", "confirmed"),
+      ]);
+
+      if (seatsRes.data) {
+        console.log("Fetched seats:", seatsRes.data);
+        setDbSeats(seatsRes.data);
+      }
+      if (reservationsRes.data) {
+        console.log("Fetched reservations:", reservationsRes.data);
+        setReservations(reservationsRes.data);
+      }
+      setLoading(false);
+    };
+
+    fetchData();
+  }, [selectedDate, shopId]);
+
+  // Build TableData from DB seats + reservations
+  const buildTables = (timeSlot: string): TableData[] => {
+    const result: TableData[] = [];
+
+    for (const seat of dbSeats) {
+      const type = mapSeatType(seat.seat_type);
+
+      // Check reservations overlapping this time slot for this seat
+      const seatReservations = reservations.filter((r) => {
+        if (r.seat_id !== seat.id) return false;
+        return r.start_time <= timeSlot && r.end_time > timeSlot;
+      });
+
+      if (type === "counter") {
+        // Split counter into individual seats
+        for (let i = 0; i < seat.capacity; i++) {
+          const isReserved = seatReservations.some(
+            (r) => r.party_size > i || seatReservations.length > i
+          );
+          // Simple: each counter position is reserved if there's a reservation for that position index
+          const positionReserved = i < seatReservations.length;
+          const status: SeatStatus = positionReserved ? "reserved" : "available";
+
+          result.push({
+            id: `${seat.seat_name}-${i + 1}`,
+            dbSeatId: seat.id,
+            seatName: `${seat.seat_name} ${i + 1}`,
+            seats: [status],
+            capacity: 1,
+            type: "counter",
+          });
+        }
+      } else {
+        // Table or booth: fill seats based on reservations
+        const seatStatuses: SeatStatus[] = [];
+        const totalReservedSeats = seatReservations.reduce((sum: number, r: any) => sum + r.party_size, 0);
+
+        for (let i = 0; i < seat.capacity; i++) {
+          if (i < totalReservedSeats) {
+            seatStatuses.push("reserved");
+          } else {
+            seatStatuses.push("available");
+          }
+        }
+
+        result.push({
+          id: seat.seat_name,
+          dbSeatId: seat.id,
+          seatName: seat.seat_name,
+          seats: seatStatuses,
+          capacity: seat.capacity,
+          type,
+        });
+      }
+    }
+
+    return result;
+  };
+
+  const currentTables = useMemo(() => buildTables(selectedTime), [dbSeats, reservations, selectedTime]);
 
   const futureTime = useMemo(() => {
     const [h, m] = selectedTime.split(":").map(Number);
     return `${h + 2}:${m.toString().padStart(2, "0")}`;
   }, [selectedTime]);
+
+  const futureTables = useMemo(() => buildTables(futureTime), [dbSeats, reservations, futureTime]);
+
+  const tables = showFuture ? futureTables : currentTables;
 
   const timeSlots = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00"];
 
@@ -98,9 +169,9 @@ const ReservationPage = () => {
     if (table.type === "counter") {
       setPartySize(1);
     }
-    setSelectedTable(table.id);
+    setSelectedTable(table.seatName);
     setSelectedSeatId(table.dbSeatId);
-    console.log("Selected seat:", { tableId: table.id, dbSeatId: table.dbSeatId });
+    console.log("Selected seat:", { tableId: table.id, dbSeatId: table.dbSeatId, seatName: table.seatName });
     setConfirmOpen(true);
   };
 
@@ -173,6 +244,14 @@ const ReservationPage = () => {
     return { tableSeats, boothSeats, counterSeats };
   }, [tables]);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -236,7 +315,6 @@ const ReservationPage = () => {
           {[
             { label: "空き", status: "available" as SeatStatus },
             { label: "予約済", status: "reserved" as SeatStatus },
-            { label: "稼働中", status: "occupied" as SeatStatus },
           ].map(({ label, status }) => (
             <div key={status} className="flex items-center gap-1.5">
               <span
@@ -250,7 +328,6 @@ const ReservationPage = () => {
 
         {/* Seat map with current & future toggle */}
         <div className="grid grid-cols-2 gap-3">
-          {/* Current time */}
           <button
             onClick={() => setShowFuture(false)}
             className={`rounded-xl border-2 p-3 transition-all ${
@@ -262,7 +339,6 @@ const ReservationPage = () => {
             <SeatMapMini tables={currentTables} />
           </button>
 
-          {/* Future time */}
           <button
             onClick={() => setShowFuture(true)}
             className={`rounded-xl border-2 p-3 transition-all ${
@@ -282,34 +358,40 @@ const ReservationPage = () => {
           </h2>
 
           {/* Table seats */}
-          <div>
-            <p className="text-[10px] text-muted-foreground font-bold mb-2 uppercase tracking-wider">テーブル席</p>
-            <div className="grid grid-cols-3 gap-2">
-              {tableSections.tableSeats.map((table) => (
-                <TableCell key={table.id} table={table} onClick={() => handleTableClick(table)} />
-              ))}
+          {tableSections.tableSeats.length > 0 && (
+            <div>
+              <p className="text-[10px] text-muted-foreground font-bold mb-2 uppercase tracking-wider">テーブル席</p>
+              <div className="grid grid-cols-3 gap-2">
+                {tableSections.tableSeats.map((table) => (
+                  <TableCell key={table.id} table={table} onClick={() => handleTableClick(table)} />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Booth seats */}
-          <div>
-            <p className="text-[10px] text-muted-foreground font-bold mb-2 uppercase tracking-wider">ボックス席</p>
-            <div className="grid grid-cols-3 gap-2">
-              {tableSections.boothSeats.map((table) => (
-                <TableCell key={table.id} table={table} onClick={() => handleTableClick(table)} />
-              ))}
+          {tableSections.boothSeats.length > 0 && (
+            <div>
+              <p className="text-[10px] text-muted-foreground font-bold mb-2 uppercase tracking-wider">ボックス席</p>
+              <div className="grid grid-cols-3 gap-2">
+                {tableSections.boothSeats.map((table) => (
+                  <TableCell key={table.id} table={table} onClick={() => handleTableClick(table)} />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Counter seats */}
-          <div>
-            <p className="text-[10px] text-muted-foreground font-bold mb-2 uppercase tracking-wider">カウンター席（1名ずつ個別予約）</p>
-            <div className="grid grid-cols-6 gap-2">
-              {tableSections.counterSeats.map((table) => (
-                <TableCell key={table.id} table={table} onClick={() => handleTableClick(table)} />
-              ))}
+          {tableSections.counterSeats.length > 0 && (
+            <div>
+              <p className="text-[10px] text-muted-foreground font-bold mb-2 uppercase tracking-wider">カウンター席（1名ずつ個別予約）</p>
+              <div className="grid grid-cols-6 gap-2">
+                {tableSections.counterSeats.map((table) => (
+                  <TableCell key={table.id} table={table} onClick={() => handleTableClick(table)} />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <p className="text-[10px] text-muted-foreground text-center">
             👆 空いている席をクリックして予約
@@ -429,7 +511,7 @@ const TableCell = ({ table, onClick }: { table: TableData; onClick: () => void }
           : "border-border hover:border-primary hover:bg-primary/5 cursor-pointer"
       }`}
     >
-      <p className="text-[9px] text-muted-foreground font-bold mb-1">{table.id}</p>
+      <p className="text-[9px] text-muted-foreground font-bold mb-1">{table.seatName}</p>
       <div className="grid grid-cols-2 gap-1 justify-items-center">
         {table.seats.map((s, i) => (
           <span
