@@ -14,6 +14,7 @@ interface Restaurant {
   area: string;
   rating: number;
   price: string;
+  shopId?: string;
 }
 
 interface RestaurantDetailModalProps {
@@ -333,6 +334,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
     {/* Reservation modal */}
     <ReservationModal
       restaurantName={restaurant.name}
+      shopId={restaurant.shopId}
       open={reservationOpen}
       onOpenChange={setReservationOpen}
     />
