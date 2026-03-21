@@ -100,17 +100,69 @@ const computeEndTime = (startTime: string): string => {
   return `${endH.toString().padStart(2, "0")}:${endM.toString().padStart(2, "0")}`;
 };
 
-const formatDateForDb = () => {
-  const today = new Date();
-  const y = today.getFullYear();
-  const m = String(today.getMonth() + 1).padStart(2, "0");
-  const d = String(today.getDate()).padStart(2, "0");
+const DAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
+
+const formatDateForDb = (date: Date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+};
+
+const formatDateLabel = (date: Date) => {
+  return `${date.getMonth() + 1}/${date.getDate()} (${DAY_NAMES[date.getDay()]})`;
+};
+
+interface TimeSlotItem {
+  time: string;
+  date: Date;
+  dateDb: string;
+  label: string;
+  dayLabel: "today" | "tomorrow";
+}
+
+const buildTimeSlots = (): TimeSlotItem[] => {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const baseTimes = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"];
+  const slots: TimeSlotItem[] = [];
+
+  for (const t of baseTimes) {
+    const [h, m] = t.split(":").map(Number);
+    // Today slots: only if the time is in the future
+    const slotDate = new Date(today);
+    slotDate.setHours(h, m, 0, 0);
+    if (slotDate > now) {
+      slots.push({
+        time: t,
+        date: today,
+        dateDb: formatDateForDb(today),
+        label: `${formatDateLabel(today)} ${t}`,
+        dayLabel: "today",
+      });
+    }
+  }
+
+  for (const t of baseTimes) {
+    slots.push({
+      time: t,
+      date: tomorrow,
+      dateDb: formatDateForDb(tomorrow),
+      label: `${formatDateLabel(tomorrow)} ${t}`,
+      dayLabel: "tomorrow",
+    });
+  }
+
+  return slots;
 };
 
 const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: ReservationModalProps) => {
   const { toast } = useToast();
-  const [selectedTime, setSelectedTime] = useState("19:00");
+  const allTimeSlots = useMemo(() => buildTimeSlots(), []);
+  const [selectedSlotIdx, setSelectedSlotIdx] = useState(0);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const [selectedSeats, setSelectedSeats] = useState<Set<number>>(new Set());
@@ -123,10 +175,12 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [reservations, setReservations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const timeSlots = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"];
-  const today = new Date();
-  const dateStr = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()} ${selectedTime}`;
-  const reservationDate = formatDateForDb();
+  const selectedSlot = allTimeSlots[selectedSlotIdx] || allTimeSlots[0];
+  const selectedTime = selectedSlot?.time || "19:00";
+  const reservationDate = selectedSlot?.dateDb || formatDateForDb(new Date());
+  const dateStr = selectedSlot?.label || "";
+  const todaySlots = allTimeSlots.filter(s => s.dayLabel === "today");
+  const tomorrowSlots = allTimeSlots.filter(s => s.dayLabel === "tomorrow");
 
   const fetchData = useCallback(async () => {
     if (!shopId) return;
@@ -361,27 +415,59 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
             {/* Date & Time row */}
             <div className="px-4 pb-2 space-y-1.5">
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
-                <div className="flex gap-1 flex-wrap">
-                  {timeSlots.map(t => (
-                    <button
-                      key={t}
-                      onClick={() => setSelectedTime(t)}
-                      className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
-                        selectedTime === t
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-muted-foreground hover:bg-muted/80"
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
+              {todaySlots.length > 0 && (
+                <div>
+                  <p className="text-[9px] font-bold text-primary mb-1 pl-5">📅 今日 — {formatDateLabel(todaySlots[0].date)}</p>
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <div className="flex gap-1 flex-wrap">
+                      {todaySlots.map((slot, i) => {
+                        const globalIdx = allTimeSlots.indexOf(slot);
+                        return (
+                          <button
+                            key={slot.label}
+                            onClick={() => setSelectedSlotIdx(globalIdx)}
+                            className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                              selectedSlotIdx === globalIdx
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-primary/10 text-primary hover:bg-primary/20"
+                            }`}
+                          >
+                            {slot.time}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div>
+                <p className="text-[9px] font-bold text-muted-foreground mb-1 pl-5">📅 明日 — {tomorrowSlots.length > 0 ? formatDateLabel(tomorrowSlots[0].date) : ""}</p>
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                  <div className="flex gap-1 flex-wrap">
+                    {tomorrowSlots.map((slot) => {
+                      const globalIdx = allTimeSlots.indexOf(slot);
+                      return (
+                        <button
+                          key={slot.label}
+                          onClick={() => setSelectedSlotIdx(globalIdx)}
+                          className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                            selectedSlotIdx === globalIdx
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          }`}
+                        >
+                          {slot.time}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
               <div className="flex flex-col gap-0.5 pl-5">
                 <p className="text-[9px] text-muted-foreground">⏰ 予約は現在時刻から24時間先まで可能です</p>
-                <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime}〜{computeEndTime(selectedTime)}）</p>
+                <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{dateStr} 〜 {computeEndTime(selectedTime)}）</p>
               </div>
             </div>
 
@@ -481,7 +567,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 <div className="flex items-center gap-3">
                   <div className="flex-1 flex items-center gap-4 text-xs">
                     <span className="text-muted-foreground">店名: <span className="font-bold text-foreground">{restaurantName.length > 8 ? restaurantName.slice(0, 8) + '…' : restaurantName}</span></span>
-                    <span className="text-muted-foreground">日時: <span className="font-bold text-foreground">{selectedTime}</span></span>
+                    <span className="text-muted-foreground">日時: <span className="font-bold text-foreground">{dateStr}</span></span>
                     <span className="text-muted-foreground">人数: <span className="font-bold text-foreground">{partySize}名</span></span>
                   </div>
                   <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
