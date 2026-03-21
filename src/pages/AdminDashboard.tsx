@@ -348,13 +348,25 @@ const AdminDashboard = () => {
             </span>
           </div>
           <div className="flex gap-1.5 overflow-x-auto pb-1">
+            <button
+              onClick={() => setIsNowMode(true)}
+              className={`relative flex-shrink-0 px-4 py-2.5 rounded-lg text-sm font-bold transition-all min-w-[76px] ${
+                isNowMode ? "bg-accent text-accent-foreground shadow-md ring-2 ring-accent/20" : "bg-muted/50 text-foreground hover:bg-muted"
+              }`}
+            >
+              NOW
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-primary border-2 border-card animate-pulse" />
+            </button>
             {timeSlots.map(slot => {
-              const isNow = nowMinutes >= slot && nowMinutes < slot + 30;
-              const isSelected = selectedTime === slot;
+              const isCurrentSlot = nowMinutes >= slot && nowMinutes < slot + 30;
+              const isSelected = !isNowMode && selectedTime === slot;
               return (
                 <button
                   key={slot}
-                  onClick={() => setSelectedTime(slot)}
+                  onClick={() => {
+                    setSelectedTime(slot);
+                    setIsNowMode(false);
+                  }}
                   className={`
                     relative flex-shrink-0 px-4 py-2.5 rounded-lg text-sm font-bold transition-all min-w-[60px]
                     ${isSelected
@@ -364,7 +376,7 @@ const AdminDashboard = () => {
                   `}
                 >
                   {formatTime(slot)}
-                  {isNow && (
+                  {isCurrentSlot && (
                     <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-accent border-2 border-card animate-pulse" />
                   )}
                 </button>
