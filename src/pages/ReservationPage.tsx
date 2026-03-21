@@ -218,7 +218,7 @@ const ReservationPage = () => {
     const animal = ANIMAL_ICONS[Math.floor(Math.random() * ANIMAL_ICONS.length)];
     const phrase = generatePassphrase(animal, reservationName);
     const endTime = computeEndTime(selectedTime);
-    const reservationDate = selectedDate.replace(/\//g, "-");
+    const reservationDate = formatDateForDb(selectedDate);
 
     const insertData = {
       shop_id: shopId || null,
