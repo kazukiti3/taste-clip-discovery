@@ -113,4 +113,9 @@
   .animate-fade-up-in {
     animation: fade-up-in 0.5s ease-out forwards;
   }
+
+  .writing-vertical {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
 }
