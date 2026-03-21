@@ -334,6 +334,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
     {/* Reservation modal */}
     <ReservationModal
       restaurantName={restaurant.name}
+      shopId={restaurant.shopId}
       open={reservationOpen}
       onOpenChange={setReservationOpen}
     />
