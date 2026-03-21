@@ -44,7 +44,7 @@ const areaSubLocations: Record<string, { id: string; label: string; emoji: strin
 const t1 = [
   { id: 101, name: "カレーうどん専門店 cuud", image: foodThumb1, area: "T1 B1F", rating: 4.3, price: "¥1,000〜" },
   { id: 102, name: "焼肉 新宿幸永", image: foodThumb2, area: "T1 3F", rating: 4.5, price: "¥1,500〜" },
-  { id: 103, name: "らーめん ずんどう屋", image: foodThumb3, area: "T1 B1F", rating: 4.2, price: "¥900〜" },
+  { id: 103, name: "らーめん ずんどう屋", image: foodThumb3, area: "T1 B1F", rating: 4.2, price: "¥900〜", shopId: "8ee7f07e-4ac5-4e36-ba9b-c36f587240e3" },
   { id: 104, name: "吉野家 羽田空港第1ターミナル店", image: foodThumb4, area: "T1 B1F", rating: 3.8, price: "¥500〜" },
   { id: 105, name: "てんや 羽田空港第1ターミナル店", image: foodThumb5, area: "T1 B1F", rating: 4.0, price: "¥600〜" },
   { id: 106, name: "リンガーハットプレミアム", image: foodThumb6, area: "T1 2F", rating: 4.1, price: "¥950〜" },
