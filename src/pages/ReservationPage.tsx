@@ -1,8 +1,10 @@
 import { useState, useMemo } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Calendar, Clock, Users, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 type SeatStatus = "available" | "reserved" | "occupied";
 
@@ -53,19 +55,30 @@ const seatColor = (s: SeatStatus) =>
 const seatBorder = (s: SeatStatus) =>
   s === "available" ? "hsl(var(--border))" : s === "reserved" ? "hsl(50, 80%, 40%)" : "hsl(0, 60%, 40%)";
 
+const ANIMAL_ICONS = ["🐶", "🐱", "🐻", "🐼", "🐨", "🦊", "🐯", "🦁", "🐸", "🐵", "🐰", "🐷", "🐮", "🐔", "🐧", "🐢", "🦋", "🐬", "🦉", "🐝"];
+
+const generatePassphrase = (animalIcon: string, name: string) => `${animalIcon}${name}`;
+
 const ReservationPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const restaurantName = searchParams.get("name") || "店舗名";
   const restaurantArea = searchParams.get("area") || "";
+  const shopId = searchParams.get("shopId") || "";
 
   const [selectedDate] = useState("2026/3/20");
   const [selectedTime, setSelectedTime] = useState("19:00");
   const [showFuture, setShowFuture] = useState(false);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
+  const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [partySize, setPartySize] = useState(2);
   const [reservationComplete, setReservationComplete] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [reservationName, setReservationName] = useState("");
+  const [assignedAnimal, setAssignedAnimal] = useState("");
+  const [passphrase, setPassphrase] = useState("");
 
   const currentTables = useMemo(() => generateTables(), []);
   const futureTables = useMemo(() => generateFutureTables(), []);
@@ -88,8 +101,66 @@ const ReservationPage = () => {
     setConfirmOpen(true);
   };
 
-  const handleConfirmReservation = () => {
-    setReservationComplete(true);
+  const computeEndTime = (startTime: string): string => {
+    const [h, m] = startTime.split(":").map(Number);
+    const totalMin = h * 60 + m + 90;
+    const endH = Math.floor(totalMin / 60) % 24;
+    const endM = totalMin % 60;
+    return `${endH.toString().padStart(2, "0")}:${endM.toString().padStart(2, "0")}`;
+  };
+
+  const handleConfirmReservation = async () => {
+    if (!reservationName.trim()) {
+      toast({ title: "お名前を入力してください", variant: "destructive" });
+      return;
+    }
+
+    setIsSubmitting(true);
+    const animal = ANIMAL_ICONS[Math.floor(Math.random() * ANIMAL_ICONS.length)];
+    const phrase = generatePassphrase(animal, reservationName);
+    const endTime = computeEndTime(selectedTime);
+    const reservationDate = selectedDate.replace(/\//g, "-");
+
+    const insertData = {
+      shop_id: shopId || null,
+      seat_id: selectedSeatId || null,
+      reservation_date: reservationDate,
+      start_time: selectedTime,
+      end_time: endTime,
+      party_size: partySize,
+      animal_icon: animal,
+      passphrase: phrase,
+      reservation_name: reservationName,
+      status: "confirmed",
+    };
+
+    console.log("Inserting reservation:", insertData);
+
+    try {
+      const { data, error } = await supabase
+        .from("reservations")
+        .insert(insertData)
+        .select()
+        .single();
+
+      if (error) {
+        console.error("Reservation error:", error);
+        toast({ title: "予約に失敗しました", description: error.message, variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+      }
+
+      console.log("Reservation created successfully:", data);
+      setAssignedAnimal(animal);
+      setPassphrase(phrase);
+      setReservationComplete(true);
+      toast({ title: "予約が完了しました！" });
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      toast({ title: "エラーが発生しました", variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const tableSections = useMemo(() => {
@@ -259,6 +330,10 @@ const ReservationPage = () => {
                   <span className="font-bold text-foreground">{selectedDate} {selectedTime}</span>
                 </div>
                 <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">終了時間</span>
+                  <span className="font-bold text-foreground">{computeEndTime(selectedTime)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">人数</span>
                   <span className="font-bold text-foreground">{partySize}名</span>
                 </div>
@@ -267,20 +342,35 @@ const ReservationPage = () => {
                   <span className="font-bold text-foreground">{selectedTable}</span>
                 </div>
               </div>
+              <div>
+                <label className="text-sm font-bold text-foreground mb-1 block">お名前（合言葉用）</label>
+                <input
+                  type="text"
+                  value={reservationName}
+                  onChange={(e) => setReservationName(e.target.value)}
+                  placeholder="例: 田中"
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
               <Button
                 onClick={handleConfirmReservation}
+                disabled={isSubmitting}
                 className="w-full bg-primary text-primary-foreground font-bold rounded-xl h-12"
               >
-                予約を確定する
+                {isSubmitting ? "予約中..." : "予約を確定する"}
               </Button>
             </div>
           ) : (
             <div className="p-6 space-y-4 text-center">
-              <div className="text-4xl">🎉</div>
+              <div className="text-6xl">{assignedAnimal}</div>
               <h2 className="text-lg font-black text-foreground">予約が完了しました！</h2>
               <p className="text-sm text-muted-foreground">
-                店頭で合言葉をお伝えください
+                店頭でこの合言葉をお伝えください
               </p>
+              <div className="bg-primary/10 rounded-xl p-4">
+                <p className="text-xs text-muted-foreground mb-1">合言葉</p>
+                <p className="text-2xl font-black text-primary">{passphrase}</p>
+              </div>
               <div className="bg-muted/50 rounded-xl p-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">店名</span>
@@ -288,7 +378,7 @@ const ReservationPage = () => {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">日時</span>
-                  <span className="font-bold text-foreground">{selectedDate} {selectedTime}</span>
+                  <span className="font-bold text-foreground">{selectedDate} {selectedTime} 〜 {computeEndTime(selectedTime)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">席</span>
@@ -296,7 +386,7 @@ const ReservationPage = () => {
                 </div>
               </div>
               <Button
-                onClick={() => { setConfirmOpen(false); setReservationComplete(false); navigate("/"); }}
+                onClick={() => { setConfirmOpen(false); setReservationComplete(false); setReservationName(""); navigate("/"); }}
                 className="w-full rounded-xl h-12"
                 variant="outline"
               >
