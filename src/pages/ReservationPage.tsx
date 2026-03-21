@@ -99,6 +99,8 @@ const ReservationPage = () => {
       setPartySize(1);
     }
     setSelectedTable(table.id);
+    setSelectedSeatId(table.dbSeatId);
+    console.log("Selected seat:", { tableId: table.id, dbSeatId: table.dbSeatId });
     setConfirmOpen(true);
   };
 
