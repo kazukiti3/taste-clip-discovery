@@ -13,13 +13,11 @@ interface VideoFeedProps {
   onRankingSelect?: (idx: number) => void;
 }
 
-// Fallback video
 const FALLBACK_VIDEO = "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4";
 
 const VideoFeed = ({
   restaurants,
   onRestaurantClick,
-  rankingLabel,
   onNextRanking,
   onPrevRanking,
   allRankings,
@@ -32,7 +30,6 @@ const VideoFeed = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const touchStartY = useRef(0);
   const touchStartX = useRef(0);
-  const carouselRef = useRef<HTMLDivElement>(null);
 
   const currentRestaurant = restaurants[currentIndex];
 
@@ -46,7 +43,6 @@ const VideoFeed = ({
   const goNext = useCallback(() => goTo(currentIndex + 1 < restaurants.length ? currentIndex + 1 : 0), [currentIndex, restaurants.length, goTo]);
   const goPrev = useCallback(() => goTo(currentIndex - 1 >= 0 ? currentIndex - 1 : restaurants.length - 1), [currentIndex, restaurants.length, goTo]);
 
-  // Touch/swipe
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartY.current = e.touches[0].clientY;
     touchStartX.current = e.touches[0].clientX;
@@ -55,26 +51,19 @@ const VideoFeed = ({
   const handleTouchEnd = (e: React.TouchEvent) => {
     const deltaY = touchStartY.current - e.changedTouches[0].clientY;
     const deltaX = touchStartX.current - e.changedTouches[0].clientX;
-    const absDeltaY = Math.abs(deltaY);
-    const absDeltaX = Math.abs(deltaX);
-
-    if (absDeltaY > absDeltaX && absDeltaY > 50) {
-      if (deltaY > 0) goNext();
-      else goPrev();
-    } else if (absDeltaX > absDeltaY && absDeltaX > 50) {
-      if (deltaX > 0) onNextRanking?.();
-      else onPrevRanking?.();
+    if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > 50) {
+      deltaY > 0 ? goNext() : goPrev();
+    } else if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+      deltaX > 0 ? onNextRanking?.() : onPrevRanking?.();
     }
   };
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (Math.abs(e.deltaY) > 30) {
-      if (e.deltaY > 0) goNext();
-      else goPrev();
+      e.deltaY > 0 ? goNext() : goPrev();
     }
   }, [goNext, goPrev]);
 
-  // Reset video on index change
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.load();
@@ -82,24 +71,11 @@ const VideoFeed = ({
     }
   }, [currentIndex]);
 
-  // Reset index when restaurants change
-  useEffect(() => {
-    setCurrentIndex(0);
-  }, [restaurants]);
-
-  // Scroll carousel to active ranking
-  useEffect(() => {
-    if (carouselRef.current && allRankings) {
-      const activeCard = carouselRef.current.children[activeRankingIdx] as HTMLElement;
-      if (activeCard) {
-        activeCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      }
-    }
-  }, [activeRankingIdx, allRankings]);
+  useEffect(() => { setCurrentIndex(0); }, [restaurants]);
 
   if (!currentRestaurant) return null;
-
   const videoSrc = currentRestaurant.videoUrl || FALLBACK_VIDEO;
+  const totalCards = allRankings?.length || 0;
 
   return (
     <div
@@ -110,159 +86,195 @@ const VideoFeed = ({
       onWheel={handleWheel}
     >
       {/* Video */}
-      <div
-        className="absolute inset-0 flex items-center justify-center"
-        style={{
-          opacity: isTransitioning ? 0 : 1,
-          transition: "opacity 0.35s ease-in-out",
-        }}
-      >
-        <video
-          ref={videoRef}
-          src={videoSrc}
-          autoPlay
-          loop
-          muted={muted}
-          playsInline
-          className="w-full h-full object-cover"
-          onClick={() => onRestaurantClick(currentRestaurant)}
-        />
+      <div className="absolute inset-0" style={{ opacity: isTransitioning ? 0 : 1, transition: "opacity 0.35s ease-in-out" }}>
+        <video ref={videoRef} src={videoSrc} autoPlay loop muted={muted} playsInline className="w-full h-full object-cover" onClick={() => onRestaurantClick(currentRestaurant)} />
       </div>
 
       {/* Top gradient */}
-      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black/70 via-black/30 to-transparent pointer-events-none" />
-
+      <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-black/70 via-black/30 to-transparent pointer-events-none" />
       {/* Bottom gradient */}
-      <div className="absolute bottom-0 left-0 right-0 h-64 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none" />
+      <div className="absolute bottom-0 left-0 right-0 pointer-events-none" style={{ height: "55%", background: "linear-gradient(to top, hsla(0,0%,0%,0.85) 0%, hsla(0,0%,0%,0.5) 40%, transparent 100%)" }} />
 
-      {/* === Ranking Card Carousel (top) === */}
-      {allRankings && allRankings.length > 1 && (
-        <div className="absolute top-3 left-0 right-0 z-30 px-2">
-          <div
-            ref={carouselRef}
-            className="flex gap-2 overflow-x-auto scrollbar-hide snap-x snap-mandatory py-1"
-            style={{ scrollbarWidth: "none" }}
-          >
+      {/* ============= STACKED RANKING CARDS ============= */}
+      {allRankings && totalCards > 0 && (
+        <div className="absolute bottom-0 left-0 right-0 z-20 pb-4 px-3">
+          {/* Card stack area */}
+          <div className="relative w-full mb-3" style={{ height: 220 }}>
             {allRankings.map((rk, i) => {
-              const isActive = i === activeRankingIdx;
+              const offset = i - activeRankingIdx;
+              const absOffset = Math.abs(offset);
+              if (absOffset > 2) return null;
+
+              const isActive = offset === 0;
+              const scale = 1 - absOffset * 0.07;
+              const translateX = offset * 85;
+              const zIndex = 10 - absOffset;
+
               return (
-                <button
+                <div
                   key={i}
-                  onClick={() => onRankingSelect?.(i)}
-                  className="snap-center shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap"
+                  onClick={() => !isActive ? onRankingSelect?.(i) : undefined}
+                  className="absolute inset-0 transition-all ease-out"
                   style={{
-                    background: isActive
-                      ? "hsla(45, 100%, 50%, 0.95)"
-                      : "hsla(0, 0%, 0%, 0.5)",
-                    color: isActive ? "hsl(0 0% 7%)" : "hsla(0, 0%, 100%, 0.7)",
-                    border: isActive
-                      ? "2px solid hsla(45, 100%, 60%, 1)"
-                      : "1px solid hsla(0, 0%, 100%, 0.15)",
-                    transform: isActive ? "scale(1.05)" : "scale(1)",
-                    backdropFilter: "blur(8px)",
+                    transform: `translateX(${translateX}%) scale(${scale})`,
+                    opacity: isActive ? 1 : 0.5 - absOffset * 0.1,
+                    zIndex,
+                    filter: isActive ? "none" : `blur(${absOffset}px) brightness(0.6)`,
+                    cursor: isActive ? "default" : "pointer",
+                    transitionDuration: "280ms",
                   }}
                 >
-                  {rk.label}
-                </button>
+                  <div
+                    className="mx-auto overflow-hidden"
+                    style={{
+                      width: "92%",
+                      maxWidth: 340,
+                      borderRadius: 16,
+                      background: isActive
+                        ? "linear-gradient(160deg, hsla(0,0%,100%,0.12), hsla(0,0%,100%,0.04))"
+                        : "hsla(0,0%,100%,0.06)",
+                      backdropFilter: "blur(16px)",
+                      border: isActive ? "1.5px solid hsla(45,100%,60%,0.4)" : "1px solid hsla(0,0%,100%,0.08)",
+                      boxShadow: isActive ? "0 8px 32px hsla(0,0%,0%,0.5)" : "0 4px 16px hsla(0,0%,0%,0.3)",
+                    }}
+                  >
+                    {/* Card header */}
+                    <div className="px-3 pt-3 pb-1.5 flex items-center justify-between">
+                      <span className="text-xs font-black text-white">{rk.label}</span>
+                      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full"
+                        style={{ background: "hsla(45,100%,50%,0.2)", color: "hsl(45 100% 70%)" }}>
+                        TOP 3
+                      </span>
+                    </div>
+
+                    {/* Divider */}
+                    <div className="mx-3 h-px" style={{ background: "linear-gradient(90deg, transparent, hsla(45,100%,60%,0.3), transparent)" }} />
+
+                    {/* Restaurant list */}
+                    <div className="px-2.5 py-2 space-y-1.5">
+                      {rk.restaurants.slice(0, 3).map((r, ri) => {
+                        const isCurrent = isActive && ri === currentIndex;
+                        return (
+                          <button
+                            key={r.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (isActive) {
+                                if (ri === currentIndex) onRestaurantClick(r);
+                                else goTo(ri);
+                              }
+                            }}
+                            className="w-full flex items-center gap-2 px-2 py-2 rounded-xl text-left transition-all"
+                            style={{
+                              background: isCurrent
+                                ? "linear-gradient(135deg, hsla(145,63%,42%,0.8), hsla(145,63%,35%,0.8))"
+                                : "hsla(0,0%,100%,0.05)",
+                              border: isCurrent ? "1.5px solid hsla(145,63%,50%,0.6)" : "1px solid hsla(0,0%,100%,0.06)",
+                              transform: isCurrent ? "scale(1.02)" : "scale(1)",
+                            }}
+                          >
+                            {/* Rank badge */}
+                            <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black text-white shrink-0"
+                              style={{
+                                background: ri === 0
+                                  ? "linear-gradient(135deg, hsl(43 96% 56%), hsl(30 100% 50%))"
+                                  : ri === 1
+                                  ? "linear-gradient(135deg, hsl(0 0% 75%), hsl(0 0% 63%))"
+                                  : "linear-gradient(135deg, hsl(25 57% 50%), hsl(15 50% 35%))",
+                              }}
+                            >
+                              {ri + 1}
+                            </span>
+                            {/* Thumb */}
+                            <div className="w-8 h-8 rounded-lg overflow-hidden shrink-0" style={{ boxShadow: "0 1px 4px hsla(0,0%,0%,0.3)" }}>
+                              <img src={r.image} alt={r.name} className="w-full h-full object-cover" />
+                            </div>
+                            {/* Info */}
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[11px] font-bold text-white truncate">{r.name}</p>
+                              <p className="text-[9px] text-white/40 flex items-center gap-0.5">
+                                <MapPin className="w-2 h-2" />{r.area}
+                              </p>
+                            </div>
+                            {isCurrent && (
+                              <span className="text-[8px] font-bold text-white/70 px-1.5 py-0.5 rounded-full" style={{ background: "hsla(0,0%,100%,0.15)" }}>
+                                再生中
+                              </span>
+                            )}
+                            <ChevronRight className="w-3.5 h-3.5 text-white/30 shrink-0" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
               );
             })}
+
+            {/* Nav arrows on sides */}
+            {totalCards > 1 && (
+              <>
+                <button onClick={onPrevRanking} className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full flex items-center justify-center"
+                  style={{ background: "hsla(0,0%,0%,0.4)", backdropFilter: "blur(4px)" }}>
+                  <ChevronLeft className="w-4 h-4 text-white/70" />
+                </button>
+                <button onClick={onNextRanking} className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full flex items-center justify-center"
+                  style={{ background: "hsla(0,0%,0%,0.4)", backdropFilter: "blur(4px)" }}>
+                  <ChevronRight className="w-4 h-4 text-white/70" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Pagination dots */}
+          {totalCards > 1 && (
+            <div className="flex items-center justify-center gap-1.5 mb-1">
+              {allRankings.map((_, i) => (
+                <button key={i} onClick={() => onRankingSelect?.(i)}
+                  className="rounded-full transition-all"
+                  style={{
+                    width: i === activeRankingIdx ? 16 : 6,
+                    height: 6,
+                    background: i === activeRankingIdx ? "hsl(45 100% 55%)" : "hsla(0,0%,100%,0.25)",
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* CTA label */}
+          <div className="flex justify-center">
+            <span className="text-[10px] font-bold text-white/50">← スワイプでランキング切替 →</span>
           </div>
         </div>
       )}
 
-      {/* Ranking label */}
-      {rankingLabel && (
-        <div className="absolute top-14 left-0 right-0 z-20 flex justify-center pointer-events-none">
-          <span className="text-[11px] font-bold px-3 py-1 rounded-full"
-            style={{
-              background: "hsla(0, 0%, 0%, 0.4)",
-              color: "hsla(45, 100%, 70%, 1)",
-              backdropFilter: "blur(4px)",
-              border: "1px solid hsla(45, 100%, 50%, 0.3)",
-            }}
-          >
-            {rankingLabel}
-          </span>
-        </div>
-      )}
-
       {/* Title overlay */}
-      <div className="absolute top-1/3 left-0 right-0 flex items-center justify-center pointer-events-none">
-        <h2 className="text-2xl md:text-3xl font-black text-white drop-shadow-lg text-center px-8 leading-tight">
+      <div className="absolute top-1/4 left-0 right-0 flex flex-col items-center pointer-events-none px-8">
+        <h2 className="text-2xl md:text-3xl font-black text-white drop-shadow-lg text-center leading-tight">
           {currentRestaurant.name}
         </h2>
+        <span className="mt-2 text-xs font-bold px-3 py-1 rounded-full" style={{ background: "hsla(145,63%,42%,0.8)", color: "white" }}>
+          今すぐ入れる🔥 タップで予約
+        </span>
       </div>
 
       {/* Mute toggle */}
-      <button
-        onClick={() => setMuted(!muted)}
-        className="absolute top-14 right-3 z-30 w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/60 transition-colors"
-        style={{ background: "hsla(0, 0%, 0%, 0.4)" }}
-      >
+      <button onClick={() => setMuted(!muted)}
+        className="absolute top-14 right-3 z-30 w-10 h-10 rounded-full flex items-center justify-center"
+        style={{ background: "hsla(0,0%,0%,0.4)", backdropFilter: "blur(4px)" }}>
         {muted ? <VolumeX className="w-5 h-5 text-white" /> : <Volume2 className="w-5 h-5 text-white" />}
       </button>
 
-      {/* Right nav arrows */}
-      <div className="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-2 z-20">
-        <button onClick={goPrev} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/50 transition-colors" style={{ background: "hsla(0,0%,0%,0.3)" }}>
+      {/* Vertical nav */}
+      <div className="absolute right-3 top-1/3 flex flex-col items-center gap-2 z-20">
+        <button onClick={goPrev} className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "hsla(0,0%,0%,0.3)" }}>
           <ChevronUp className="w-5 h-5 text-white" />
         </button>
-        <div className="text-[10px] text-white/60 font-bold writing-vertical py-2">
-          次の店をチェック
-        </div>
-        <button onClick={goNext} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/50 transition-colors" style={{ background: "hsla(0,0%,0%,0.3)" }}>
+        <div className="text-[10px] text-white/50 font-bold writing-vertical py-1">次の店</div>
+        <button onClick={goNext} className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: "hsla(0,0%,0%,0.3)" }}>
           <ChevronDown className="w-5 h-5 text-white" />
         </button>
-      </div>
-
-      {/* Bottom ranking overlay */}
-      <div className="absolute bottom-0 left-0 right-0 z-20 p-4 pb-5">
-        <div className="mb-3 flex items-center gap-2">
-          <span className="text-sm font-bold text-white/90">今すぐ空席あり🔥（タップで予約）</span>
-        </div>
-
-        <div className="space-y-2">
-          {restaurants.slice(0, 3).map((r, i) => {
-            const isActive = i === currentIndex;
-            return (
-              <button
-                key={r.id}
-                onClick={() => {
-                  if (isActive) onRestaurantClick(r);
-                  else goTo(i);
-                }}
-                className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 transition-all text-left"
-                style={{
-                  background: isActive
-                    ? "linear-gradient(135deg, hsla(145, 63%, 42%, 0.85), hsla(145, 63%, 35%, 0.85))"
-                    : "hsla(0, 0%, 0%, 0.45)",
-                  border: isActive ? "2px solid hsla(145, 63%, 50%, 0.8)" : "1px solid hsla(0, 0%, 100%, 0.1)",
-                  transform: isActive ? "scale(1.02)" : "scale(1)",
-                  backdropFilter: "blur(6px)",
-                }}
-              >
-                <span className="text-xs font-black text-white/80">{"①②③④⑤⑥⑦⑧⑨⑩"[i]}</span>
-                <span className="text-sm font-black text-white truncate flex-1">{r.name}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-white/70 font-bold shrink-0 flex items-center gap-1">
-                  <MapPin className="w-2.5 h-2.5" />
-                  {r.area}
-                </span>
-                <ChevronRight className="w-4 h-4 text-white/50 shrink-0" />
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Horizontal ranking switch */}
-        <div className="flex items-center justify-center gap-2 mt-3">
-          <button onClick={onPrevRanking} className="p-1 rounded-full hover:bg-white/10 transition-colors">
-            <ChevronLeft className="w-4 h-4 text-white/50" />
-          </button>
-          <span className="text-xs text-white/50 font-bold">←次のランキングをチェック→</span>
-          <button onClick={onNextRanking} className="p-1 rounded-full hover:bg-white/10 transition-colors">
-            <ChevronRight className="w-4 h-4 text-white/50" />
-          </button>
-        </div>
       </div>
     </div>
   );
