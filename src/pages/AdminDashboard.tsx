@@ -128,6 +128,7 @@ const AdminDashboard = () => {
     const snapped = Math.round(cur / 30) * 30;
     return Math.max(11 * 60, Math.min(23 * 60, snapped));
   });
+  const [isNowMode, setIsNowMode] = useState(true);
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [walkInSize, setWalkInSize] = useState(1);
@@ -182,10 +183,10 @@ const AdminDashboard = () => {
     if (data) setReservations(data as Reservation[]);
   };
 
-  /* ── seat status at selected time ──────────── */
+  /* ── seat status at selected time / now ────── */
   const getSeatStatus = useCallback((seatId: string): { status: SeatDisplayStatus; reservation?: Reservation } => {
-    const slotStart = selectedTime;
-    const slotEnd = selectedTime + 120;
+    const activeStart = isNowMode ? nowMinutes : selectedTime;
+    const activeEnd = isNowMode ? nowMinutes + 1 : selectedTime + 120;
 
     const matching = reservations.filter(r =>
       r.seat_id === seatId &&
@@ -196,14 +197,14 @@ const AdminDashboard = () => {
     for (const r of matching) {
       const rStart = timeToMinutes(r.start_time);
       const rEnd = timeToMinutes(r.end_time);
-      if (rStart < slotEnd && rEnd > slotStart) {
+      if (rStart < activeEnd && rEnd > activeStart) {
         if (r.status === "checked_in" || r.status === "occupied") return { status: "occupied", reservation: r };
         if (r.status === "no_show") return { status: "unavailable", reservation: r };
         return { status: "reserved", reservation: r };
       }
     }
     return { status: "available" };
-  }, [reservations, selectedTime]);
+  }, [reservations, selectedTime, isNowMode, nowMinutes]);
 
   /* ── update status ─────────────────────────── */
   const updateStatus = async (reservationId: string, newStatus: string) => {
@@ -247,7 +248,9 @@ const AdminDashboard = () => {
     } else {
       toast({ title: "ウォークインを登録しました" });
       setWalkInSize(1);
+      setIsNowMode(true);
       await refreshReservations();
+      setSelectedSeatId(seatId);
     }
     setIsInserting(false);
   };
@@ -345,13 +348,25 @@ const AdminDashboard = () => {
             </span>
           </div>
           <div className="flex gap-1.5 overflow-x-auto pb-1">
+            <button
+              onClick={() => setIsNowMode(true)}
+              className={`relative flex-shrink-0 px-4 py-2.5 rounded-lg text-sm font-bold transition-all min-w-[76px] ${
+                isNowMode ? "bg-accent text-accent-foreground shadow-md ring-2 ring-accent/20" : "bg-muted/50 text-foreground hover:bg-muted"
+              }`}
+            >
+              NOW
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-primary border-2 border-card animate-pulse" />
+            </button>
             {timeSlots.map(slot => {
-              const isNow = nowMinutes >= slot && nowMinutes < slot + 30;
-              const isSelected = selectedTime === slot;
+              const isCurrentSlot = nowMinutes >= slot && nowMinutes < slot + 30;
+              const isSelected = !isNowMode && selectedTime === slot;
               return (
                 <button
                   key={slot}
-                  onClick={() => setSelectedTime(slot)}
+                  onClick={() => {
+                    setSelectedTime(slot);
+                    setIsNowMode(false);
+                  }}
                   className={`
                     relative flex-shrink-0 px-4 py-2.5 rounded-lg text-sm font-bold transition-all min-w-[60px]
                     ${isSelected
@@ -361,7 +376,7 @@ const AdminDashboard = () => {
                   `}
                 >
                   {formatTime(slot)}
-                  {isNow && (
+                  {isCurrentSlot && (
                     <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-accent border-2 border-card animate-pulse" />
                   )}
                 </button>
@@ -375,7 +390,7 @@ const AdminDashboard = () => {
           {/* Seat map */}
           <div className="flex-1 bg-card rounded-xl border border-border p-4 relative overflow-hidden">
             <div className="absolute top-3 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              フロアマップ — {formatTime(selectedTime)}〜{formatTime(selectedTime + 120)}
+              フロアマップ — {isNowMode ? `NOW ${formatTime(nowMinutes)}` : `${formatTime(selectedTime)}〜${formatTime(selectedTime + 120)}`}
             </div>
             <div className="relative w-full mt-6" style={{ paddingBottom: "70%" }}>
               {seats.map(seat => {
