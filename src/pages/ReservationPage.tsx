@@ -243,6 +243,8 @@ const ReservationPage = () => {
       setPassphrase(phrase);
       setReservationComplete(true);
       toast({ title: "予約が完了しました！" });
+      // Refresh seat availability
+      await fetchData();
     } catch (err) {
       console.error("Unexpected error:", err);
       toast({ title: "エラーが発生しました", variant: "destructive" });
