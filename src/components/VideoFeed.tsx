@@ -99,15 +99,16 @@ const VideoFeed = ({
       {allRankings && totalCards > 0 && (
         <div className="absolute bottom-0 left-0 right-0 z-20 pb-4 px-3">
           {/* Card stack area */}
-          <div className="relative w-full mb-3" style={{ height: 220 }}>
+          <div className="relative w-full mb-3" style={{ height: 230 }}>
             {allRankings.map((rk, i) => {
               const offset = i - activeRankingIdx;
               const absOffset = Math.abs(offset);
               if (absOffset > 2) return null;
 
               const isActive = offset === 0;
-              const scale = 1 - absOffset * 0.06;
-              const translateX = offset * 58;
+              const scale = isActive ? 1 : 1 - absOffset * 0.1;
+              const translateX = offset * 72;
+              const rotation = isActive ? 0 : offset * 3;
               const zIndex = 10 - absOffset;
 
               return (
@@ -116,26 +117,29 @@ const VideoFeed = ({
                   onClick={() => !isActive ? onRankingSelect?.(i) : undefined}
                   className="absolute inset-0 transition-all ease-out"
                   style={{
-                    transform: `translateX(${translateX}%) scale(${scale})`,
-                    opacity: isActive ? 1 : 0.65 - absOffset * 0.1,
+                    transform: `translateX(${translateX}%) scale(${scale}) rotate(${rotation}deg)`,
+                    opacity: isActive ? 1 : 0.7 - absOffset * 0.15,
                     zIndex,
-                    filter: isActive ? "none" : `blur(${absOffset * 0.5}px) brightness(0.7)`,
+                    filter: isActive ? "none" : `brightness(0.75)`,
                     cursor: isActive ? "default" : "pointer",
                     transitionDuration: "280ms",
+                    transformOrigin: isActive ? "center" : offset < 0 ? "right bottom" : "left bottom",
                   }}
                 >
                   <div
                     className="mx-auto overflow-hidden"
                     style={{
-                      width: "92%",
+                      width: "88%",
                       maxWidth: 340,
                       borderRadius: 16,
                       background: isActive
-                        ? "linear-gradient(160deg, hsla(0,0%,100%,0.12), hsla(0,0%,100%,0.04))"
+                        ? "linear-gradient(160deg, hsla(0,0%,100%,0.14), hsla(0,0%,100%,0.05))"
                         : "hsla(0,0%,100%,0.06)",
                       backdropFilter: "blur(16px)",
-                      border: isActive ? "1.5px solid hsla(45,100%,60%,0.4)" : "1px solid hsla(0,0%,100%,0.08)",
-                      boxShadow: isActive ? "0 8px 32px hsla(0,0%,0%,0.5)" : "0 4px 16px hsla(0,0%,0%,0.3)",
+                      border: isActive ? "1.5px solid hsla(45,100%,60%,0.45)" : "1px solid hsla(0,0%,100%,0.1)",
+                      boxShadow: isActive
+                        ? "0 8px 32px hsla(0,0%,0%,0.5), 0 0 0 1px hsla(45,100%,60%,0.1)"
+                        : "0 4px 16px hsla(0,0%,0%,0.3)",
                     }}
                   >
                     {/* Card header */}
@@ -206,21 +210,30 @@ const VideoFeed = ({
                         );
                       })}
                     </div>
+
+                    {/* Side card label (only on non-active cards) */}
+                    {!isActive && (
+                      <div className="px-3 pb-2 flex justify-center">
+                        <span className="text-[9px] font-bold text-white/50">
+                          {offset < 0 ? `← ${rk.label}` : `${rk.label} →`}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               );
             })}
 
-            {/* Nav arrows on sides */}
+            {/* Nav arrows */}
             {totalCards > 1 && (
               <>
-                <button onClick={onPrevRanking} className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ background: "hsla(0,0%,0%,0.4)", backdropFilter: "blur(4px)" }}>
-                  <ChevronLeft className="w-4 h-4 text-white/70" />
+                <button onClick={onPrevRanking} className="absolute -left-1 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full flex items-center justify-center"
+                  style={{ background: "hsla(0,0%,0%,0.5)", backdropFilter: "blur(4px)" }}>
+                  <ChevronLeft className="w-4 h-4 text-white/80" />
                 </button>
-                <button onClick={onNextRanking} className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ background: "hsla(0,0%,0%,0.4)", backdropFilter: "blur(4px)" }}>
-                  <ChevronRight className="w-4 h-4 text-white/70" />
+                <button onClick={onNextRanking} className="absolute -right-1 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full flex items-center justify-center"
+                  style={{ background: "hsla(0,0%,0%,0.5)", backdropFilter: "blur(4px)" }}>
+                  <ChevronRight className="w-4 h-4 text-white/80" />
                 </button>
               </>
             )}
