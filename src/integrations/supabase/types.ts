@@ -188,6 +188,7 @@ export type Database = {
           id: string
           password_hint: string | null
           shop_id: string | null
+          user_id: string | null
         }
         Insert: {
           created_at?: string | null
@@ -195,6 +196,7 @@ export type Database = {
           id?: string
           password_hint?: string | null
           shop_id?: string | null
+          user_id?: string | null
         }
         Update: {
           created_at?: string | null
@@ -202,6 +204,7 @@ export type Database = {
           id?: string
           password_hint?: string | null
           shop_id?: string | null
+          user_id?: string | null
         }
         Relationships: [
           {
