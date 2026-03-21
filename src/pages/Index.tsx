@@ -49,12 +49,12 @@ const Index = () => {
             ))}
           </div>
 
-          <button
-            onClick={() => setRegModal({ open: true, type: activeTab === "restaurant" ? "restaurant" : "creator" })}
-            className="bg-accent text-accent-foreground px-4 py-2 rounded-full text-sm font-bold hover:opacity-90 transition-opacity hidden sm:block"
+          <a
+            href="/admin/login"
+            className="bg-accent text-accent-foreground px-4 py-2 rounded-full text-sm font-bold hover:opacity-90 transition-opacity hidden sm:flex items-center gap-1.5"
           >
-            登録する
-          </button>
+            店舗ログイン
+          </a>
         </div>
       </nav>
 
