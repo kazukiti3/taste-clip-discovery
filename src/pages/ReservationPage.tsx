@@ -198,7 +198,7 @@ const ReservationPage = () => {
 
   const computeEndTime = (startTime: string): string => {
     const [h, m] = startTime.split(":").map(Number);
-    const totalMin = h * 60 + m + 90;
+    const totalMin = h * 60 + m + 120;
     const endH = Math.floor(totalMin / 60) % 24;
     const endM = totalMin % 60;
     return `${endH.toString().padStart(2, "0")}:${endM.toString().padStart(2, "0")}`;
@@ -326,6 +326,10 @@ const ReservationPage = () => {
                 {t}
               </button>
             ))}
+          </div>
+          <div className="flex flex-col gap-0.5 mt-1">
+            <p className="text-[10px] text-muted-foreground">⏰ 予約は現在時刻から24時間先まで可能です</p>
+            <p className="text-[10px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime}〜{computeEndTime(selectedTime)}）</p>
           </div>
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-primary" />
