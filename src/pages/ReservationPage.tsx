@@ -71,20 +71,28 @@ const ReservationPage = () => {
   // Fetch seats and reservations from DB
   const fetchData = async () => {
     setLoading(true);
-    const reservationDate = selectedDate.replace(/\//g, "-");
+    const reservationDate = formatDateForDb(selectedDate);
 
     const [seatsRes, reservationsRes] = await Promise.all([
       supabase
         .from("seats")
         .select("*")
         .eq("is_active", true)
+        .eq("shop_id", shopId || "00000000-0000-0000-0000-000000000000")
         .order("display_order", { ascending: true }),
       supabase
         .from("reservations")
         .select("*")
         .eq("reservation_date", reservationDate)
-        .eq("status", "confirmed"),
+        .eq("status", "confirmed")
+        .eq("shop_id", shopId || "00000000-0000-0000-0000-000000000000"),
     ]);
+
+    console.log("Seat availability query params:", {
+      shop_id: shopId || null,
+      reservation_date: reservationDate,
+      selected_time: selectedTime,
+    });
 
     if (seatsRes.data) {
       console.log("Fetched seats:", seatsRes.data);
