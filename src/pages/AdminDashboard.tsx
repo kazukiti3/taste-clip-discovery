@@ -141,7 +141,7 @@ const AdminDashboard = () => {
   const positions = useMemo(() => mapPositions(seats), [seats]);
 
   const nowMinutes = useMemo(() => {
-    const n = new Date();
+    const n = getJSTDate();
     return n.getHours() * 60 + n.getMinutes();
   }, []);
 
