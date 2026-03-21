@@ -248,7 +248,9 @@ const AdminDashboard = () => {
     } else {
       toast({ title: "ウォークインを登録しました" });
       setWalkInSize(1);
+      setIsNowMode(true);
       await refreshReservations();
+      setSelectedSeatId(seatId);
     }
     setIsInserting(false);
   };
