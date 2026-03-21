@@ -198,7 +198,7 @@ const ReservationPage = () => {
 
   const computeEndTime = (startTime: string): string => {
     const [h, m] = startTime.split(":").map(Number);
-    const totalMin = h * 60 + m + 90;
+    const totalMin = h * 60 + m + 120;
     const endH = Math.floor(totalMin / 60) % 24;
     const endM = totalMin % 60;
     return `${endH.toString().padStart(2, "0")}:${endM.toString().padStart(2, "0")}`;
