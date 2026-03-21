@@ -390,7 +390,7 @@ const AdminDashboard = () => {
           {/* Seat map */}
           <div className="flex-1 bg-card rounded-xl border border-border p-4 relative overflow-hidden">
             <div className="absolute top-3 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              フロアマップ — {formatTime(selectedTime)}〜{formatTime(selectedTime + 120)}
+              フロアマップ — {isNowMode ? `NOW ${formatTime(nowMinutes)}` : `${formatTime(selectedTime)}〜${formatTime(selectedTime + 120)}`}
             </div>
             <div className="relative w-full mt-6" style={{ paddingBottom: "70%" }}>
               {seats.map(seat => {
