@@ -55,19 +55,30 @@ const seatColor = (s: SeatStatus) =>
 const seatBorder = (s: SeatStatus) =>
   s === "available" ? "hsl(var(--border))" : s === "reserved" ? "hsl(50, 80%, 40%)" : "hsl(0, 60%, 40%)";
 
+const ANIMAL_ICONS = ["🐶", "🐱", "🐻", "🐼", "🐨", "🦊", "🐯", "🦁", "🐸", "🐵", "🐰", "🐷", "🐮", "🐔", "🐧", "🐢", "🦋", "🐬", "🦉", "🐝"];
+
+const generatePassphrase = (animalIcon: string, name: string) => `${animalIcon}${name}`;
+
 const ReservationPage = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const restaurantName = searchParams.get("name") || "店舗名";
   const restaurantArea = searchParams.get("area") || "";
+  const shopId = searchParams.get("shopId") || "";
 
   const [selectedDate] = useState("2026/3/20");
   const [selectedTime, setSelectedTime] = useState("19:00");
   const [showFuture, setShowFuture] = useState(false);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
+  const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [partySize, setPartySize] = useState(2);
   const [reservationComplete, setReservationComplete] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [reservationName, setReservationName] = useState("");
+  const [assignedAnimal, setAssignedAnimal] = useState("");
+  const [passphrase, setPassphrase] = useState("");
 
   const currentTables = useMemo(() => generateTables(), []);
   const futureTables = useMemo(() => generateFutureTables(), []);
@@ -90,8 +101,66 @@ const ReservationPage = () => {
     setConfirmOpen(true);
   };
 
-  const handleConfirmReservation = () => {
-    setReservationComplete(true);
+  const computeEndTime = (startTime: string): string => {
+    const [h, m] = startTime.split(":").map(Number);
+    const totalMin = h * 60 + m + 90;
+    const endH = Math.floor(totalMin / 60) % 24;
+    const endM = totalMin % 60;
+    return `${endH.toString().padStart(2, "0")}:${endM.toString().padStart(2, "0")}`;
+  };
+
+  const handleConfirmReservation = async () => {
+    if (!reservationName.trim()) {
+      toast({ title: "お名前を入力してください", variant: "destructive" });
+      return;
+    }
+
+    setIsSubmitting(true);
+    const animal = ANIMAL_ICONS[Math.floor(Math.random() * ANIMAL_ICONS.length)];
+    const phrase = generatePassphrase(animal, reservationName);
+    const endTime = computeEndTime(selectedTime);
+    const reservationDate = selectedDate.replace(/\//g, "-");
+
+    const insertData = {
+      shop_id: shopId || null,
+      seat_id: selectedSeatId || null,
+      reservation_date: reservationDate,
+      start_time: selectedTime,
+      end_time: endTime,
+      party_size: partySize,
+      animal_icon: animal,
+      passphrase: phrase,
+      reservation_name: reservationName,
+      status: "confirmed",
+    };
+
+    console.log("Inserting reservation:", insertData);
+
+    try {
+      const { data, error } = await supabase
+        .from("reservations")
+        .insert(insertData)
+        .select()
+        .single();
+
+      if (error) {
+        console.error("Reservation error:", error);
+        toast({ title: "予約に失敗しました", description: error.message, variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+      }
+
+      console.log("Reservation created successfully:", data);
+      setAssignedAnimal(animal);
+      setPassphrase(phrase);
+      setReservationComplete(true);
+      toast({ title: "予約が完了しました！" });
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      toast({ title: "エラーが発生しました", variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const tableSections = useMemo(() => {
