@@ -248,11 +248,11 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             ))}
           </div>
 
-          {/* Google search link */}
+          {/* Google info modal trigger */}
           <button
             onClick={(e) => {
               e.stopPropagation();
-              window.open(`https://www.google.com/search?q=${encodeURIComponent(restaurant.name + " " + restaurant.area)}`, "_blank", "noopener,noreferrer");
+              setGoogleInfoOpen(true);
             }}
             className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary"
           >
