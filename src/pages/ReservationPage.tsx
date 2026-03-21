@@ -184,6 +184,10 @@ const ReservationPage = () => {
   };
 
   const handleConfirmReservation = async () => {
+    if (!selectedSeatId) {
+      toast({ title: "席が選択されていません", variant: "destructive" });
+      return;
+    }
     if (!reservationName.trim()) {
       toast({ title: "お名前を入力してください", variant: "destructive" });
       return;
@@ -197,7 +201,7 @@ const ReservationPage = () => {
 
     const insertData = {
       shop_id: shopId || null,
-      seat_id: selectedSeatId || null,
+      seat_id: selectedSeatId,
       reservation_date: reservationDate,
       start_time: selectedTime,
       end_time: endTime,
@@ -208,7 +212,17 @@ const ReservationPage = () => {
       status: "confirmed",
     };
 
-    console.log("Inserting reservation:", insertData);
+    console.log("=== RESERVATION PAYLOAD ===");
+    console.log("shop_id:", insertData.shop_id);
+    console.log("seat_id:", insertData.seat_id);
+    console.log("reservation_date:", insertData.reservation_date);
+    console.log("start_time:", insertData.start_time);
+    console.log("end_time:", insertData.end_time);
+    console.log("party_size:", insertData.party_size);
+    console.log("animal_icon:", insertData.animal_icon);
+    console.log("passphrase:", insertData.passphrase);
+    console.log("reservation_name:", insertData.reservation_name);
+    console.log("Full payload:", JSON.stringify(insertData, null, 2));
 
     try {
       const { data, error } = await supabase
