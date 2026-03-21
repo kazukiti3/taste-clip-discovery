@@ -27,6 +27,16 @@ const ANIMAL_ICONS = ["🐶", "🐱", "🐻", "🐼", "🐨", "🦊", "🐯", "�
 
 const generatePassphrase = (animalIcon: string, name: string) => `${animalIcon}${name}`;
 
+const formatDateForDb = (uiDate: string) => {
+  const [year, month, day] = uiDate.split("/").map(Number);
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+};
+
+const timeToMinutes = (timeValue: string) => {
+  const [hours, minutes] = timeValue.slice(0, 5).split(":").map(Number);
+  return hours * 60 + minutes;
+};
+
 const mapSeatType = (dbType: string): "table" | "counter" | "booth" => {
   if (dbType === "box") return "booth";
   if (dbType === "counter") return "counter";
