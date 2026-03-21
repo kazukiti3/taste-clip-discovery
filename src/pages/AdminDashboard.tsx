@@ -12,6 +12,14 @@ import {
 
 const DAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
 
+/** Get current time in JST */
+const getJSTDate = () => {
+  const now = new Date();
+  // Convert to JST by adding offset
+  const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+  return jst;
+};
+
 const timeToMinutes = (t: string) => {
   const [h, m] = t.slice(0, 5).split(":").map(Number);
   return h * 60 + m;
