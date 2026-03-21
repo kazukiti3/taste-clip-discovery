@@ -32,7 +32,7 @@ const formatTime = (mins: number) => {
 };
 
 const nowTimeString = () => {
-  const n = new Date();
+  const n = getJSTDate();
   return `${n.getHours().toString().padStart(2, "0")}:${n.getMinutes().toString().padStart(2, "0")}`;
 };
 
