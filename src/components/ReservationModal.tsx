@@ -1,12 +1,29 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug } from "lucide-react";
+import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
-type SeatStatus = "available" | "reserved" | "occupied";
+type SeatStatus = "available" | "reserved";
+
+interface DbSeat {
+  id: string;
+  shop_id: string;
+  seat_name: string;
+  seat_type: string;
+  capacity: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  is_active: boolean;
+  display_order: number;
+}
 
 interface TableData {
   id: string;
+  dbSeatId: string;
   label: string;
   seats: SeatStatus[];
   capacity: number;
@@ -19,6 +36,7 @@ interface TableData {
 
 interface ReservationModalProps {
   restaurantName: string;
+  shopId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -34,59 +52,193 @@ const ANIMAL_ICONS = [
   { icon: Bug, name: "ムシ", color: "hsl(60, 60%, 45%)" },
 ];
 
-const generateLayout = (): TableData[] => [
-  { id: "A1", label: "テーブル1", seats: ["available", "available", "available", "available"], capacity: 4, type: "table", x: 8, y: 25, w: 18, h: 14 },
-  { id: "A2", label: "テーブル2", seats: ["occupied", "occupied", "occupied", "occupied"], capacity: 4, type: "table", x: 8, y: 45, w: 18, h: 14 },
-  { id: "A3", label: "テーブル3", seats: ["available", "available"], capacity: 2, type: "table", x: 8, y: 65, w: 18, h: 14 },
-  { id: "B1", label: "ボックス1", seats: ["reserved", "reserved", "reserved", "reserved"], capacity: 4, type: "booth", x: 55, y: 25, w: 18, h: 14 },
-  { id: "B2", label: "ボックス2", seats: ["available", "available", "available", "available"], capacity: 4, type: "booth", x: 55, y: 45, w: 18, h: 14 },
-  { id: "B3", label: "ボックス3", seats: ["occupied", "occupied", "occupied", "occupied"], capacity: 4, type: "booth", x: 55, y: 65, w: 18, h: 14 },
-  { id: "C", label: "カウンター", seats: ["available", "occupied", "available", "reserved", "available", "occupied"], capacity: 6, type: "counter", x: 20, y: 85, w: 50, h: 8 },
-];
-
 const statusColor = (s: SeatStatus) =>
-  s === "available" ? "hsl(0, 0%, 95%)" : s === "reserved" ? "hsl(45, 93%, 47%)" : "hsl(0, 72%, 51%)";
+  s === "available" ? "hsl(0, 0%, 95%)" : "hsl(45, 93%, 47%)";
 
 const tableColor = (seats: SeatStatus[]) => {
   const hasAvailable = seats.some(s => s === "available");
-  if (!hasAvailable) {
-    const allOccupied = seats.every(s => s === "occupied");
-    return allOccupied ? "hsl(0, 72%, 51%)" : "hsl(45, 93%, 47%)";
-  }
-  return "hsl(0, 0%, 95%)";
+  return hasAvailable ? "hsl(0, 0%, 95%)" : "hsl(45, 93%, 47%)";
 };
 
-const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationModalProps) => {
+const timeToMinutes = (t: string) => {
+  const [h, m] = t.slice(0, 5).split(":").map(Number);
+  return h * 60 + m;
+};
+
+const mapSeatType = (dbType: string): "table" | "counter" | "booth" => {
+  if (dbType === "box") return "booth";
+  if (dbType === "counter") return "counter";
+  return "table";
+};
+
+// Map DB positions (pixel-based) to percentage positions for the floor plan
+const mapPosition = (seat: DbSeat, allSeats: DbSeat[]) => {
+  // Find bounds
+  const minX = Math.min(...allSeats.map(s => s.x));
+  const maxX = Math.max(...allSeats.map(s => s.x + s.width));
+  const minY = Math.min(...allSeats.map(s => s.y));
+  const maxY = Math.max(...allSeats.map(s => s.y + s.height));
+  const rangeX = maxX - minX || 1;
+  const rangeY = maxY - minY || 1;
+
+  const padding = 8;
+  const usable = 100 - padding * 2;
+
+  return {
+    x: padding + ((seat.x - minX) / rangeX) * usable,
+    y: 18 + ((seat.y - minY) / rangeY) * (usable - 10), // offset for header labels
+    w: Math.max(15, (seat.width / rangeX) * usable),
+    h: Math.max(8, (seat.height / rangeY) * (usable - 10)),
+  };
+};
+
+const computeEndTime = (startTime: string): string => {
+  const [h, m] = startTime.split(":").map(Number);
+  const totalMin = h * 60 + m + 90;
+  const endH = Math.floor(totalMin / 60) % 24;
+  const endM = totalMin % 60;
+  return `${endH.toString().padStart(2, "0")}:${endM.toString().padStart(2, "0")}`;
+};
+
+const formatDateForDb = () => {
+  const today = new Date();
+  const y = today.getFullYear();
+  const m = String(today.getMonth() + 1).padStart(2, "0");
+  const d = String(today.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
+const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: ReservationModalProps) => {
+  const { toast } = useToast();
   const [selectedTime, setSelectedTime] = useState("19:00");
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
+  const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const [selectedSeats, setSelectedSeats] = useState<Set<number>>(new Set());
   const [reservationName, setReservationName] = useState("");
   const [step, setStep] = useState<"map" | "confirm" | "naming" | "done">("map");
-  const [reservedTables, setReservedTables] = useState<Map<string, number>>(new Map());
   const [assignedAnimal, setAssignedAnimal] = useState<number>(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const layout = useMemo(() => generateLayout(), []);
+  const [dbSeats, setDbSeats] = useState<DbSeat[]>([]);
+  const [reservations, setReservations] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+
   const timeSlots = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"];
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()} ${selectedTime}`;
+  const reservationDate = formatDateForDb();
 
-  const isTableAvailable = (table: TableData) => {
-    if (reservedTables.has(table.id)) return false;
-    return table.seats.some(s => s === "available");
-  };
+  const fetchData = useCallback(async () => {
+    if (!shopId) return;
+    setLoading(true);
+
+    const [seatsRes, reservationsRes] = await Promise.all([
+      supabase
+        .from("seats")
+        .select("*")
+        .eq("is_active", true)
+        .eq("shop_id", shopId)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("reservations")
+        .select("*")
+        .eq("reservation_date", reservationDate)
+        .eq("status", "confirmed")
+        .eq("shop_id", shopId),
+    ]);
+
+    if (seatsRes.data) {
+      console.log("ReservationModal: Fetched seats:", seatsRes.data);
+      setDbSeats(seatsRes.data as DbSeat[]);
+    }
+    if (reservationsRes.data) {
+      console.log("ReservationModal: Fetched reservations:", reservationsRes.data);
+      setReservations(reservationsRes.data);
+    }
+    setLoading(false);
+  }, [shopId, reservationDate]);
+
+  useEffect(() => {
+    if (open && shopId) {
+      fetchData();
+    }
+  }, [open, shopId, fetchData]);
+
+  // Build layout from DB seats + reservations
+  const layout = useMemo((): TableData[] => {
+    if (dbSeats.length === 0) return [];
+    const result: TableData[] = [];
+
+    for (const seat of dbSeats) {
+      const type = mapSeatType(seat.seat_type);
+      const pos = mapPosition(seat, dbSeats);
+
+      // Find reservations overlapping selectedTime for this seat
+      const seatReservations = reservations.filter((r) => {
+        if (r.seat_id !== seat.id) return false;
+        const rStart = timeToMinutes(r.start_time);
+        const rEnd = timeToMinutes(r.end_time);
+        const selected = timeToMinutes(selectedTime);
+        return rStart <= selected && rEnd > selected;
+      });
+
+      if (type === "counter") {
+        // Counter: each position is an individual seat
+        const counterWidth = pos.w / seat.capacity;
+        for (let i = 0; i < seat.capacity; i++) {
+          const positionReserved = i < seatReservations.length;
+          const status: SeatStatus = positionReserved ? "reserved" : "available";
+          result.push({
+            id: `${seat.seat_name}-${i + 1}`,
+            dbSeatId: seat.id,
+            label: `カウンター${i + 1}`,
+            seats: [status],
+            capacity: 1,
+            type: "counter",
+            x: pos.x + i * counterWidth,
+            y: pos.y,
+            w: counterWidth - 0.5,
+            h: pos.h,
+          });
+        }
+      } else {
+        const seatStatuses: SeatStatus[] = [];
+        const totalReserved = seatReservations.reduce((sum: number, r: any) => sum + r.party_size, 0);
+        for (let i = 0; i < seat.capacity; i++) {
+          seatStatuses.push(i < totalReserved ? "reserved" : "available");
+        }
+        result.push({
+          id: seat.seat_name,
+          dbSeatId: seat.id,
+          label: seat.seat_name,
+          seats: seatStatuses,
+          capacity: seat.capacity,
+          type,
+          ...pos,
+        });
+      }
+    }
+    return result;
+  }, [dbSeats, reservations, selectedTime]);
+
+  const isTableAvailable = (table: TableData) => table.seats.some(s => s === "available");
 
   const selectedTableData = layout.find(t => t.id === selectedTable);
 
   const handleTableClick = (table: TableData) => {
     if (!isTableAvailable(table)) return;
     if (selectedTable === table.id) {
-      // Deselect
       setSelectedTable(null);
+      setSelectedSeatId(null);
       setSelectedSeats(new Set());
       return;
     }
     setSelectedTable(table.id);
+    setSelectedSeatId(table.dbSeatId);
     setSelectedSeats(new Set());
     const animalIdx = Math.floor(Math.random() * ANIMAL_ICONS.length);
     setAssignedAnimal(animalIdx);
+    console.log("ReservationModal: Selected seat:", { tableId: table.id, dbSeatId: table.dbSeatId });
   };
 
   const handleSeatToggle = (e: React.MouseEvent, seatIndex: number) => {
@@ -109,25 +261,76 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
     setStep("naming");
   };
 
-  const handleFinalConfirm = () => {
-    if (selectedTable) {
-      setReservedTables(prev => new Map(prev).set(selectedTable, assignedAnimal));
+  const handleFinalConfirm = async () => {
+    if (!reservationName.trim()) {
+      toast({ title: "予約名を入力してください", variant: "destructive" });
+      return;
     }
-    setStep("done");
+    if (!selectedSeatId) {
+      toast({ title: "席が選択されていません", variant: "destructive" });
+      return;
+    }
+
+    setIsSubmitting(true);
+    const animal = ANIMAL_ICONS[assignedAnimal];
+    const endTime = computeEndTime(selectedTime);
+    const partySize = selectedSeats.size || 1;
+
+    const insertData = {
+      shop_id: shopId || null,
+      seat_id: selectedSeatId,
+      reservation_date: reservationDate,
+      start_time: selectedTime,
+      end_time: endTime,
+      party_size: partySize,
+      animal_icon: animal.name,
+      passphrase: `${animal.name}・${reservationName}`,
+      reservation_name: reservationName,
+      status: "confirmed",
+    };
+
+    console.log("=== RESERVATION MODAL INSERT ===");
+    console.log("Full payload:", JSON.stringify(insertData, null, 2));
+
+    try {
+      const { data, error } = await supabase
+        .from("reservations")
+        .insert(insertData)
+        .select()
+        .single();
+
+      if (error) {
+        console.error("Reservation error:", error);
+        toast({ title: "予約に失敗しました", description: error.message, variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+      }
+
+      console.log("Reservation created successfully:", data);
+      toast({ title: "予約が完了しました！" });
+
+      // Refresh data so seat map updates
+      await fetchData();
+      setStep("done");
+    } catch (err) {
+      console.error("Unexpected error:", err);
+      toast({ title: "エラーが発生しました", variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleClose = (o: boolean) => {
     if (!o) {
       setStep("map");
       setSelectedTable(null);
+      setSelectedSeatId(null);
       setSelectedSeats(new Set());
       setReservationName("");
     }
     onOpenChange(o);
   };
 
-  const today = new Date();
-  const dateStr = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()} ${selectedTime}`;
   const AnimalIcon = ANIMAL_ICONS[assignedAnimal].icon;
   const animalColor = ANIMAL_ICONS[assignedAnimal].color;
   const partySize = selectedSeats.size;
@@ -146,7 +349,6 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
                   {[
                     { label: "空き", color: "hsl(0, 0%, 95%)", border: true },
                     { label: "予約済", color: "hsl(45, 93%, 47%)", border: false },
-                    { label: "使用中", color: "hsl(0, 72%, 51%)", border: false },
                   ].map(({ label, color, border }) => (
                     <div key={label} className="flex items-center gap-1">
                       <span className="w-2.5 h-2.5 rounded-full" style={{ background: color, border: border ? "1px solid hsl(var(--border))" : "none" }} />
@@ -157,7 +359,7 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
               </div>
             </div>
 
-            {/* Date & Time row - compact, no scroll */}
+            {/* Date & Time row */}
             <div className="px-4 pb-2">
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -181,93 +383,95 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
 
             {/* Floor plan */}
             <div className="px-4 flex-1 min-h-0">
-              <div className="relative bg-muted/30 rounded-xl border border-border w-full h-full" style={{ aspectRatio: "4/3" }}>
-                <div className="absolute top-1 left-1/2 -translate-x-1/2 text-[8px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10">
-                  入口 ↓
+              {loading ? (
+                <div className="flex items-center justify-center h-full">
+                  <Loader2 className="w-6 h-6 animate-spin text-primary" />
                 </div>
-                <div className="absolute left-1/2 -translate-x-1/2 text-[8px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10" style={{ top: "12%" }}>
-                  🍳 厨房
+              ) : layout.length === 0 ? (
+                <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
+                  席データがありません
                 </div>
-                <div className="absolute text-[7px] text-muted-foreground/50 font-bold z-10" style={{ left: "38%", top: "50%", transform: "rotate(-90deg)" }}>
-                  通路
-                </div>
+              ) : (
+                <div className="relative bg-muted/30 rounded-xl border border-border w-full h-full" style={{ aspectRatio: "4/3" }}>
+                  <div className="absolute top-1 left-1/2 -translate-x-1/2 text-[8px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10">
+                    入口 ↓
+                  </div>
+                  <div className="absolute left-1/2 -translate-x-1/2 text-[8px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10" style={{ top: "12%" }}>
+                    🍳 厨房
+                  </div>
 
-                {layout.map(table => {
-                  const available = isTableAvailable(table);
-                  const isSelected = table.id === selectedTable;
-                  const userReservation = reservedTables.get(table.id);
-                  const isReservedByUser = userReservation !== undefined;
-                  const bgColor = isReservedByUser ? "hsl(45, 93%, 47%)" : tableColor(table.seats);
-                  const ReservedAnimalIcon = isReservedByUser ? ANIMAL_ICONS[userReservation].icon : null;
+                  {layout.map(table => {
+                    const available = isTableAvailable(table);
+                    const isSelected = table.id === selectedTable;
+                    const bgColor = tableColor(table.seats);
 
-                  return (
-                    <button
-                      key={table.id}
-                      onClick={() => available && handleTableClick(table)}
-                      disabled={!available && !isSelected}
-                      className={`absolute rounded-lg border-2 flex flex-col items-center justify-center transition-all ${
-                        isSelected
-                          ? "border-primary ring-2 ring-primary/30 z-20"
-                          : !available
-                          ? "border-border/50 cursor-not-allowed"
-                          : "border-border hover:border-primary hover:shadow-md cursor-pointer"
-                      }`}
-                      style={{
-                        left: `${table.x}%`,
-                        top: `${table.y}%`,
-                        width: `${table.w}%`,
-                        height: `${table.h}%`,
-                        background: bgColor,
-                        opacity: !available && !isReservedByUser ? 0.7 : 1,
-                      }}
-                    >
-                      {isReservedByUser && ReservedAnimalIcon ? (
-                        <ReservedAnimalIcon className="w-6 h-6" style={{ color: "hsl(0, 0%, 20%)" }} />
-                      ) : isSelected ? (
-                        <div className="flex gap-1 flex-wrap justify-center">
-                          {table.seats.map((s, i) => {
-                            const isChosen = selectedSeats.has(i);
-                            return (
-                              <button
-                                key={i}
-                                onClick={(e) => handleSeatToggle(e, i)}
-                                disabled={s !== "available"}
-                                className="w-3.5 h-3.5 rounded-full border transition-all"
-                                style={{
-                                  background: isChosen ? "hsl(142, 70%, 45%)" : statusColor(s),
-                                  borderColor: isChosen ? "hsl(142, 70%, 30%)" : "rgba(0,0,0,0.2)",
-                                  cursor: s === "available" ? "pointer" : "not-allowed",
-                                  transform: isChosen ? "scale(1.15)" : "scale(1)",
-                                }}
-                              />
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <>
-                          <span className="text-[8px] text-foreground/70 font-bold">{table.label}</span>
-                          <div className="flex gap-0.5 mt-0.5">
-                            {table.seats.map((s, i) => (
-                              <span
-                                key={i}
-                                className="w-2.5 h-2.5 rounded-full border"
-                                style={{
-                                  background: statusColor(s),
-                                  borderColor: "rgba(0,0,0,0.15)",
-                                }}
-                              />
-                            ))}
+                    return (
+                      <button
+                        key={table.id}
+                        onClick={() => available && handleTableClick(table)}
+                        disabled={!available && !isSelected}
+                        className={`absolute rounded-lg border-2 flex flex-col items-center justify-center transition-all ${
+                          isSelected
+                            ? "border-primary ring-2 ring-primary/30 z-20"
+                            : !available
+                            ? "border-border/50 cursor-not-allowed"
+                            : "border-border hover:border-primary hover:shadow-md cursor-pointer"
+                        }`}
+                        style={{
+                          left: `${table.x}%`,
+                          top: `${table.y}%`,
+                          width: `${table.w}%`,
+                          height: `${table.h}%`,
+                          background: bgColor,
+                          opacity: !available ? 0.7 : 1,
+                        }}
+                      >
+                        {isSelected ? (
+                          <div className="flex gap-1 flex-wrap justify-center">
+                            {table.seats.map((s, i) => {
+                              const isChosen = selectedSeats.has(i);
+                              return (
+                                <button
+                                  key={i}
+                                  onClick={(e) => handleSeatToggle(e, i)}
+                                  disabled={s !== "available"}
+                                  className="w-3.5 h-3.5 rounded-full border transition-all"
+                                  style={{
+                                    background: isChosen ? "hsl(142, 70%, 45%)" : statusColor(s),
+                                    borderColor: isChosen ? "hsl(142, 70%, 30%)" : "rgba(0,0,0,0.2)",
+                                    cursor: s === "available" ? "pointer" : "not-allowed",
+                                    transform: isChosen ? "scale(1.15)" : "scale(1)",
+                                  }}
+                                />
+                              );
+                            })}
                           </div>
-                          <span className="text-[7px] text-foreground/50">{table.capacity}名</span>
-                        </>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                        ) : (
+                          <>
+                            <span className="text-[8px] text-foreground/70 font-bold">{table.label}</span>
+                            <div className="flex gap-0.5 mt-0.5">
+                              {table.seats.map((s, i) => (
+                                <span
+                                  key={i}
+                                  className="w-2.5 h-2.5 rounded-full border"
+                                  style={{
+                                    background: statusColor(s),
+                                    borderColor: "rgba(0,0,0,0.15)",
+                                  }}
+                                />
+                              ))}
+                            </div>
+                            <span className="text-[7px] text-foreground/50">{table.capacity}名</span>
+                          </>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            {/* Bottom bar - hint or reservation details + button */}
+            {/* Bottom bar */}
             <div className="px-4 py-3">
               {selectedTable && selectedSeats.size > 0 ? (
                 <div className="flex items-center gap-3">
@@ -302,7 +506,7 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
                 { label: "人数", value: `${partySize}名` },
-                { label: "席", value: selectedTable || "" },
+                { label: "席", value: selectedTableData?.label || selectedTable || "" },
               ].map(({ label, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label}</span>
@@ -321,11 +525,11 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
 
         {step === "naming" && (
           <div className="p-6 space-y-4">
-            <button onClick={() => { setStep("map"); setReservationName(""); }} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <button onClick={() => { setStep("confirm"); }} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
               <ArrowLeft className="w-4 h-4" /> 戻る
             </button>
             <div className="text-center space-y-1">
-              <h2 className="text-lg font-black text-foreground">予約が完了しました！</h2>
+              <h2 className="text-lg font-black text-foreground">予約名を入力</h2>
             </div>
 
             <div className="flex items-center gap-4 bg-muted/30 rounded-xl p-4 border border-border">
@@ -362,10 +566,10 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
 
             <Button
               onClick={handleFinalConfirm}
-              disabled={!reservationName.trim()}
+              disabled={!reservationName.trim() || isSubmitting}
               className="w-full bg-primary text-primary-foreground font-bold rounded-xl h-12"
             >
-              予約確定
+              {isSubmitting ? "予約中..." : "予約確定"}
             </Button>
           </div>
         )}
@@ -391,7 +595,7 @@ const ReservationModal = ({ restaurantName, open, onOpenChange }: ReservationMod
                 { label: "予約名", value: reservationName },
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
-                { label: "席", value: selectedTable || "" },
+                { label: "席", value: selectedTableData?.label || selectedTable || "" },
                 { label: "人数", value: `${partySize}名` },
               ].map(({ label, value }) => (
                 <div key={label} className="flex justify-between text-sm">
