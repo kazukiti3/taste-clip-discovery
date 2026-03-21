@@ -100,17 +100,69 @@ const computeEndTime = (startTime: string): string => {
   return `${endH.toString().padStart(2, "0")}:${endM.toString().padStart(2, "0")}`;
 };
 
-const formatDateForDb = () => {
-  const today = new Date();
-  const y = today.getFullYear();
-  const m = String(today.getMonth() + 1).padStart(2, "0");
-  const d = String(today.getDate()).padStart(2, "0");
+const DAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
+
+const formatDateForDb = (date: Date) => {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+};
+
+const formatDateLabel = (date: Date) => {
+  return `${date.getMonth() + 1}/${date.getDate()} (${DAY_NAMES[date.getDay()]})`;
+};
+
+interface TimeSlotItem {
+  time: string;
+  date: Date;
+  dateDb: string;
+  label: string;
+  dayLabel: "today" | "tomorrow";
+}
+
+const buildTimeSlots = (): TimeSlotItem[] => {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const baseTimes = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"];
+  const slots: TimeSlotItem[] = [];
+
+  for (const t of baseTimes) {
+    const [h, m] = t.split(":").map(Number);
+    // Today slots: only if the time is in the future
+    const slotDate = new Date(today);
+    slotDate.setHours(h, m, 0, 0);
+    if (slotDate > now) {
+      slots.push({
+        time: t,
+        date: today,
+        dateDb: formatDateForDb(today),
+        label: `${formatDateLabel(today)} ${t}`,
+        dayLabel: "today",
+      });
+    }
+  }
+
+  for (const t of baseTimes) {
+    slots.push({
+      time: t,
+      date: tomorrow,
+      dateDb: formatDateForDb(tomorrow),
+      label: `${formatDateLabel(tomorrow)} ${t}`,
+      dayLabel: "tomorrow",
+    });
+  }
+
+  return slots;
 };
 
 const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: ReservationModalProps) => {
   const { toast } = useToast();
-  const [selectedTime, setSelectedTime] = useState("19:00");
+  const allTimeSlots = useMemo(() => buildTimeSlots(), []);
+  const [selectedSlotIdx, setSelectedSlotIdx] = useState(0);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const [selectedSeats, setSelectedSeats] = useState<Set<number>>(new Set());
@@ -123,10 +175,12 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [reservations, setReservations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const timeSlots = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"];
-  const today = new Date();
-  const dateStr = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()} ${selectedTime}`;
-  const reservationDate = formatDateForDb();
+  const selectedSlot = allTimeSlots[selectedSlotIdx] || allTimeSlots[0];
+  const selectedTime = selectedSlot?.time || "19:00";
+  const reservationDate = selectedSlot?.dateDb || formatDateForDb(new Date());
+  const dateStr = selectedSlot?.label || "";
+  const todaySlots = allTimeSlots.filter(s => s.dayLabel === "today");
+  const tomorrowSlots = allTimeSlots.filter(s => s.dayLabel === "tomorrow");
 
   const fetchData = useCallback(async () => {
     if (!shopId) return;
