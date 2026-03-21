@@ -14,6 +14,7 @@ interface Restaurant {
   area: string;
   rating: number;
   price: string;
+  shopId?: string;
 }
 
 interface RestaurantDetailModalProps {
