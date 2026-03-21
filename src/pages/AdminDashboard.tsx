@@ -1,23 +1,25 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Loader2, LogOut, RefreshCw, Store, Clock, Users,
-  CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock
+  CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio
 } from "lucide-react";
 
 /* ── helpers ─────────────────────────────────────── */
 
 const DAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
 
-/** Get current time in JST */
 const getJSTDate = () => {
   const now = new Date();
-  // Convert to JST by adding offset
-  const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
-  return jst;
+  return new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+};
+
+const getJSTMinutes = () => {
+  const jst = getJSTDate();
+  return jst.getHours() * 60 + jst.getMinutes();
 };
 
 const timeToMinutes = (t: string) => {
@@ -73,7 +75,7 @@ type SeatDisplayStatus = "available" | "reserved" | "occupied" | "unavailable";
 const seatStatusColor: Record<SeatDisplayStatus, string> = {
   available: "bg-green-100 border-green-400 text-green-800",
   reserved: "bg-yellow-100 border-yellow-400 text-yellow-800",
-  occupied: "bg-red-100 border-red-400 text-red-800",
+  occupied: "bg-red-200 border-red-500 text-red-900",
   unavailable: "bg-muted border-border text-muted-foreground",
 };
 
@@ -123,8 +125,7 @@ const AdminDashboard = () => {
   const [seats, setSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [selectedTime, setSelectedTime] = useState<number>(() => {
-    const now = getJSTDate();
-    const cur = now.getHours() * 60 + now.getMinutes();
+    const cur = getJSTMinutes();
     const snapped = Math.round(cur / 30) * 30;
     return Math.max(11 * 60, Math.min(23 * 60, snapped));
   });
@@ -133,6 +134,7 @@ const AdminDashboard = () => {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
+  const [liveMinutes, setLiveMinutes] = useState(getJSTMinutes);
 
   const today = getJSTDate();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -141,9 +143,10 @@ const AdminDashboard = () => {
   const timeSlots = useMemo(() => generateTimeSlots(), []);
   const positions = useMemo(() => mapPositions(seats), [seats]);
 
-  const nowMinutes = useMemo(() => {
-    const n = getJSTDate();
-    return n.getHours() * 60 + n.getMinutes();
+  // Live clock — updates every 15s
+  useEffect(() => {
+    const iv = setInterval(() => setLiveMinutes(getJSTMinutes()), 15000);
+    return () => clearInterval(iv);
   }, []);
 
   /* ── init ──────────────────────────────────── */
@@ -176,17 +179,41 @@ const AdminDashboard = () => {
 
   useEffect(() => { init(); }, [init]);
 
-  const refreshReservations = async () => {
+  const refreshReservations = useCallback(async () => {
     if (!shopId) return;
     const { data } = await supabase.from("reservations").select("*")
       .eq("shop_id", shopId).eq("reservation_date", todayStr).order("start_time");
     if (data) setReservations(data as Reservation[]);
+    setLiveMinutes(getJSTMinutes());
+  }, [shopId, todayStr]);
+
+  // Auto-refresh in NOW mode every 60s
+  const refreshRef = useRef(refreshReservations);
+  refreshRef.current = refreshReservations;
+  useEffect(() => {
+    if (!isNowMode || !shopId) return;
+    const iv = setInterval(() => refreshRef.current(), 60000);
+    return () => clearInterval(iv);
+  }, [isNowMode, shopId]);
+
+  /* ── remaining minutes helper ──────────────── */
+  const getRemainingMinutes = useCallback((reservation: Reservation): number => {
+    const endMin = timeToMinutes(reservation.end_time);
+    return Math.max(0, endMin - liveMinutes);
+  }, [liveMinutes]);
+
+  const formatRemaining = (mins: number) => {
+    if (mins <= 0) return "終了";
+    if (mins < 60) return `残り${mins}分`;
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m > 0 ? `残り${h}時間${m}分` : `残り${h}時間`;
   };
 
   /* ── seat status at selected time / now ────── */
   const getSeatStatus = useCallback((seatId: string): { status: SeatDisplayStatus; reservation?: Reservation } => {
-    const activeStart = isNowMode ? nowMinutes : selectedTime;
-    const activeEnd = isNowMode ? nowMinutes + 1 : selectedTime + 120;
+    const activeStart = isNowMode ? liveMinutes : selectedTime;
+    const activeEnd = isNowMode ? liveMinutes + 1 : selectedTime + 120;
 
     const matching = reservations.filter(r =>
       r.seat_id === seatId &&
@@ -204,7 +231,7 @@ const AdminDashboard = () => {
       }
     }
     return { status: "available" };
-  }, [reservations, selectedTime, isNowMode, nowMinutes]);
+  }, [reservations, selectedTime, isNowMode, liveMinutes]);
 
   /* ── update status ─────────────────────────── */
   const updateStatus = async (reservationId: string, newStatus: string) => {
@@ -219,7 +246,7 @@ const AdminDashboard = () => {
     setUpdatingId(null);
   };
 
-  /* ── walk-in: mark seat as occupied ──────── */
+  /* ── walk-in ───────────────────────────────── */
   const handleWalkIn = async (seatId: string) => {
     if (!shopId) return;
     setIsInserting(true);
@@ -241,7 +268,6 @@ const AdminDashboard = () => {
     };
 
     console.log("[walk-in] payload:", payload);
-
     const { error } = await supabase.from("reservations").insert(payload);
     if (error) {
       toast({ title: "登録に失敗しました", description: error.message, variant: "destructive" });
@@ -249,6 +275,7 @@ const AdminDashboard = () => {
       toast({ title: "ウォークインを登録しました" });
       setWalkInSize(1);
       setIsNowMode(true);
+      setLiveMinutes(getJSTMinutes());
       await refreshReservations();
       setSelectedSeatId(seatId);
     }
@@ -312,6 +339,12 @@ const AdminDashboard = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {isNowMode && (
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-100 border border-red-300 text-red-700 text-xs font-bold animate-pulse">
+                <Radio className="w-3 h-3" />
+                LIVE {formatTime(liveMinutes)}
+              </span>
+            )}
             <Button variant="ghost" size="sm" onClick={refreshReservations} className="gap-1.5 text-xs">
               <RefreshCw className="w-3.5 h-3.5" /> 更新
             </Button>
@@ -322,7 +355,7 @@ const AdminDashboard = () => {
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-4">
+      <div className="max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3">
         {/* Stats bar */}
         <div className="flex gap-2 flex-wrap">
           {[
@@ -342,33 +375,40 @@ const AdminDashboard = () => {
         <div className="bg-card rounded-xl border border-border p-3">
           <div className="flex items-center gap-2 mb-2">
             <Clock className="w-4 h-4 text-muted-foreground" />
-            <span className="text-xs font-bold text-muted-foreground">時間帯を選択</span>
-            <span className="text-[10px] text-muted-foreground ml-auto">
-              現在 {formatTime(nowMinutes)}
-            </span>
+            <span className="text-xs font-bold text-muted-foreground">表示モード</span>
           </div>
           <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {/* NOW button */}
             <button
-              onClick={() => setIsNowMode(true)}
-              className={`relative flex-shrink-0 px-4 py-2.5 rounded-lg text-sm font-bold transition-all min-w-[76px] ${
-                isNowMode ? "bg-accent text-accent-foreground shadow-md ring-2 ring-accent/20" : "bg-muted/50 text-foreground hover:bg-muted"
-              }`}
+              onClick={() => { setIsNowMode(true); setLiveMinutes(getJSTMinutes()); }}
+              className={`
+                relative flex-shrink-0 px-5 py-3 rounded-xl text-sm font-black transition-all min-w-[90px]
+                ${isNowMode
+                  ? "bg-red-500 text-white shadow-lg shadow-red-500/30 ring-2 ring-red-300"
+                  : "bg-muted/50 text-foreground hover:bg-red-50 hover:text-red-600"
+                }
+              `}
             >
-              NOW
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-primary border-2 border-card animate-pulse" />
+              <span className="flex items-center gap-1.5">
+                <Radio className="w-3.5 h-3.5" />
+                NOW
+              </span>
+              {isNowMode && (
+                <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-white border-2 border-red-500 animate-pulse" />
+              )}
             </button>
+
+            <div className="w-px bg-border mx-1 flex-shrink-0" />
+
             {timeSlots.map(slot => {
-              const isCurrentSlot = nowMinutes >= slot && nowMinutes < slot + 30;
+              const isCurrentSlot = liveMinutes >= slot && liveMinutes < slot + 30;
               const isSelected = !isNowMode && selectedTime === slot;
               return (
                 <button
                   key={slot}
-                  onClick={() => {
-                    setSelectedTime(slot);
-                    setIsNowMode(false);
-                  }}
+                  onClick={() => { setSelectedTime(slot); setIsNowMode(false); }}
                   className={`
-                    relative flex-shrink-0 px-4 py-2.5 rounded-lg text-sm font-bold transition-all min-w-[60px]
+                    relative flex-shrink-0 px-4 py-3 rounded-xl text-sm font-bold transition-all min-w-[60px]
                     ${isSelected
                       ? "bg-primary text-primary-foreground shadow-md"
                       : "bg-muted/50 text-foreground hover:bg-muted"
@@ -377,7 +417,7 @@ const AdminDashboard = () => {
                 >
                   {formatTime(slot)}
                   {isCurrentSlot && (
-                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-accent border-2 border-card animate-pulse" />
+                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-card" />
                   )}
                 </button>
               );
@@ -388,24 +428,41 @@ const AdminDashboard = () => {
         {/* Main area: seat map + detail panel */}
         <div className="flex-1 flex gap-4 min-h-0">
           {/* Seat map */}
-          <div className="flex-1 bg-card rounded-xl border border-border p-4 relative overflow-hidden">
-            <div className="absolute top-3 left-4 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-              フロアマップ — {isNowMode ? `NOW ${formatTime(nowMinutes)}` : `${formatTime(selectedTime)}〜${formatTime(selectedTime + 120)}`}
+          <div className={`flex-1 rounded-xl border-2 p-4 relative overflow-hidden transition-colors ${
+            isNowMode ? "bg-card border-red-200" : "bg-card border-border"
+          }`}>
+            <div className="absolute top-3 left-4 flex items-center gap-2">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                フロアマップ
+              </span>
+              {isNowMode ? (
+                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">
+                  <Radio className="w-2.5 h-2.5" /> LIVE {formatTime(liveMinutes)}
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-[10px] font-bold">
+                  {formatTime(selectedTime)}〜{formatTime(selectedTime + 120)}
+                </span>
+              )}
             </div>
-            <div className="relative w-full mt-6" style={{ paddingBottom: "70%" }}>
+
+            <div className="relative w-full mt-7" style={{ paddingBottom: "68%" }}>
               {seats.map(seat => {
                 const pos = positions[seat.id];
                 if (!pos) return null;
                 const { status, reservation } = getSeatStatus(seat.id);
                 const isSelected = selectedSeatId === seat.id;
+                const isOccupied = status === "occupied";
+                const remaining = reservation && isOccupied ? getRemainingMinutes(reservation) : null;
 
                 return (
                   <button
                     key={seat.id}
                     onClick={() => setSelectedSeatId(seat.id === selectedSeatId ? null : seat.id)}
                     className={`
-                      absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center
+                      absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
                       ${seatStatusColor[status]}
+                      ${isOccupied && isNowMode ? "animate-pulse" : ""}
                       ${isSelected ? "ring-4 ring-primary/50 scale-105 z-10 shadow-lg" : "hover:shadow-md"}
                     `}
                     style={{
@@ -413,12 +470,19 @@ const AdminDashboard = () => {
                       top: `${pos.y}%`,
                       width: `${pos.w}%`,
                       height: `${pos.h}%`,
+                      animationDuration: isOccupied ? "3s" : undefined,
                     }}
                   >
                     <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
-                    <span className="text-[8px] font-bold opacity-60 flex items-center gap-0.5">
-                      <Users className="w-2 h-2" />{seat.capacity}
-                    </span>
+                    {isOccupied && remaining !== null && isNowMode ? (
+                      <span className="text-[8px] font-black">
+                        {remaining <= 0 ? "超過" : `${remaining}分`}
+                      </span>
+                    ) : (
+                      <span className="text-[8px] font-bold opacity-60 flex items-center gap-0.5">
+                        <Users className="w-2 h-2" />{seat.capacity}
+                      </span>
+                    )}
                     {reservation && (
                       <span className="text-xs leading-none">{reservation.animal_icon}</span>
                     )}
@@ -431,17 +495,17 @@ const AdminDashboard = () => {
           {/* Detail panel */}
           <div className="w-80 flex-shrink-0">
             {selectedSeatId && selectedSeat && selectedSeatInfo ? (
-              <div className="bg-card rounded-xl border border-border p-4 space-y-4 sticky top-20">
+              <div className="bg-card rounded-xl border border-border p-5 space-y-4 sticky top-20">
                 {/* Header */}
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-black text-foreground">{selectedSeat.seat_name}</h3>
-                  <button onClick={() => setSelectedSeatId(null)} className="p-1.5 rounded-lg hover:bg-muted">
+                  <h3 className="text-base font-black text-foreground">{selectedSeat.seat_name}</h3>
+                  <button onClick={() => setSelectedSeatId(null)} className="p-2 rounded-lg hover:bg-muted">
                     <X className="w-4 h-4 text-muted-foreground" />
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${seatStatusColor[selectedSeatInfo.status]}`}>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`px-3 py-1.5 rounded-lg text-xs font-bold ${seatStatusColor[selectedSeatInfo.status]}`}>
                     {seatStatusLabel[selectedSeatInfo.status]}
                   </span>
                   <span className="text-xs text-muted-foreground flex items-center gap-1">
@@ -450,11 +514,23 @@ const AdminDashboard = () => {
                 </div>
 
                 {selectedSeatInfo.reservation ? (
-                  <div className="space-y-3">
+                  <div className="space-y-4">
+                    {/* Remaining time — prominent */}
+                    {(selectedSeatInfo.status === "occupied") && (
+                      <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-center">
+                        <p className="text-2xl font-black text-red-600">
+                          {formatRemaining(getRemainingMinutes(selectedSeatInfo.reservation))}
+                        </p>
+                        <p className="text-[10px] text-red-500 mt-1">
+                          {selectedSeatInfo.reservation.start_time?.slice(0, 5)} 〜 {selectedSeatInfo.reservation.end_time?.slice(0, 5)}
+                        </p>
+                      </div>
+                    )}
+
                     {/* Reservation details */}
-                    <div className="bg-muted/50 rounded-lg p-3 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">{selectedSeatInfo.reservation.animal_icon}</span>
+                    <div className="bg-muted/50 rounded-xl p-4 space-y-2">
+                      <div className="flex items-center gap-3">
+                        <span className="text-3xl">{selectedSeatInfo.reservation.animal_icon}</span>
                         <div>
                           <p className="text-sm font-black text-foreground">
                             {selectedSeatInfo.reservation.reservation_name || "名前なし"}
@@ -464,10 +540,12 @@ const AdminDashboard = () => {
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Clock className="w-3 h-3" />
-                        {selectedSeatInfo.reservation.start_time?.slice(0, 5)} 〜 {selectedSeatInfo.reservation.end_time?.slice(0, 5)}
-                      </div>
+                      {selectedSeatInfo.status !== "occupied" && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Clock className="w-3 h-3" />
+                          {selectedSeatInfo.reservation.start_time?.slice(0, 5)} 〜 {selectedSeatInfo.reservation.end_time?.slice(0, 5)}
+                        </div>
+                      )}
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Users className="w-3 h-3" />
                         {selectedSeatInfo.reservation.party_size}名
@@ -479,69 +557,65 @@ const AdminDashboard = () => {
                       )}
                     </div>
 
-                    {/* Status actions */}
+                    {/* Actions — large touch targets */}
                     <div className="space-y-2">
                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">アクション</p>
 
-                      {/* Release seat */}
                       {(selectedSeatInfo.status === "occupied" || selectedSeatInfo.status === "reserved") && (
                         <button
                           onClick={() => releaseSeat(selectedSeatInfo.reservation!.id)}
                           disabled={updatingId === selectedSeatInfo.reservation!.id}
-                          className="w-full flex items-center gap-2 px-3 py-3 rounded-lg border text-xs font-bold transition-colors disabled:opacity-50 text-blue-600 border-blue-200 bg-blue-50"
+                          className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border-2 text-sm font-bold transition-colors disabled:opacity-50 text-blue-600 border-blue-200 bg-blue-50 active:bg-blue-100"
                         >
                           {updatingId === selectedSeatInfo.reservation!.id ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="w-5 h-5 animate-spin" />
                           ) : (
-                            <Unlock className="w-4 h-4" />
+                            <Unlock className="w-5 h-5" />
                           )}
                           座席を解放する
                         </button>
                       )}
 
-                      {/* Check-in (only for reserved) */}
                       {selectedSeatInfo.reservation.status === "confirmed" && (
                         <button
                           onClick={() => updateStatus(selectedSeatInfo.reservation!.id, "checked_in")}
                           disabled={updatingId === selectedSeatInfo.reservation!.id}
-                          className="w-full flex items-center gap-2 px-3 py-3 rounded-lg border text-xs font-bold transition-colors disabled:opacity-50 text-green-600 border-green-200 bg-green-50"
+                          className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border-2 text-sm font-bold transition-colors disabled:opacity-50 text-green-600 border-green-200 bg-green-50 active:bg-green-100"
                         >
                           {updatingId === selectedSeatInfo.reservation!.id ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="w-5 h-5 animate-spin" />
                           ) : (
-                            <CheckCircle className="w-4 h-4" />
+                            <CheckCircle className="w-5 h-5" />
                           )}
                           来店済にする
                         </button>
                       )}
 
-                      {/* Cancel */}
                       {selectedSeatInfo.reservation.status !== "cancelled" && selectedSeatInfo.reservation.status !== "completed" && (
                         <button
                           onClick={() => updateStatus(selectedSeatInfo.reservation!.id, "cancelled")}
                           disabled={updatingId === selectedSeatInfo.reservation!.id}
-                          className="w-full flex items-center gap-2 px-3 py-3 rounded-lg border text-xs font-bold transition-colors disabled:opacity-50 text-red-500 border-red-200 bg-red-50"
+                          className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border-2 text-sm font-bold transition-colors disabled:opacity-50 text-red-500 border-red-200 bg-red-50 active:bg-red-100"
                         >
                           {updatingId === selectedSeatInfo.reservation!.id ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="w-5 h-5 animate-spin" />
                           ) : (
-                            <XCircle className="w-4 h-4" />
+                            <XCircle className="w-5 h-5" />
                           )}
                           キャンセル
                         </button>
                       )}
 
-                      {/* No-show */}
                       {selectedSeatInfo.reservation.status === "confirmed" && (
                         <button
                           onClick={() => updateStatus(selectedSeatInfo.reservation!.id, "no_show")}
                           disabled={updatingId === selectedSeatInfo.reservation!.id}
-                          className="w-full flex items-center gap-2 px-3 py-3 rounded-lg border text-xs font-bold transition-colors disabled:opacity-50 text-amber-600 border-amber-200 bg-amber-50"
+                          className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border-2 text-sm font-bold transition-colors disabled:opacity-50 text-amber-600 border-amber-200 bg-amber-50 active:bg-amber-100"
                         >
                           {updatingId === selectedSeatInfo.reservation!.id ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="w-5 h-5 animate-spin" />
                           ) : (
-                            <AlertTriangle className="w-4 h-4" />
+                            <AlertTriangle className="w-5 h-5" />
                           )}
                           不来店
                         </button>
@@ -549,27 +623,26 @@ const AdminDashboard = () => {
                     </div>
                   </div>
                 ) : (
-                  /* Available seat — walk-in actions */
+                  /* Available seat — walk-in */
                   <div className="space-y-4">
-                    <div className="bg-green-50 rounded-lg p-4 text-center border border-green-200">
-                      <p className="text-xs font-bold text-green-700">この時間帯は空いています</p>
+                    <div className="bg-green-50 rounded-xl p-4 text-center border border-green-200">
+                      <p className="text-sm font-bold text-green-700">空席です</p>
                       <p className="text-[10px] text-green-600 mt-1">
-                        {formatTime(selectedTime)} 〜 {formatTime(selectedTime + 120)}
+                        {isNowMode ? `現在 ${formatTime(liveMinutes)}` : `${formatTime(selectedTime)} 〜 ${formatTime(selectedTime + 120)}`}
                       </p>
                     </div>
 
-                    {/* Walk-in section */}
                     <div className="space-y-3">
                       <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">ウォークイン登録</p>
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-foreground">人数:</span>
-                        <div className="flex gap-1">
+                        <div className="flex gap-1.5">
                           {[1, 2, 3, 4].map(n => (
                             <button
                               key={n}
                               onClick={() => setWalkInSize(n)}
                               className={`
-                                w-10 h-10 rounded-lg text-sm font-bold transition-all
+                                w-12 h-12 rounded-xl text-base font-bold transition-all
                                 ${walkInSize === n
                                   ? "bg-primary text-primary-foreground shadow-md"
                                   : "bg-muted text-foreground hover:bg-muted/80"
@@ -584,12 +657,12 @@ const AdminDashboard = () => {
                       <button
                         onClick={() => handleWalkIn(selectedSeatId)}
                         disabled={isInserting}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-black transition-all hover:opacity-90 disabled:opacity-50 shadow-md"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-4 rounded-xl bg-primary text-primary-foreground text-sm font-black transition-all hover:opacity-90 disabled:opacity-50 shadow-md active:scale-95"
                       >
                         {isInserting ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 className="w-5 h-5 animate-spin" />
                         ) : (
-                          <UserPlus className="w-4 h-4" />
+                          <UserPlus className="w-5 h-5" />
                         )}
                         この座席に案内する
                       </button>
@@ -600,8 +673,8 @@ const AdminDashboard = () => {
             ) : (
               <div className="bg-card rounded-xl border border-border p-8 text-center">
                 <div className="text-4xl mb-3">🪑</div>
-                <p className="text-xs font-bold text-muted-foreground">座席をタップして</p>
-                <p className="text-xs font-bold text-muted-foreground">詳細を表示</p>
+                <p className="text-sm font-bold text-muted-foreground">座席をタップして</p>
+                <p className="text-sm font-bold text-muted-foreground">詳細を表示</p>
               </div>
             )}
           </div>
