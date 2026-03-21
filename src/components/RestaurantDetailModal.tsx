@@ -3,6 +3,7 @@ import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp, Play, Volume2, VolumeX,
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import ReservationModal from "@/components/ReservationModal";
+import GoogleInfoModal from "@/components/GoogleInfoModal";
 
 import interiorImg1 from "@/assets/restaurant-interior-1.jpg";
 import interiorImg2 from "@/assets/restaurant-interior-2.jpg";
