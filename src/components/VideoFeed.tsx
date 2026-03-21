@@ -172,7 +172,7 @@ const VideoFeed = ({ restaurants, onRestaurantClick, rankingLabel, onNextRanking
                   transform: isActive ? "scale(1.02)" : "scale(1)",
                 }}
               >
-                <span className="text-xs font-black text-white/80">①②③④⑤⑥⑦⑧⑨⑩"[i]</span>
+                <span className="text-xs font-black text-white/80">{"①②③④⑤⑥⑦⑧⑨⑩"[i]}</span>
                 <span className="text-sm font-black text-white truncate flex-1">{r.name}</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-white/70 font-bold shrink-0 flex items-center gap-1">
                   <MapPin className="w-2.5 h-2.5" />
