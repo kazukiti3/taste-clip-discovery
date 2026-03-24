@@ -319,8 +319,19 @@ const VisitorTab = () => {
       {/* Center: main content */}
       <main className="flex-1 overflow-y-auto pb-20 lg:pb-0" style={{ background: "hsl(0, 0%, 7%)" }}>
         <div className="max-w-[500px] mx-auto">
-          {/* Filter chips (mobile) */}
-          <div className="lg:hidden px-3 pt-3 flex gap-2 overflow-x-auto no-scrollbar">
+          {/* Area + sub-location filter chips (mobile) */}
+          <div className="lg:hidden px-3 pt-3 flex gap-2 overflow-x-auto no-scrollbar items-center">
+            {/* Area selector chip that opens bottom sheet */}
+            <MobileFilterOverlay
+              areas={flatAreas}
+              selectedArea={selectedParent}
+              subLocations={currentSubLocations}
+              selectedSubLocation={selectedChild}
+              genres={genres}
+              onAreaChange={handleParentClick}
+              onSubLocationChange={handleChildClick}
+            />
+            {/* Sub-location chips */}
             {currentSubLocations.map(sub => (
               <button
                 key={sub.id}
