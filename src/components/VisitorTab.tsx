@@ -1,10 +1,8 @@
-import { useState, useCallback } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play } from "lucide-react";
 import type { Restaurant } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
-import VideoFeed from "@/components/VideoFeed";
-import CreatorStrip from "@/components/CreatorStrip";
-import RecommendPopup from "@/components/RecommendPopup";
+import BottomNav from "@/components/BottomNav";
 import MobileFilterOverlay from "@/components/MobileFilterOverlay";
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
@@ -117,21 +115,100 @@ const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }
   ],
 };
 
-// Flat helpers for MobileFilterOverlay compatibility
 const flatAreas = areaTree.map(a => ({ id: a.id, label: a.label }));
 
+// ===== THUMBNAIL CARD =====
+const ShopThumbnail = ({
+  restaurant,
+  isActive,
+  rank,
+  onClick,
+}: {
+  restaurant: Restaurant;
+  isActive: boolean;
+  rank?: number;
+  onClick: () => void;
+}) => (
+  <button
+    onClick={onClick}
+    className="flex flex-col items-center gap-1 transition-all"
+    style={{ minWidth: 90 }}
+  >
+    <div
+      className="relative w-20 h-20 rounded-xl overflow-hidden transition-all"
+      style={{
+        border: isActive
+          ? "2.5px solid hsl(145, 63%, 42%)"
+          : "2px solid hsla(0, 0%, 100%, 0.1)",
+        boxShadow: isActive
+          ? "0 0 12px hsla(145, 63%, 42%, 0.4)"
+          : "0 2px 8px hsla(0, 0%, 0%, 0.3)",
+      }}
+    >
+      <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
+      {rank !== undefined && (
+        <span
+          className="absolute top-1 left-1 w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black text-white"
+          style={{
+            background:
+              rank === 0
+                ? "linear-gradient(135deg, hsl(43, 96%, 56%), hsl(30, 100%, 50%))"
+                : rank === 1
+                ? "linear-gradient(135deg, hsl(0, 0%, 75%), hsl(0, 0%, 63%))"
+                : "linear-gradient(135deg, hsl(25, 57%, 50%), hsl(15, 50%, 35%))",
+          }}
+        >
+          {rank + 1}
+        </span>
+      )}
+    </div>
+    <span
+      className="text-[10px] font-bold text-center leading-tight max-w-[80px] truncate"
+      style={{
+        color: isActive ? "hsl(145, 63%, 55%)" : "hsla(0, 0%, 100%, 0.7)",
+      }}
+    >
+      {restaurant.name}
+    </span>
+  </button>
+);
+
+// ===== MAIN COMPONENT =====
 const VisitorTab = () => {
   const [selectedParent, setSelectedParent] = useState("haneda");
   const [selectedChild, setSelectedChild] = useState("haneda-t1");
   const [expandedAreas, setExpandedAreas] = useState<Record<string, boolean>>({ haneda: true });
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
-  const [activeRankingIdx, setActiveRankingIdx] = useState(0);
+  const [activeShopId, setActiveShopId] = useState<number | null>(null);
+  const [muted, setMuted] = useState(true);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const currentRankings = rankingGroups[selectedChild] || rankingGroups["haneda-t1"];
-  const currentGroup = currentRankings[activeRankingIdx % currentRankings.length];
+
+  // Get all unique restaurants for current area
+  const allRestaurants = currentRankings.flatMap(rk => rk.restaurants);
+  const uniqueRestaurants = allRestaurants.filter(
+    (r, i, self) => self.findIndex(s => s.id === r.id) === i
+  );
+
+  // Current video restaurant
+  const activeRestaurant = activeShopId
+    ? uniqueRestaurants.find(r => r.id === activeShopId)
+    : uniqueRestaurants[0];
+
+  const videoSrc = activeRestaurant?.videoUrl || "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4";
 
   const currentParentNode = areaTree.find(a => a.id === selectedParent);
   const currentSubLocations = currentParentNode?.children?.map(c => ({ id: c.id, label: c.label })) || [];
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.load();
+      videoRef.current.play().catch(() => {});
+      setVideoPlaying(true);
+    }
+  }, [videoSrc]);
 
   const toggleExpand = (areaId: string) => {
     setExpandedAreas(prev => ({ ...prev, [areaId]: !prev[areaId] }));
@@ -144,31 +221,28 @@ const VisitorTab = () => {
     if (node?.children?.length) {
       setSelectedChild(node.children[0].id);
     }
-    setActiveRankingIdx(0);
+    setActiveShopId(null);
   };
 
   const handleChildClick = (childId: string) => {
     setSelectedChild(childId);
-    setActiveRankingIdx(0);
+    setActiveShopId(null);
   };
 
-  const handleAreaChange = (areaId: string) => handleParentClick(areaId);
-  const handleSubLocationChange = (subId: string) => handleChildClick(subId);
+  const handleThumbnailClick = (restaurant: Restaurant) => {
+    setActiveShopId(restaurant.id);
+  };
 
-  const nextRanking = useCallback(() => {
-    setActiveRankingIdx(prev => (prev + 1) % currentRankings.length);
-  }, [currentRankings.length]);
-
-  const prevRanking = useCallback(() => {
-    setActiveRankingIdx(prev => (prev - 1 + currentRankings.length) % currentRankings.length);
-  }, [currentRankings.length]);
+  const handleShopTap = (restaurant: Restaurant) => {
+    setSelectedRestaurant(restaurant);
+  };
 
   return (
-    <div className="flex flex-col lg:flex-row" style={{ height: "calc(100vh - 56px)" }}>
+    <div className="flex flex-col lg:flex-row" style={{ minHeight: "calc(100vh - 56px)" }}>
       {/* Left sidebar: hierarchical area nav (desktop) */}
       <aside className="hidden lg:flex flex-col gap-5 w-64 shrink-0 p-5 overflow-y-auto section-dark">
         <div>
-          <h3 className="text-xs font-black tracking-wider mb-3" style={{ color: "hsla(0,0%,100%,0.4)" }}>エリアを選択</h3>
+          <h3 className="text-xs font-black tracking-wider mb-3" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>エリアを選択</h3>
           <div className="flex flex-col gap-0.5">
             {areaTree.map(area => {
               const isParentActive = selectedParent === area.id;
@@ -179,8 +253,8 @@ const VisitorTab = () => {
                     onClick={() => { toggleExpand(area.id); handleParentClick(area.id); }}
                     className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between transition-all"
                     style={{
-                      background: isParentActive ? "hsl(45 100% 50%)" : "transparent",
-                      color: isParentActive ? "hsl(0 0% 7%)" : "hsla(0,0%,100%,0.7)",
+                      background: isParentActive ? "hsl(45, 100%, 50%)" : "transparent",
+                      color: isParentActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.7)",
                     }}
                   >
                     <span>{area.label}</span>
@@ -190,7 +264,6 @@ const VisitorTab = () => {
                       </span>
                     )}
                   </button>
-                  {/* Children */}
                   {area.children && area.children.length > 1 && (
                     <div
                       className="overflow-hidden transition-all"
@@ -200,7 +273,7 @@ const VisitorTab = () => {
                         transitionDuration: "200ms",
                       }}
                     >
-                      <div className="ml-3 mt-0.5 flex flex-col gap-0.5 border-l border-white/10 pl-2">
+                      <div className="ml-3 mt-0.5 flex flex-col gap-0.5 border-l pl-2" style={{ borderColor: "hsla(0, 0%, 100%, 0.1)" }}>
                         {area.children.map(child => {
                           const isChildActive = selectedChild === child.id;
                           return (
@@ -209,8 +282,8 @@ const VisitorTab = () => {
                               onClick={() => handleChildClick(child.id)}
                               className="text-left px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5"
                               style={{
-                                background: isChildActive ? "hsla(0,0%,100%,0.12)" : "transparent",
-                                color: isChildActive ? "hsl(0 0% 100%)" : "hsla(0,0%,100%,0.45)",
+                                background: isChildActive ? "hsla(0, 0%, 100%, 0.12)" : "transparent",
+                                color: isChildActive ? "hsl(0, 0%, 100%)" : "hsla(0, 0%, 100%, 0.45)",
                               }}
                             >
                               <ChevronRight className="w-3 h-3 shrink-0" style={{ opacity: isChildActive ? 1 : 0.4 }} />
@@ -229,12 +302,12 @@ const VisitorTab = () => {
 
         {/* Genres */}
         <div>
-          <h3 className="text-xs font-black tracking-wider mb-3" style={{ color: "hsla(0,0%,100%,0.4)" }}>ジャンル</h3>
+          <h3 className="text-xs font-black tracking-wider mb-3" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>ジャンル</h3>
           <div className="flex flex-col gap-1">
             {genres.map(g => (
               <button key={g.id}
                 className="text-left px-3 py-2.5 rounded-xl text-sm font-bold transition-all"
-                style={{ color: "hsla(0,0%,100%,0.6)", border: "1px solid hsla(0,0%,100%,0.08)" }}
+                style={{ color: "hsla(0, 0%, 100%, 0.6)", border: "1px solid hsla(0, 0%, 100%, 0.08)" }}
               >
                 {g.label}
               </button>
@@ -243,33 +316,124 @@ const VisitorTab = () => {
         </div>
       </aside>
 
-      {/* Center: video feed */}
-      <main className="flex-1 flex items-center justify-center overflow-hidden" style={{ background: "hsl(0 0% 4%)" }}>
-        <div className="relative h-full w-full max-w-[500px]" style={{ aspectRatio: "9/16", maxHeight: "100%" }}>
-          <MobileFilterOverlay
-            areas={flatAreas}
-            selectedArea={selectedParent}
-            subLocations={currentSubLocations}
-            selectedSubLocation={selectedChild}
-            genres={genres}
-            onAreaChange={handleAreaChange}
-            onSubLocationChange={handleSubLocationChange}
-          />
-          <VideoFeed
-            restaurants={currentGroup.restaurants}
-            onRestaurantClick={r => setSelectedRestaurant(r)}
-            rankingLabel={currentGroup.label}
-            onNextRanking={nextRanking}
-            onPrevRanking={prevRanking}
-            allRankings={currentRankings}
-            activeRankingIdx={activeRankingIdx % currentRankings.length}
-            onRankingSelect={setActiveRankingIdx}
-          />
+      {/* Center: main content */}
+      <main className="flex-1 overflow-y-auto pb-20 lg:pb-0" style={{ background: "hsl(0, 0%, 7%)" }}>
+        <div className="max-w-[500px] mx-auto">
+          {/* Mobile filter overlay */}
+          <div className="relative">
+            <div className="lg:hidden px-3 pt-3">
+              <MobileFilterOverlay
+                areas={flatAreas}
+                selectedArea={selectedParent}
+                subLocations={currentSubLocations}
+                selectedSubLocation={selectedChild}
+                genres={genres}
+                onAreaChange={handleParentClick}
+                onSubLocationChange={handleChildClick}
+              />
+            </div>
+          </div>
+
+          {/* Filter chips (mobile) */}
+          <div className="lg:hidden px-3 pt-3 flex gap-2 overflow-x-auto no-scrollbar">
+            {currentSubLocations.map(sub => (
+              <button
+                key={sub.id}
+                onClick={() => handleChildClick(sub.id)}
+                className="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all"
+                style={{
+                  background: selectedChild === sub.id ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
+                  color: selectedChild === sub.id ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.6)",
+                }}
+              >
+                {sub.label}
+              </button>
+            ))}
+          </div>
+
+          {/* ===== VIDEO PLAYBACK AREA ===== */}
+          <div className="relative mx-3 mt-3 rounded-2xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
+            <video
+              ref={videoRef}
+              src={videoSrc}
+              autoPlay
+              loop
+              muted={muted}
+              playsInline
+              className="w-full h-full object-cover"
+              onClick={() => activeRestaurant && handleShopTap(activeRestaurant)}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+
+            {/* Play indicator */}
+            {!videoPlaying && (
+              <button
+                onClick={() => {
+                  videoRef.current?.play();
+                  setVideoPlaying(true);
+                }}
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ background: "hsla(0, 0%, 0%, 0.5)", backdropFilter: "blur(4px)" }}>
+                  <Play className="w-6 h-6 text-white fill-white" />
+                </div>
+              </button>
+            )}
+
+            {/* Mute toggle */}
+            <button
+              onClick={() => setMuted(!muted)}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center z-10"
+              style={{ background: "hsla(0, 0%, 0%, 0.4)", backdropFilter: "blur(4px)" }}
+            >
+              {muted ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-white" />}
+            </button>
+
+            {/* Shop name overlay */}
+            {activeRestaurant && (
+              <div className="absolute bottom-3 left-3 right-3 pointer-events-none">
+                <p className="text-sm font-black text-white drop-shadow-lg">{activeRestaurant.name}</p>
+                <p className="text-[10px] text-white/60">{activeRestaurant.area} · {activeRestaurant.price}</p>
+              </div>
+            )}
+          </div>
+
+          {/* ===== RANKING SECTIONS (thumbnail grids) ===== */}
+          {currentRankings.map((ranking, ri) => (
+            <div key={ri} className="mt-5 px-3">
+              {/* Section header */}
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-black text-white">{ranking.label}</h3>
+              </div>
+
+              {/* Thumbnail grid - horizontal scroll */}
+              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                {ranking.restaurants.slice(0, 3).map((restaurant, idx) => (
+                  <ShopThumbnail
+                    key={restaurant.id}
+                    restaurant={restaurant}
+                    isActive={activeShopId === restaurant.id}
+                    rank={idx}
+                    onClick={() => handleThumbnailClick(restaurant)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {/* Tap hint */}
+          <div className="flex justify-center mt-6 mb-4">
+            <span className="text-[10px] font-bold px-3 py-1.5 rounded-full" style={{ background: "hsla(0, 0%, 100%, 0.06)", color: "hsla(0, 0%, 100%, 0.35)" }}>
+              サムネイルをタップ → 動画再生 → タップで予約
+            </span>
+          </div>
         </div>
       </main>
 
-      <div className="lg:hidden"><CreatorStrip /></div>
-      <RecommendPopup />
+      {/* Bottom navigation (mobile) */}
+      <BottomNav />
+
+      {/* Restaurant detail modal (opens on video/thumbnail double-tap) */}
       <RestaurantDetailModal
         restaurant={selectedRestaurant}
         open={!!selectedRestaurant}
