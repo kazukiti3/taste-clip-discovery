@@ -43,34 +43,19 @@ const MobileFilterOverlay = ({
 
   return (
     <>
-      {/* Compact chips on video */}
-      <div className="absolute top-3 left-3 z-30 flex items-center gap-1.5 lg:hidden">
-        <button
-          onClick={() => setOpen(true)}
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-white transition-all"
-          style={{
-            background: "hsla(0, 0%, 0%, 0.5)",
-            backdropFilter: "blur(8px)",
-            border: "1px solid hsla(0, 0%, 100%, 0.15)",
-          }}
-        >
-          <MapPin className="w-3 h-3" />
-          {areaLabel}
-          <ChevronDown className="w-3 h-3 opacity-60" />
-        </button>
-        {subLabel && (
-          <span
-            className="px-2 py-1.5 rounded-full text-[11px] font-bold text-white/80"
-            style={{
-              background: "hsla(0, 0%, 0%, 0.4)",
-              backdropFilter: "blur(8px)",
-              border: "1px solid hsla(0, 0%, 100%, 0.1)",
-            }}
-          >
-            {subLabel}
-          </span>
-        )}
-      </div>
+      {/* Compact area chip */}
+      <button
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-white transition-all shrink-0"
+        style={{
+          background: "hsla(0, 0%, 100%, 0.12)",
+          border: "1px solid hsla(0, 0%, 100%, 0.15)",
+        }}
+      >
+        <MapPin className="w-3 h-3" />
+        {areaLabel}
+        <ChevronDown className="w-3 h-3 opacity-60" />
+      </button>
 
       {/* Bottom sheet */}
       <Sheet open={open} onOpenChange={setOpen}>
