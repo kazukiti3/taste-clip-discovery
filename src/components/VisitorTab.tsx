@@ -84,25 +84,25 @@ const pvcRestaurant: Restaurant[] = [
 
 const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }[]> = {
   "ltt-japanese": [
-    { label: "Available Now 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4]] },
-    { label: "Best Value 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5]] },
-    { label: "Most Popular 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3]] },
+    { label: "Available Now 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4], lttJapanese[1], lttJapanese[5], lttJapanese[3], ...lttLocal.slice(0, 2), ...lttBar.slice(0, 2)] },
+    { label: "Best Value 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5], lttJapanese[0], lttJapanese[3], lttJapanese[1], ...lttLocal.slice(0, 2), ...pvcStreet.slice(0, 2)] },
+    { label: "Most Popular 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3], lttJapanese[4], lttJapanese[2], lttJapanese[5], ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2)] },
   ],
   "ltt-local": [
-    { label: "Available Now 🔥", restaurants: [lttLocal[0], lttLocal[1], lttLocal[2]] },
-    { label: "Most Popular 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1]] },
+    { label: "Available Now 🔥", restaurants: [...lttLocal, ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 3)] },
+    { label: "Most Popular 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1], ...lttBar, ...pvcRestaurant.slice(0, 2), ...lttJapanese.slice(0, 2)] },
   ],
   "ltt-bar": [
-    { label: "Available Now 🔥", restaurants: [lttBar[0], lttBar[1], lttBar[2]] },
-    { label: "Most Popular 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1]] },
+    { label: "Available Now 🔥", restaurants: [...lttBar, ...lttLocal, ...lttJapanese.slice(0, 4)] },
+    { label: "Most Popular 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1], ...lttLocal, ...pvcStreet, ...lttJapanese.slice(0, 1)] },
   ],
   "pvc-street": [
-    { label: "Available Now 🔥", restaurants: [pvcStreet[0], pvcStreet[1], pvcStreet[2]] },
-    { label: "Best Value 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcStreet[0]] },
+    { label: "Available Now 🔥", restaurants: [...pvcStreet, ...pvcRestaurant, ...lttLocal, ...lttJapanese.slice(0, 1)] },
+    { label: "Best Value 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcStreet[0], ...pvcRestaurant, ...lttJapanese.slice(2, 5), ...lttLocal.slice(0, 1)] },
   ],
   "pvc-restaurant": [
-    { label: "Available Now 🔥", restaurants: [pvcRestaurant[0], pvcRestaurant[1], pvcRestaurant[2]] },
-    { label: "Most Popular 👑", restaurants: [pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1]] },
+    { label: "Available Now 🔥", restaurants: [...pvcRestaurant, ...pvcStreet, ...lttLocal, ...lttJapanese.slice(0, 1)] },
+    { label: "Most Popular 👑", restaurants: [pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1], ...pvcStreet, ...lttBar, ...lttJapanese.slice(0, 1)] },
   ],
 };
 
