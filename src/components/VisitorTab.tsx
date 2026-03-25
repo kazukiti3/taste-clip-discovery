@@ -5,6 +5,7 @@ import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import BottomNav from "@/components/BottomNav";
 import MobileFilterOverlay from "@/components/MobileFilterOverlay";
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
+import goroichiThumb from "@/assets/goroichi-thumbnail.png";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
 import foodThumb3 from "@/assets/food-thumb-3.jpg";
 import foodThumb4 from "@/assets/food-thumb-4.jpg";
