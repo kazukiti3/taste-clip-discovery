@@ -19,7 +19,7 @@ const VideoCard = ({ image, title, creator, location, views, saves, tags = [], t
       style={{ animationDelay: `${delay}ms` }}
     >
       {/* Thumbnail */}
-      <div className="aspect-[3/4] relative overflow-hidden">
+      <div className="aspect-video relative overflow-hidden">
         <img
           src={image}
           alt={title}
