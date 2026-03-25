@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import GoogleInfoModal from "@/components/GoogleInfoModal";
 
 import interiorImg1 from "@/assets/restaurant-interior-1.jpg";
 import interiorImg2 from "@/assets/restaurant-interior-2.jpg";
+import goroichiThumb from "@/assets/goroichi-thumbnail.png";
 
 interface Restaurant {
   id: number;
