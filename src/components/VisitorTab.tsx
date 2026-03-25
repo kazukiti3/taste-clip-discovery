@@ -79,7 +79,7 @@ const lttBar: Restaurant[] = [
 ];
 
 // ===== Phạm Viết Chánh restaurants =====
-const pvcGoroichi: Restaurant = { id: 600, name: "Goroichi", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.8, price: "¥1,800〜 / 300,000₫〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` };
+const pvcGoroichi: Restaurant = { id: 600, name: "Goroichi", image: goroichiThumb, area: "Phạm Viết Chánh", rating: 4.8, price: "¥1,800〜 / 300,000₫〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` };
 
 const pvcStreet: Restaurant[] = [
   { id: 401, name: "Captain Phook", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.4, price: "¥420〜 / 70,000₫〜" },
