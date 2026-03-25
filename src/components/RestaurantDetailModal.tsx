@@ -164,11 +164,33 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [foodPlaying, setFoodPlaying] = useState(false);
   const [reservationOpen, setReservationOpen] = useState(false);
   const [googleInfoOpen, setGoogleInfoOpen] = useState(false);
+  const [heroMode, setHeroMode] = useState<'image' | 'video'>('image');
+  const heroTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Auto-cycle between image and video every 5 seconds for Goroichi
+  useEffect(() => {
+    if (!open || !restaurant) return;
+    const hasVideo = sampleVideos[restaurant.id];
+    const hasImage = interiorImages[restaurant.id];
+    if (!hasVideo || !hasImage) return;
+
+    setHeroMode('image');
+    setHeroPlaying(false);
+
+    heroTimerRef.current = setInterval(() => {
+      setHeroMode(prev => prev === 'image' ? 'video' : 'image');
+    }, 5000);
+
+    return () => {
+      if (heroTimerRef.current) clearInterval(heroTimerRef.current);
+    };
+  }, [open, restaurant]);
 
   if (!restaurant) return null;
 
   const details = restaurantDetails[restaurant.id] || restaurantDetails[1];
-  const interior = interiorImages[restaurant.id] || interiorImg1;
+  const interiorArr = interiorImages[restaurant.id] || [interiorImg1];
+  const interior = interiorArr[0];
   const heroVideo = sampleVideos[restaurant.id] || sampleVideos[1];
   const foodVideo = foodVideos[restaurant.id] || foodVideos[1];
 
