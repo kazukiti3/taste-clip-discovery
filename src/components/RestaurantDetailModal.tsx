@@ -213,18 +213,18 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
 
         <div className="overflow-y-auto max-h-[90vh]">
         {/* Hero video/image section */}
-        <div className="relative h-64 sm:h-80 bg-black">
-          {heroPlaying ? (
+        <div className="relative h-64 sm:h-80 bg-black overflow-hidden">
+          {(heroPlaying || heroMode === 'video') ? (
             <video
               src={heroVideo}
               autoPlay
               loop
               muted={heroMuted}
               playsInline
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-opacity duration-700"
             />
           ) : (
-            <img src={interior} alt={`${restaurant.name}`} className="w-full h-full object-cover" />
+            <img src={interior} alt={`${restaurant.name}`} className="w-full h-full object-cover transition-opacity duration-700" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
