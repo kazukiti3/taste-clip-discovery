@@ -379,53 +379,8 @@ const VisitorTab = () => {
             ))}
           </div>
 
-          {/* ===== TIME + PEOPLE FILTER ===== */}
-          <div className="flex items-center gap-2 px-3 mt-2 overflow-x-auto no-scrollbar">
-            {/* Time: Lunch */}
-            <button
-              onClick={() => setTimeFilter("lunch")}
-              className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full transition-all"
-              style={{
-                background: timeFilter === "lunch" ? "hsla(45, 100%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.08)",
-                color: timeFilter === "lunch" ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
-                border: `1px solid ${timeFilter === "lunch" ? "hsla(45, 100%, 50%, 0.3)" : "hsla(0, 0%, 100%, 0.12)"}`,
-              }}
-            >
-              <Sun className="w-5 h-5" />
-            </button>
 
-            {/* Time: Dinner */}
-            <button
-              onClick={() => setTimeFilter("dinner")}
-              className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full transition-all"
-              style={{
-                background: timeFilter === "dinner" ? "hsla(220, 80%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.08)",
-                color: timeFilter === "dinner" ? "hsl(220, 80%, 70%)" : "hsla(0, 0%, 100%, 0.5)",
-                border: `1px solid ${timeFilter === "dinner" ? "hsla(220, 80%, 50%, 0.3)" : "hsla(0, 0%, 100%, 0.12)"}`,
-              }}
-            >
-              <Moon className="w-5 h-5" />
-            </button>
 
-            <div className="w-px h-6 mx-1" style={{ background: "hsla(0, 0%, 100%, 0.12)" }} />
-
-            {/* People count */}
-            {[1, 2, 3, 4].map(n => (
-              <button
-                key={n}
-                onClick={() => setPeopleCount(n)}
-                className="shrink-0 flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold transition-all"
-                style={{
-                  background: peopleCount === n ? "hsla(0, 0%, 100%, 0.18)" : "hsla(0, 0%, 100%, 0.08)",
-                  color: peopleCount === n ? "hsl(0, 0%, 100%)" : "hsla(0, 0%, 100%, 0.5)",
-                  border: `1px solid hsla(0, 0%, 100%, ${peopleCount === n ? '0.25' : '0.12'})`,
-                }}
-              >
-                <Users className="w-3.5 h-3.5" />
-                {n === 4 ? "4+" : n}
-              </button>
-            ))}
-          </div>
 
           {/* ===== VIDEO PLAYBACK AREA ===== */}
           <div className="relative mx-3 mt-3 rounded-2xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
