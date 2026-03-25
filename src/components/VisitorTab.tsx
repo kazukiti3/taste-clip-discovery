@@ -214,10 +214,12 @@ const VisitorTab = () => {
 
     const bySubArea: Record<string, Restaurant[]> = {};
     const all: Restaurant[] = [];
+    const sMap = new Map<string, ShopRow>();
 
     shops.forEach((shop, i) => {
       const r = shopToRestaurant(shop, i);
       all.push(r);
+      sMap.set(shop.id, shop);
       const sa = shop.sub_area || "ltt-japanese";
       if (!bySubArea[sa]) bySubArea[sa] = [];
       bySubArea[sa].push(r);
@@ -226,7 +228,7 @@ const VisitorTab = () => {
     return {
       shopsBySubArea: bySubArea,
       allShops: all,
-      rankingGroups: buildRankingGroups(bySubArea, all),
+      rankingGroups: buildRankingGroups(bySubArea, all, sMap),
     };
   }, [shops]);
 
