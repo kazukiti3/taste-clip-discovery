@@ -152,7 +152,7 @@ const ShopThumbnail = ({
   <button
     onClick={onClick}
     className="flex flex-col items-center transition-all shrink-0"
-    style={{ width: 100 }}
+    style={{ width: 160 }}
   >
     <div
       className="relative w-full rounded-xl overflow-hidden transition-all"
