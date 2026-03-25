@@ -20,98 +20,89 @@ interface AreaNode {
 
 const areaTree: AreaNode[] = [
   {
-    id: "haneda", label: "羽田空港",
+    id: "lethanhtôn", label: "Lê Thánh Tôn",
     children: [
-      { id: "haneda-t1", label: "ターミナル1" },
-      { id: "haneda-t2", label: "ターミナル2" },
-      { id: "haneda-t3", label: "ターミナル3" },
+      { id: "ltt-japanese", label: "Japanese Town" },
+      { id: "ltt-local", label: "Local Food" },
+      { id: "ltt-bar", label: "Bar & Cafe" },
     ],
   },
   {
-    id: "oimachi", label: "大井町",
+    id: "phamvietchanh", label: "Phạm Viết Chánh",
     children: [
-      { id: "oimachi-west", label: "西口" },
-      { id: "oimachi-east", label: "東口" },
-      { id: "oimachi-food", label: "飲食街" },
-    ],
-  },
-  {
-    id: "aomono", label: "青物横丁",
-    children: [
-      { id: "aomono-east", label: "青物横丁" },
+      { id: "pvc-street", label: "Street Food" },
+      { id: "pvc-restaurant", label: "Restaurants" },
     ],
   },
 ];
 
 const genres = [
-  { id: "yakiniku", label: "焼肉" },
-  { id: "sushi", label: "寿司" },
-  { id: "izakaya", label: "居酒屋" },
-  { id: "ramen", label: "ラーメン" },
-  { id: "italian", label: "イタリアン" },
-  { id: "cafe", label: "カフェ" },
+  { id: "japanese", label: "Japanese" },
+  { id: "vietnamese", label: "Vietnamese" },
+  { id: "korean", label: "Korean" },
+  { id: "bbq", label: "BBQ" },
+  { id: "seafood", label: "Seafood" },
+  { id: "cafe", label: "Cafe" },
 ];
 
 const VIDEO_BASE = "https://hqnsakexmqjtsewymbgk.supabase.co/storage/v1/object/public/videos/shops";
 
-const t1: Restaurant[] = [
-  { id: 101, name: "カレーうどん専門店 cuud", image: foodThumb1, area: "羽田空港T1", rating: 4.3, price: "¥1,000〜", shopId: "8ee7f07e-4ac5-4e36-ba9b-c36f587240e3", videoUrl: `${VIDEO_BASE}/cuud.mp4` },
-  { id: 102, name: "焼肉 新宿幸永", image: foodThumb2, area: "羽田空港T1", rating: 4.5, price: "¥1,500〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` },
-  { id: 103, name: "ラーメン ずんどう屋", image: foodThumb3, area: "羽田空港T1", rating: 4.2, price: "¥900〜", shopId: "8ee7f07e-4ac5-4e36-ba9b-c36f587240e3", videoUrl: `${VIDEO_BASE}/zundouya.mp4` },
-  { id: 104, name: "吉野家 羽田空港第1ターミナル店", image: foodThumb4, area: "羽田空港T1", rating: 3.8, price: "¥500〜", videoUrl: `${VIDEO_BASE}/yosinoya-t1.mp4` },
-  { id: 105, name: "てんや 羽田空港第1ターミナル店", image: foodThumb5, area: "羽田空港T1", rating: 4.0, price: "¥600〜", videoUrl: `${VIDEO_BASE}/tenya_haneda_t1.mp4` },
-  { id: 106, name: "リンガーハットプレミアム", image: foodThumb6, area: "羽田空港T1", rating: 4.1, price: "¥950〜", videoUrl: `${VIDEO_BASE}/ringarhat.mp4` },
+// ===== Lê Thánh Tôn restaurants =====
+const lttJapanese: Restaurant[] = [
+  { id: 101, name: "Gyu-Kaku Japanese BBQ", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.5, price: "350,000₫〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` },
+  { id: 102, name: "Fujiro Japanese Restaurant", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.3, price: "400,000₫〜", videoUrl: `${VIDEO_BASE}/cuud.mp4` },
+  { id: 103, name: "Yoshinoya Lê Thánh Tôn", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.0, price: "120,000₫〜", videoUrl: `${VIDEO_BASE}/yosinoya-t1.mp4` },
+  { id: 104, name: "Ichiban Sushi", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.2, price: "250,000₫〜", videoUrl: `${VIDEO_BASE}/zundouya.mp4` },
+  { id: 105, name: "Marukame Udon", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "90,000₫〜", videoUrl: `${VIDEO_BASE}/tenya_haneda_t1.mp4` },
+  { id: 106, name: "Tokyo Deli", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.1, price: "180,000₫〜", videoUrl: `${VIDEO_BASE}/ringarhat.mp4` },
 ];
 
-const t2: Restaurant[] = [
-  { id: 201, name: "エアポートグリル＆バール", image: foodThumb2, area: "羽田空港T2", rating: 4.4, price: "¥1,300〜" },
-  { id: 202, name: "ミセスイスタンブール", image: foodThumb3, area: "羽田空港T2", rating: 4.3, price: "¥1,200〜" },
-  { id: 203, name: "餃子とタンメン 天", image: foodThumb1, area: "羽田空港T2", rating: 4.1, price: "¥850〜" },
+const lttLocal: Restaurant[] = [
+  { id: 201, name: "Bếp Mẹ Ỉn", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.6, price: "80,000₫〜" },
+  { id: 202, name: "Phở Hùng", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.2, price: "60,000₫〜" },
+  { id: 203, name: "Cơm Tấm Bụi Sài Gòn", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.3, price: "50,000₫〜" },
 ];
 
-const t3: Restaurant[] = [
-  { id: 301, name: "人形町今半 羽田空港店", image: foodThumb4, area: "羽田空港T3", rating: 4.7, price: "¥2,500〜" },
-  { id: 302, name: "お好み焼き 町や。", image: foodThumb2, area: "羽田空港T3", rating: 4.2, price: "¥1,000〜" },
-  { id: 303, name: "せたが屋 羽田国際線店", image: foodThumb3, area: "羽田空港T3", rating: 4.4, price: "¥950〜" },
+const lttBar: Restaurant[] = [
+  { id: 301, name: "The Racha Room", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.5, price: "200,000₫〜" },
+  { id: 302, name: "Cafe Apartment", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "80,000₫〜" },
+  { id: 303, name: "Saigon Saigon Bar", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.3, price: "150,000₫〜" },
 ];
 
-const aomonoEast: Restaurant[] = [
-  { id: 401, name: "まこと家", image: foodThumb1, area: "青物横丁", rating: 4.3, price: "¥900〜" },
-  { id: 402, name: "なぎちゃんラーメン", image: foodThumb2, area: "青物横丁", rating: 4.1, price: "¥950〜" },
-  { id: 403, name: "餃子酒場", image: foodThumb3, area: "青物横丁", rating: 4.2, price: "¥600〜" },
+// ===== Phạm Viết Chánh restaurants =====
+const pvcStreet: Restaurant[] = [
+  { id: 401, name: "Captain Phook", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.4, price: "70,000₫〜" },
+  { id: 402, name: "Bánh Mì Phú Duy", image: foodThumb2, area: "Phạm Viết Chánh", rating: 4.7, price: "25,000₫〜" },
+  { id: 403, name: "Cơm Gà Tam Kỳ Hồng Nga", image: foodThumb3, area: "Phạm Viết Chánh", rating: 4.5, price: "45,000₫〜" },
 ];
 
-const oimachiData: Restaurant[] = [
-  { id: 501, name: "魚箱 大井町店", image: foodThumb4, area: "大井町", rating: 4.5, price: "¥1,200〜" },
-  { id: 502, name: "土間土間 大井町店", image: foodThumb2, area: "大井町", rating: 4.0, price: "¥900〜" },
-  { id: 503, name: "大井町バル横丁", image: foodThumb3, area: "大井町", rating: 4.3, price: "¥800〜" },
+const pvcRestaurant: Restaurant[] = [
+  { id: 501, name: "Quán Bụi Garden", image: foodThumb4, area: "Phạm Viết Chánh", rating: 4.5, price: "150,000₫〜" },
+  { id: 502, name: "Hủ Tiếu Nam Vang Liến", image: foodThumb5, area: "Phạm Viết Chánh", rating: 4.3, price: "50,000₫〜" },
+  { id: 503, name: "Bún Bò Huế Đông Ba", image: foodThumb6, area: "Phạm Viết Chánh", rating: 4.4, price: "55,000₫〜" },
 ];
 
 const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }[]> = {
-  "haneda-t1": [
-    { label: "今すぐ空席あり🔥", restaurants: [t1[0], t1[2], t1[4]] },
-    { label: "コスパ最強💰", restaurants: [t1[3], t1[1], t1[5]] },
-    { label: "人気ランキング👑", restaurants: [t1[1], t1[0], t1[2]] },
+  "ltt-japanese": [
+    { label: "Available Now 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4]] },
+    { label: "Best Value 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5]] },
+    { label: "Most Popular 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3]] },
   ],
-  "haneda-t2": [
-    { label: "今すぐ空席あり🔥", restaurants: [t2[0], t2[1], t2[2]] },
-    { label: "人気ランキング👑", restaurants: [t2[1], t2[2], t2[0]] },
+  "ltt-local": [
+    { label: "Available Now 🔥", restaurants: [lttLocal[0], lttLocal[1], lttLocal[2]] },
+    { label: "Most Popular 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1]] },
   ],
-  "haneda-t3": [
-    { label: "今すぐ空席あり🔥", restaurants: [t3[0], t3[1], t3[2]] },
-    { label: "人気ランキング👑", restaurants: [t3[2], t3[0], t3[1]] },
+  "ltt-bar": [
+    { label: "Available Now 🔥", restaurants: [lttBar[0], lttBar[1], lttBar[2]] },
+    { label: "Most Popular 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1]] },
   ],
-  "aomono-east": [
-    { label: "今すぐ空席あり🔥", restaurants: [aomonoEast[0], aomonoEast[1], aomonoEast[2]] },
+  "pvc-street": [
+    { label: "Available Now 🔥", restaurants: [pvcStreet[0], pvcStreet[1], pvcStreet[2]] },
+    { label: "Best Value 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcStreet[0]] },
   ],
-  "oimachi-west": [
-    { label: "今すぐ空席あり🔥", restaurants: [oimachiData[0], oimachiData[1], oimachiData[2]] },
-  ],
-  "oimachi-east": [
-    { label: "今すぐ空席あり🔥", restaurants: [oimachiData[0], oimachiData[1], oimachiData[2]] },
-  ],
-  "oimachi-food": [
-    { label: "今すぐ空席あり🔥", restaurants: [oimachiData[0], oimachiData[1], oimachiData[2]] },
+  "pvc-restaurant": [
+    { label: "Available Now 🔥", restaurants: [pvcRestaurant[0], pvcRestaurant[1], pvcRestaurant[2]] },
+    { label: "Most Popular 👑", restaurants: [pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1]] },
   ],
 };
 
@@ -120,12 +111,10 @@ const flatAreas = areaTree.map(a => ({ id: a.id, label: a.label }));
 // ===== THUMBNAIL CARD =====
 const ShopThumbnail = ({
   restaurant,
-  isActive,
   rank,
   onClick,
 }: {
   restaurant: Restaurant;
-  isActive: boolean;
   rank?: number;
   onClick: () => void;
 }) => (
@@ -137,12 +126,8 @@ const ShopThumbnail = ({
     <div
       className="relative w-20 h-20 rounded-xl overflow-hidden transition-all"
       style={{
-        border: isActive
-          ? "2.5px solid hsl(145, 63%, 42%)"
-          : "2px solid hsla(0, 0%, 100%, 0.1)",
-        boxShadow: isActive
-          ? "0 0 12px hsla(145, 63%, 42%, 0.4)"
-          : "0 2px 8px hsla(0, 0%, 0%, 0.3)",
+        border: "2px solid hsla(0, 0%, 100%, 0.1)",
+        boxShadow: "0 2px 8px hsla(0, 0%, 0%, 0.3)",
       }}
     >
       <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
@@ -164,9 +149,7 @@ const ShopThumbnail = ({
     </div>
     <span
       className="text-[10px] font-bold text-center leading-tight max-w-[80px] truncate"
-      style={{
-        color: isActive ? "hsl(145, 63%, 55%)" : "hsla(0, 0%, 100%, 0.7)",
-      }}
+      style={{ color: "hsla(0, 0%, 100%, 0.7)" }}
     >
       {restaurant.name}
     </span>
@@ -175,29 +158,21 @@ const ShopThumbnail = ({
 
 // ===== MAIN COMPONENT =====
 const VisitorTab = () => {
-  const [selectedParent, setSelectedParent] = useState("haneda");
-  const [selectedChild, setSelectedChild] = useState("haneda-t1");
-  const [expandedAreas, setExpandedAreas] = useState<Record<string, boolean>>({ haneda: true });
+  const [selectedParent, setSelectedParent] = useState("lethanhtôn");
+  const [selectedChild, setSelectedChild] = useState("ltt-japanese");
+  const [expandedAreas, setExpandedAreas] = useState<Record<string, boolean>>({ "lethanhtôn": true });
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
-  const [activeShopId, setActiveShopId] = useState<number | null>(null);
   const [muted, setMuted] = useState(true);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const currentRankings = rankingGroups[selectedChild] || rankingGroups["haneda-t1"];
+  const currentRankings = rankingGroups[selectedChild] || rankingGroups["ltt-japanese"];
 
-  // Get all unique restaurants for current area
-  const allRestaurants = currentRankings.flatMap(rk => rk.restaurants);
-  const uniqueRestaurants = allRestaurants.filter(
-    (r, i, self) => self.findIndex(s => s.id === r.id) === i
-  );
-
-  // Current video restaurant
-  const activeRestaurant = activeShopId
-    ? uniqueRestaurants.find(r => r.id === activeShopId)
-    : uniqueRestaurants[0];
-
-  const videoSrc = activeRestaurant?.videoUrl || "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4";
+  // Background video: use the first restaurant with a video
+  const firstWithVideo = currentRankings
+    .flatMap(rk => rk.restaurants)
+    .find(r => r.videoUrl);
+  const videoSrc = firstWithVideo?.videoUrl || "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4";
 
   const currentParentNode = areaTree.find(a => a.id === selectedParent);
   const currentSubLocations = currentParentNode?.children?.map(c => ({ id: c.id, label: c.label })) || [];
@@ -221,19 +196,14 @@ const VisitorTab = () => {
     if (node?.children?.length) {
       setSelectedChild(node.children[0].id);
     }
-    setActiveShopId(null);
   };
 
   const handleChildClick = (childId: string) => {
     setSelectedChild(childId);
-    setActiveShopId(null);
   };
 
+  // Thumbnail tap → open restaurant detail modal directly
   const handleThumbnailClick = (restaurant: Restaurant) => {
-    setActiveShopId(restaurant.id);
-  };
-
-  const handleShopTap = (restaurant: Restaurant) => {
     setSelectedRestaurant(restaurant);
   };
 
@@ -242,7 +212,7 @@ const VisitorTab = () => {
       {/* Left sidebar: hierarchical area nav (desktop) */}
       <aside className="hidden lg:flex flex-col gap-5 w-64 shrink-0 p-5 overflow-y-auto section-dark">
         <div>
-          <h3 className="text-xs font-black tracking-wider mb-3" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>エリアを選択</h3>
+          <h3 className="text-xs font-black tracking-wider mb-3" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>Select Area</h3>
           <div className="flex flex-col gap-0.5">
             {areaTree.map(area => {
               const isParentActive = selectedParent === area.id;
@@ -302,7 +272,7 @@ const VisitorTab = () => {
 
         {/* Genres */}
         <div>
-          <h3 className="text-xs font-black tracking-wider mb-3" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>ジャンル</h3>
+          <h3 className="text-xs font-black tracking-wider mb-3" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>Genre</h3>
           <div className="flex flex-col gap-1">
             {genres.map(g => (
               <button key={g.id}
@@ -321,7 +291,6 @@ const VisitorTab = () => {
         <div className="max-w-[500px] mx-auto">
           {/* Area + sub-location filter chips (mobile) */}
           <div className="lg:hidden px-3 pt-3 flex gap-2 overflow-x-auto no-scrollbar items-center">
-            {/* Area selector chip that opens bottom sheet */}
             <MobileFilterOverlay
               areas={flatAreas}
               selectedArea={selectedParent}
@@ -331,7 +300,6 @@ const VisitorTab = () => {
               onAreaChange={handleParentClick}
               onSubLocationChange={handleChildClick}
             />
-            {/* Sub-location chips */}
             {currentSubLocations.map(sub => (
               <button
                 key={sub.id}
@@ -357,11 +325,9 @@ const VisitorTab = () => {
               muted={muted}
               playsInline
               className="w-full h-full object-cover"
-              onClick={() => activeRestaurant && handleShopTap(activeRestaurant)}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
-            {/* Play indicator */}
             {!videoPlaying && (
               <button
                 onClick={() => {
@@ -385,30 +351,26 @@ const VisitorTab = () => {
               {muted ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-white" />}
             </button>
 
-            {/* Shop name overlay */}
-            {activeRestaurant && (
-              <div className="absolute bottom-3 left-3 right-3 pointer-events-none">
-                <p className="text-sm font-black text-white drop-shadow-lg">{activeRestaurant.name}</p>
-                <p className="text-[10px] text-white/60">{activeRestaurant.area} · {activeRestaurant.price}</p>
-              </div>
-            )}
+            {/* Area label overlay */}
+            <div className="absolute bottom-3 left-3 right-3 pointer-events-none">
+              <p className="text-xs font-bold text-white/60">
+                {currentParentNode?.label} · Ho Chi Minh City
+              </p>
+            </div>
           </div>
 
           {/* ===== RANKING SECTIONS (thumbnail grids) ===== */}
           {currentRankings.map((ranking, ri) => (
             <div key={ri} className="mt-5 px-3">
-              {/* Section header */}
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-black text-white">{ranking.label}</h3>
               </div>
 
-              {/* Thumbnail grid - horizontal scroll */}
               <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
                 {ranking.restaurants.slice(0, 3).map((restaurant, idx) => (
                   <ShopThumbnail
                     key={restaurant.id}
                     restaurant={restaurant}
-                    isActive={activeShopId === restaurant.id}
                     rank={idx}
                     onClick={() => handleThumbnailClick(restaurant)}
                   />
@@ -420,7 +382,7 @@ const VisitorTab = () => {
           {/* Tap hint */}
           <div className="flex justify-center mt-6 mb-4">
             <span className="text-[10px] font-bold px-3 py-1.5 rounded-full" style={{ background: "hsla(0, 0%, 100%, 0.06)", color: "hsla(0, 0%, 100%, 0.35)" }}>
-              サムネイルをタップ → 動画再生 → タップで予約
+              Tap thumbnail to view details & reserve
             </span>
           </div>
         </div>
@@ -429,7 +391,7 @@ const VisitorTab = () => {
       {/* Bottom navigation (mobile) */}
       <BottomNav />
 
-      {/* Restaurant detail modal (opens on video/thumbnail double-tap) */}
+      {/* Restaurant detail modal */}
       <RestaurantDetailModal
         restaurant={selectedRestaurant}
         open={!!selectedRestaurant}
