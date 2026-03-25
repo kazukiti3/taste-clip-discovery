@@ -20,6 +20,10 @@ export interface ShopRow {
   average_budget_max: number | null;
   categories: string[] | null;
   is_active: boolean | null;
+  has_private_room: boolean | null;
+  is_family_friendly: boolean | null;
+  is_couple_friendly: boolean | null;
+  has_power_outlets: boolean | null;
 }
 
 export const useShops = () => {

@@ -231,9 +231,13 @@ export type Database = {
           description: string | null
           google_maps_url: string | null
           google_place_id: string | null
+          has_power_outlets: boolean | null
+          has_private_room: boolean | null
           id: string
           image_url: string | null
           is_active: boolean | null
+          is_couple_friendly: boolean | null
+          is_family_friendly: boolean | null
           last_order_time: string | null
           name: string
           open_time: string | null
@@ -255,9 +259,13 @@ export type Database = {
           description?: string | null
           google_maps_url?: string | null
           google_place_id?: string | null
+          has_power_outlets?: boolean | null
+          has_private_room?: boolean | null
           id?: string
           image_url?: string | null
           is_active?: boolean | null
+          is_couple_friendly?: boolean | null
+          is_family_friendly?: boolean | null
           last_order_time?: string | null
           name: string
           open_time?: string | null
@@ -279,9 +287,13 @@ export type Database = {
           description?: string | null
           google_maps_url?: string | null
           google_place_id?: string | null
+          has_power_outlets?: boolean | null
+          has_private_room?: boolean | null
           id?: string
           image_url?: string | null
           is_active?: boolean | null
+          is_couple_friendly?: boolean | null
+          is_family_friendly?: boolean | null
           last_order_time?: string | null
           name?: string
           open_time?: string | null

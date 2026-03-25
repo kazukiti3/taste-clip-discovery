@@ -83,7 +83,11 @@ const genres = [
 ];
 
 // Build ranking groups from DB shops grouped by sub_area
-function buildRankingGroups(shopsBySubArea: Record<string, Restaurant[]>, allShops: Restaurant[]) {
+function buildRankingGroups(
+  shopsBySubArea: Record<string, Restaurant[]>,
+  allShops: Restaurant[],
+  shopMap: Map<string, ShopRow>,
+) {
   const get = (subArea: string) => shopsBySubArea[subArea] || [];
   const others = (exclude: string) => allShops.filter(s => !get(exclude).some(g => g.shopId === s.shopId));
 
@@ -98,20 +102,32 @@ function buildRankingGroups(shopsBySubArea: Record<string, Restaurant[]>, allSho
     };
 
     const sorted = [...primary].sort((a, b) => b.rating - a.rating);
-    const byCost = [...primary].sort((a, b) => {
-      // Lower price first (basic heuristic from price string)
-      return (a.price || "").localeCompare(b.price || "");
+    const byCost = [...primary].sort((a, b) => (a.price || "").localeCompare(b.price || ""));
+
+    // Filter by real DB boolean flags
+    const withFlag = (list: Restaurant[], flag: keyof ShopRow) =>
+      list.filter(r => r.shopId && shopMap.get(r.shopId)?.[flag] === true);
+
+    const privateRoom = withFlag(allShops, "has_private_room");
+    const familyFriendly = withFlag(allShops, "is_family_friendly");
+    const coupleFriendly = withFlag(allShops, "is_couple_friendly");
+    const powerOutlets = withFlag(allShops, "has_power_outlets");
+
+    // Budget ≤ 3000 yen
+    const budget3000 = allShops.filter(r => {
+      const shop = r.shopId ? shopMap.get(r.shopId) : null;
+      return shop && shop.average_budget_min != null && shop.average_budget_min <= 3000;
     });
 
     return [
       { label: "今すぐ入れるお店 🔥", restaurants: pad(primary) },
       { label: "コスパ最強 💰", restaurants: pad(byCost) },
       { label: "人気ランキング 👑", restaurants: pad(sorted) },
-      { label: "充電コンセント 🔌", restaurants: pad([...primary].reverse()) },
-      { label: "カップルに人気 💑", restaurants: pad([...sorted].reverse()) },
-      { label: "個室あり 🚪", restaurants: pad(primary) },
-      { label: "3,000円で満足 🍽️", restaurants: pad(byCost) },
-      { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: pad([...primary].reverse()) },
+      { label: "充電コンセント 🔌", restaurants: pad(powerOutlets) },
+      { label: "カップルに人気 💑", restaurants: pad(coupleFriendly) },
+      { label: "個室あり 🚪", restaurants: pad(privateRoom) },
+      { label: "3,000円で満足 🍽️", restaurants: pad(budget3000) },
+      { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: pad(familyFriendly) },
     ];
   };
 
