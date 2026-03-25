@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, Sun, Moon, Users, MapPin } from "lucide-react";
 import type { Restaurant } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import BottomNav from "@/components/BottomNav";
@@ -84,25 +84,25 @@ const pvcRestaurant: Restaurant[] = [
 
 const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }[]> = {
   "ltt-japanese": [
-    { label: "Available Now 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4]] },
-    { label: "Best Value 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5]] },
-    { label: "Most Popular 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3]] },
+    { label: "Available Now 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4], lttJapanese[1], lttJapanese[5], lttJapanese[3], ...lttLocal.slice(0, 2), ...lttBar.slice(0, 2)] },
+    { label: "Best Value 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5], lttJapanese[0], lttJapanese[3], lttJapanese[1], ...lttLocal.slice(0, 2), ...pvcStreet.slice(0, 2)] },
+    { label: "Most Popular 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3], lttJapanese[4], lttJapanese[2], lttJapanese[5], ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2)] },
   ],
   "ltt-local": [
-    { label: "Available Now 🔥", restaurants: [lttLocal[0], lttLocal[1], lttLocal[2]] },
-    { label: "Most Popular 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1]] },
+    { label: "Available Now 🔥", restaurants: [...lttLocal, ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 3)] },
+    { label: "Most Popular 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1], ...lttBar, ...pvcRestaurant.slice(0, 2), ...lttJapanese.slice(0, 2)] },
   ],
   "ltt-bar": [
-    { label: "Available Now 🔥", restaurants: [lttBar[0], lttBar[1], lttBar[2]] },
-    { label: "Most Popular 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1]] },
+    { label: "Available Now 🔥", restaurants: [...lttBar, ...lttLocal, ...lttJapanese.slice(0, 4)] },
+    { label: "Most Popular 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1], ...lttLocal, ...pvcStreet, ...lttJapanese.slice(0, 1)] },
   ],
   "pvc-street": [
-    { label: "Available Now 🔥", restaurants: [pvcStreet[0], pvcStreet[1], pvcStreet[2]] },
-    { label: "Best Value 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcStreet[0]] },
+    { label: "Available Now 🔥", restaurants: [...pvcStreet, ...pvcRestaurant, ...lttLocal, ...lttJapanese.slice(0, 1)] },
+    { label: "Best Value 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcStreet[0], ...pvcRestaurant, ...lttJapanese.slice(2, 5), ...lttLocal.slice(0, 1)] },
   ],
   "pvc-restaurant": [
-    { label: "Available Now 🔥", restaurants: [pvcRestaurant[0], pvcRestaurant[1], pvcRestaurant[2]] },
-    { label: "Most Popular 👑", restaurants: [pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1]] },
+    { label: "Available Now 🔥", restaurants: [...pvcRestaurant, ...pvcStreet, ...lttLocal, ...lttJapanese.slice(0, 1)] },
+    { label: "Most Popular 👑", restaurants: [pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1], ...pvcStreet, ...lttBar, ...lttJapanese.slice(0, 1)] },
   ],
 };
 
@@ -120,17 +120,19 @@ const ShopThumbnail = ({
 }) => (
   <button
     onClick={onClick}
-    className="flex flex-col items-center gap-1 transition-all"
-    style={{ minWidth: 90 }}
+    className="flex flex-col items-center transition-all shrink-0"
+    style={{ width: 100 }}
   >
     <div
-      className="relative w-20 h-20 rounded-xl overflow-hidden transition-all"
+      className="relative w-full rounded-xl overflow-hidden transition-all"
       style={{
+        aspectRatio: "3/4",
         border: "2px solid hsla(0, 0%, 100%, 0.1)",
         boxShadow: "0 2px 8px hsla(0, 0%, 0%, 0.3)",
       }}
     >
       <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
       {rank !== undefined && (
         <span
           className="absolute top-1 left-1 w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black text-white"
@@ -146,13 +148,11 @@ const ShopThumbnail = ({
           {rank + 1}
         </span>
       )}
+      <div className="absolute bottom-0 left-0 right-0 px-1.5 pb-1.5">
+        <p className="text-[9px] font-bold text-white leading-tight line-clamp-2">{restaurant.name}</p>
+        <p className="text-[8px] text-white/60 mt-0.5">{restaurant.price}</p>
+      </div>
     </div>
-    <span
-      className="text-[10px] font-bold text-center leading-tight max-w-[80px] truncate"
-      style={{ color: "hsla(0, 0%, 100%, 0.7)" }}
-    >
-      {restaurant.name}
-    </span>
   </button>
 );
 
@@ -315,6 +315,75 @@ const VisitorTab = () => {
             ))}
           </div>
 
+          {/* ===== FILTER BUTTONS: Place / Time / People ===== */}
+          <div className="flex items-center gap-2 px-3 mt-3 overflow-x-auto no-scrollbar">
+            {/* Place */}
+            <button
+              className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-all"
+              style={{
+                background: "hsla(0, 0%, 100%, 0.08)",
+                color: "hsla(0, 0%, 100%, 0.8)",
+                border: "1px solid hsla(0, 0%, 100%, 0.12)",
+              }}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              {currentParentNode?.label || "Area"}
+            </button>
+
+            {/* Time: Lunch */}
+            <button
+              className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-all"
+              style={{
+                background: "hsla(45, 100%, 50%, 0.15)",
+                color: "hsl(45, 100%, 60%)",
+                border: "1px solid hsla(45, 100%, 50%, 0.25)",
+              }}
+            >
+              <Sun className="w-3.5 h-3.5" />
+              Lunch
+            </button>
+
+            {/* Time: Dinner */}
+            <button
+              className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-all"
+              style={{
+                background: "hsla(0, 0%, 100%, 0.08)",
+                color: "hsla(0, 0%, 100%, 0.6)",
+                border: "1px solid hsla(0, 0%, 100%, 0.12)",
+              }}
+            >
+              <Moon className="w-3.5 h-3.5" />
+              Dinner
+            </button>
+
+            {/* People count */}
+            {[1, 2, 3].map(n => (
+              <button
+                key={n}
+                className="shrink-0 flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold transition-all"
+                style={{
+                  background: n === 2 ? "hsla(0, 0%, 100%, 0.15)" : "hsla(0, 0%, 100%, 0.08)",
+                  color: n === 2 ? "hsl(0, 0%, 100%)" : "hsla(0, 0%, 100%, 0.6)",
+                  border: `1px solid hsla(0, 0%, 100%, ${n === 2 ? '0.2' : '0.12'})`,
+                }}
+              >
+                <Users className="w-3.5 h-3.5" />
+                {n}
+              </button>
+            ))}
+            <button
+              className="shrink-0 flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold transition-all"
+              style={{
+                background: "hsla(0, 0%, 100%, 0.08)",
+                color: "hsla(0, 0%, 100%, 0.6)",
+                border: "1px solid hsla(0, 0%, 100%, 0.12)",
+              }}
+            >
+              <Users className="w-3.5 h-3.5" />
+              4+
+            </button>
+          </div>
+
           {/* ===== VIDEO PLAYBACK AREA ===== */}
           <div className="relative mx-3 mt-3 rounded-2xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
             <video
@@ -361,13 +430,13 @@ const VisitorTab = () => {
 
           {/* ===== RANKING SECTIONS (thumbnail grids) ===== */}
           {currentRankings.map((ranking, ri) => (
-            <div key={ri} className="mt-5 px-3">
-              <div className="flex items-center justify-between mb-3">
+            <div key={ri} className={`${ri === 0 ? 'mt-3' : 'mt-1'} px-3`}>
+              <div className="flex items-center justify-between mb-2">
                 <h3 className="text-sm font-black text-white">{ranking.label}</h3>
               </div>
 
-              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-                {ranking.restaurants.slice(0, 3).map((restaurant, idx) => (
+              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
                   <ShopThumbnail
                     key={restaurant.id}
                     restaurant={restaurant}
