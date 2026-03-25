@@ -19,11 +19,11 @@ const VideoCard = ({ image, title, creator, location, views, saves, tags = [], t
       style={{ animationDelay: `${delay}ms` }}
     >
       {/* Thumbnail */}
-      <div className="aspect-video relative overflow-hidden">
+      <div className="aspect-video relative overflow-hidden bg-black">
         <img
           src={image}
           alt={title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-primary/20 to-transparent" />
 
