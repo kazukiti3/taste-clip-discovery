@@ -239,20 +239,23 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
           {/* Description */}
           <p className="text-xs text-muted-foreground leading-relaxed">{details.description}</p>
 
-          {/* Info grid */}
-          <div className="grid grid-cols-4 gap-2">
-            {[
-              { icon: Clock, label: "営業時間", value: details.hours },
-              { icon: Phone, label: "電話", value: details.phone },
-              { icon: Users, label: "席数", value: `${details.seats}席` },
-              { icon: Star, label: "予算", value: details.avgPrice },
-            ].map(({ icon: Icon, label, value }) => (
-              <div key={label} className="bg-muted/50 rounded-lg p-2 text-center">
-                <Icon className="w-3.5 h-3.5 mx-auto mb-1 text-primary" />
-                <p className="text-[9px] text-muted-foreground">{label}</p>
-                <p className="text-[10px] font-bold text-foreground truncate">{value}</p>
-              </div>
-            ))}
+          {/* Info grid - 3 columns, full text visible */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="bg-muted/50 rounded-lg p-3">
+              <Clock className="w-4 h-4 mb-1 text-primary" />
+              <p className="text-[9px] text-muted-foreground">営業時間</p>
+              <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{details.hours}</p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3">
+              <Star className="w-4 h-4 mb-1 text-primary" />
+              <p className="text-[9px] text-muted-foreground">予算</p>
+              <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{details.avgPrice}</p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3">
+              <Users className="w-4 h-4 mb-1 text-primary" />
+              <p className="text-[9px] text-muted-foreground">席数</p>
+              <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{details.seats}席</p>
+            </div>
           </div>
 
           {/* Reservation button - moved up */}
