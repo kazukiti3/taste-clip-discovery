@@ -225,54 +225,72 @@ export type Database = {
           area: string | null
           average_budget_max: number | null
           average_budget_min: number | null
+          categories: string[] | null
           close_time: string | null
           created_at: string | null
           description: string | null
           google_maps_url: string | null
           google_place_id: string | null
           id: string
+          image_url: string | null
           is_active: boolean | null
           last_order_time: string | null
           name: string
           open_time: string | null
           phone: string | null
+          price_display: string | null
+          rating: number | null
+          sub_area: string | null
           total_seats: number | null
+          video_url: string | null
         }
         Insert: {
           address?: string | null
           area?: string | null
           average_budget_max?: number | null
           average_budget_min?: number | null
+          categories?: string[] | null
           close_time?: string | null
           created_at?: string | null
           description?: string | null
           google_maps_url?: string | null
           google_place_id?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean | null
           last_order_time?: string | null
           name: string
           open_time?: string | null
           phone?: string | null
+          price_display?: string | null
+          rating?: number | null
+          sub_area?: string | null
           total_seats?: number | null
+          video_url?: string | null
         }
         Update: {
           address?: string | null
           area?: string | null
           average_budget_max?: number | null
           average_budget_min?: number | null
+          categories?: string[] | null
           close_time?: string | null
           created_at?: string | null
           description?: string | null
           google_maps_url?: string | null
           google_place_id?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean | null
           last_order_time?: string | null
           name?: string
           open_time?: string | null
           phone?: string | null
+          price_display?: string | null
+          rating?: number | null
+          sub_area?: string | null
           total_seats?: number | null
+          video_url?: string | null
         }
         Relationships: []
       }
