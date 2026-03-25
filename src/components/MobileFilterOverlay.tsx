@@ -1,16 +1,6 @@
 import { useState } from "react";
-import { MapPin, ChevronDown, X } from "lucide-react";
+import { UtensilsCrossed, ChevronDown } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-
-interface Area {
-  id: string;
-  label: string;
-}
-
-interface SubLocation {
-  id: string;
-  label: string;
-}
 
 interface Genre {
   id: string;
@@ -18,9 +8,9 @@ interface Genre {
 }
 
 interface MobileFilterOverlayProps {
-  areas: Area[];
+  areas: { id: string; label: string }[];
   selectedArea: string;
-  subLocations: SubLocation[];
+  subLocations: { id: string; label: string }[];
   selectedSubLocation: string;
   genres: Genre[];
   onAreaChange: (id: string) => void;
@@ -28,22 +18,13 @@ interface MobileFilterOverlayProps {
 }
 
 const MobileFilterOverlay = ({
-  areas,
-  selectedArea,
-  subLocations,
-  selectedSubLocation,
   genres,
-  onAreaChange,
-  onSubLocationChange,
 }: MobileFilterOverlayProps) => {
   const [open, setOpen] = useState(false);
-
-  const areaLabel = areas.find(a => a.id === selectedArea)?.label || "";
-  const subLabel = subLocations.find(s => s.id === selectedSubLocation)?.label || "";
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
 
   return (
     <>
-      {/* Compact area chip */}
       <button
         onClick={() => setOpen(true)}
         className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-white transition-all shrink-0"
@@ -52,78 +33,39 @@ const MobileFilterOverlay = ({
           border: "1px solid hsla(0, 0%, 100%, 0.15)",
         }}
       >
-        <MapPin className="w-3 h-3" />
-        {areaLabel}
+        <UtensilsCrossed className="w-3 h-3" />
+        {selectedGenre ? genres.find(g => g.id === selectedGenre)?.label : "ジャンル"}
         <ChevronDown className="w-3 h-3 opacity-60" />
       </button>
 
-      {/* Bottom sheet */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="rounded-t-2xl section-dark border-white/10 max-h-[70vh]">
+        <SheetContent side="bottom" className="rounded-t-2xl section-dark border-white/10 max-h-[60vh]">
           <SheetHeader>
-            <SheetTitle className="text-white text-left">エリア・ジャンルを選択</SheetTitle>
+            <SheetTitle className="text-white text-left">ジャンルを選択</SheetTitle>
           </SheetHeader>
 
-          <div className="mt-4 space-y-5 pb-6 overflow-y-auto">
-            {/* Areas */}
-            <div>
-              <h4 className="text-xs font-bold text-white/50 mb-2 tracking-wider">エリア</h4>
-              <div className="flex flex-wrap gap-2">
-                {areas.map((a) => (
-                  <button
-                    key={a.id}
-                    onClick={() => { onAreaChange(a.id); }}
-                    className="px-4 py-2 rounded-xl text-sm font-bold transition-all"
-                    style={{
-                      background: selectedArea === a.id ? "hsl(45 100% 50%)" : "hsla(0, 0%, 100%, 0.08)",
-                      color: selectedArea === a.id ? "hsl(0 0% 7%)" : "hsl(0 0% 80%)",
-                    }}
-                  >
-                    {a.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Sub-locations */}
-            {subLocations.length > 0 && (
-              <div>
-                <h4 className="text-xs font-bold text-white/50 mb-2 tracking-wider">場所</h4>
-                <div className="flex flex-wrap gap-2">
-                  {subLocations.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => { onSubLocationChange(s.id); setOpen(false); }}
-                      className="px-3 py-2 rounded-lg text-sm font-bold transition-all"
-                      style={{
-                        background: selectedSubLocation === s.id ? "hsla(0, 0%, 100%, 0.2)" : "hsla(0, 0%, 100%, 0.06)",
-                        color: selectedSubLocation === s.id ? "hsl(0 0% 100%)" : "hsl(0 0% 60%)",
-                      }}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Genres */}
-            <div>
-              <h4 className="text-xs font-bold text-white/50 mb-2 tracking-wider">ジャンル</h4>
-              <div className="flex flex-wrap gap-2">
-                {genres.map((g) => (
+          <div className="mt-4 pb-6">
+            <div className="flex flex-wrap gap-2">
+              {genres.map((g) => {
+                const isActive = selectedGenre === g.id;
+                return (
                   <button
                     key={g.id}
-                    className="px-3 py-2 rounded-lg text-sm font-bold transition-all text-white/70 hover:text-white"
+                    onClick={() => {
+                      setSelectedGenre(isActive ? null : g.id);
+                      setOpen(false);
+                    }}
+                    className="px-4 py-2.5 rounded-xl text-sm font-bold transition-all"
                     style={{
-                      background: "hsla(0, 0%, 100%, 0.06)",
-                      border: "1px solid hsla(0, 0%, 100%, 0.1)",
+                      background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
+                      color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.7)",
+                      border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.1)"}`,
                     }}
                   >
                     {g.label}
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
           </div>
         </SheetContent>
