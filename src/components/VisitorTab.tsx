@@ -48,62 +48,72 @@ const VIDEO_BASE = "https://hqnsakexmqjtsewymbgk.supabase.co/storage/v1/object/p
 
 // ===== Lê Thánh Tôn restaurants =====
 const lttJapanese: Restaurant[] = [
-  { id: 101, name: "Gyu-Kaku Japanese BBQ", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.5, price: "¥2,100〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` },
-  { id: 102, name: "Fujiro Japanese Restaurant", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.3, price: "¥2,400〜", videoUrl: `${VIDEO_BASE}/cuud.mp4` },
-  { id: 103, name: "Yoshinoya Lê Thánh Tôn", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.0, price: "¥720〜", videoUrl: `${VIDEO_BASE}/yosinoya-t1.mp4` },
-  { id: 104, name: "Ichiban Sushi", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.2, price: "¥1,500〜", videoUrl: `${VIDEO_BASE}/zundouya.mp4` },
-  { id: 105, name: "Marukame Udon", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "¥540〜", videoUrl: `${VIDEO_BASE}/tenya_haneda_t1.mp4` },
-  { id: 106, name: "Tokyo Deli", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.1, price: "¥1,080〜", videoUrl: `${VIDEO_BASE}/ringarhat.mp4` },
+  { id: 101, name: "Gyu-Kaku Japanese BBQ", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.5, price: "¥2,100〜 / 350,000₫〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` },
+  { id: 102, name: "Fujiro Japanese Restaurant", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.3, price: "¥2,400〜 / 400,000₫〜", videoUrl: `${VIDEO_BASE}/cuud.mp4` },
+  { id: 103, name: "Yoshinoya Lê Thánh Tôn", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.0, price: "¥720〜 / 120,000₫〜", videoUrl: `${VIDEO_BASE}/yosinoya-t1.mp4` },
+  { id: 104, name: "Ichiban Sushi", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.2, price: "¥1,500〜 / 250,000₫〜", videoUrl: `${VIDEO_BASE}/zundouya.mp4` },
+  { id: 105, name: "Marukame Udon", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "¥540〜 / 90,000₫〜", videoUrl: `${VIDEO_BASE}/tenya_haneda_t1.mp4` },
+  { id: 106, name: "Tokyo Deli", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.1, price: "¥1,080〜 / 180,000₫〜", videoUrl: `${VIDEO_BASE}/ringarhat.mp4` },
 ];
 
 const lttLocal: Restaurant[] = [
-  { id: 201, name: "Bếp Mẹ Ỉn", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.6, price: "¥480〜" },
-  { id: 202, name: "Phở Hùng", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.2, price: "¥360〜" },
-  { id: 203, name: "Cơm Tấm Bụi Sài Gòn", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.3, price: "¥300〜" },
+  { id: 201, name: "Bếp Mẹ Ỉn", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.6, price: "¥480〜 / 80,000₫〜" },
+  { id: 202, name: "Phở Hùng", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.2, price: "¥360〜 / 60,000₫〜" },
+  { id: 203, name: "Cơm Tấm Bụi Sài Gòn", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.3, price: "¥300〜 / 50,000₫〜" },
 ];
 
 const lttBar: Restaurant[] = [
-  { id: 301, name: "The Racha Room", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.5, price: "¥1,200〜" },
-  { id: 302, name: "Cafe Apartment", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "¥480〜" },
-  { id: 303, name: "Saigon Saigon Bar", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.3, price: "¥900〜" },
+  { id: 301, name: "The Racha Room", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.5, price: "¥1,200〜 / 200,000₫〜" },
+  { id: 302, name: "Cafe Apartment", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "¥480〜 / 80,000₫〜" },
+  { id: 303, name: "Saigon Saigon Bar", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.3, price: "¥900〜 / 150,000₫〜" },
 ];
 
 // ===== Phạm Viết Chánh restaurants =====
-const pvcGoroichi: Restaurant = { id: 600, name: "Goroichi", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.8, price: "¥1,800〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` };
+const pvcGoroichi: Restaurant = { id: 600, name: "Goroichi", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.8, price: "¥1,800〜 / 300,000₫〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` };
 
 const pvcStreet: Restaurant[] = [
-  { id: 401, name: "Captain Phook", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.4, price: "¥420〜" },
-  { id: 402, name: "Bánh Mì Phú Duy", image: foodThumb2, area: "Phạm Viết Chánh", rating: 4.7, price: "¥150〜" },
-  { id: 403, name: "Cơm Gà Tam Kỳ Hồng Nga", image: foodThumb3, area: "Phạm Viết Chánh", rating: 4.5, price: "¥270〜" },
+  { id: 401, name: "Captain Phook", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.4, price: "¥420〜 / 70,000₫〜" },
+  { id: 402, name: "Bánh Mì Phú Duy", image: foodThumb2, area: "Phạm Viết Chánh", rating: 4.7, price: "¥150〜 / 25,000₫〜" },
+  { id: 403, name: "Cơm Gà Tam Kỳ Hồng Nga", image: foodThumb3, area: "Phạm Viết Chánh", rating: 4.5, price: "¥270〜 / 45,000₫〜" },
 ];
 
 const pvcRestaurant: Restaurant[] = [
-  { id: 501, name: "Quán Bụi Garden", image: foodThumb4, area: "Phạm Viết Chánh", rating: 4.5, price: "¥900〜" },
-  { id: 502, name: "Hủ Tiếu Nam Vang Liến", image: foodThumb5, area: "Phạm Viết Chánh", rating: 4.3, price: "¥300〜" },
-  { id: 503, name: "Bún Bò Huế Đông Ba", image: foodThumb6, area: "Phạm Viết Chánh", rating: 4.4, price: "¥330〜" },
+  { id: 501, name: "Quán Bụi Garden", image: foodThumb4, area: "Phạm Viết Chánh", rating: 4.5, price: "¥900〜 / 150,000₫〜" },
+  { id: 502, name: "Hủ Tiếu Nam Vang Liến", image: foodThumb5, area: "Phạm Viết Chánh", rating: 4.3, price: "¥300〜 / 50,000₫〜" },
+  { id: 503, name: "Bún Bò Huế Đông Ba", image: foodThumb6, area: "Phạm Viết Chánh", rating: 4.4, price: "¥330〜 / 55,000₫〜" },
 ];
 
 const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }[]> = {
   "ltt-japanese": [
-    { label: "Available Now 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4], lttJapanese[1], lttJapanese[5], lttJapanese[3], ...lttLocal.slice(0, 2), ...lttBar.slice(0, 2)] },
-    { label: "Best Value 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5], lttJapanese[0], lttJapanese[3], lttJapanese[1], ...lttLocal.slice(0, 2), ...pvcStreet.slice(0, 2)] },
-    { label: "Most Popular 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3], lttJapanese[4], lttJapanese[2], lttJapanese[5], ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2)] },
+    { label: "今すぐ入れるお店 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4], lttJapanese[1], lttJapanese[5], lttJapanese[3], ...lttLocal.slice(0, 2), ...lttBar.slice(0, 2)] },
+    { label: "コスパ最強 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5], lttJapanese[0], lttJapanese[3], lttJapanese[1], ...lttLocal.slice(0, 2), ...pvcStreet.slice(0, 2)] },
+    { label: "人気ランキング 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3], lttJapanese[4], lttJapanese[2], lttJapanese[5], ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2)] },
+    { label: "個室あり 🚪", restaurants: [lttJapanese[1], lttJapanese[0], lttBar[0], lttJapanese[3], lttJapanese[5], ...pvcRestaurant, ...lttLocal.slice(0, 2), ...lttBar.slice(1, 3)] },
+    { label: "3,000円で満足 🍽️", restaurants: [lttJapanese[0], lttJapanese[3], lttJapanese[1], lttLocal[0], lttBar[0], lttJapanese[5], lttJapanese[4], lttLocal[2], ...pvcRestaurant.slice(0, 2)] },
+    { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[0], lttLocal[0], lttLocal[2], lttJapanese[1], ...pvcStreet.slice(0, 2), ...lttBar.slice(0, 2)] },
   ],
   "ltt-local": [
-    { label: "Available Now 🔥", restaurants: [...lttLocal, ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 3)] },
-    { label: "Most Popular 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1], ...lttBar, ...pvcRestaurant.slice(0, 2), ...lttJapanese.slice(0, 2)] },
+    { label: "今すぐ入れるお店 🔥", restaurants: [...lttLocal, ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 3)] },
+    { label: "人気ランキング 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1], ...lttBar, ...pvcRestaurant.slice(0, 2), ...lttJapanese.slice(0, 2)] },
+    { label: "個室あり 🚪", restaurants: [lttLocal[0], ...lttJapanese.slice(0, 3), ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2), lttLocal[1], lttLocal[2]] },
+    { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [lttLocal[2], lttLocal[0], ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 2), lttLocal[1], lttBar[1]] },
   ],
   "ltt-bar": [
-    { label: "Available Now 🔥", restaurants: [...lttBar, ...lttLocal, ...lttJapanese.slice(0, 4)] },
-    { label: "Most Popular 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1], ...lttLocal, ...pvcStreet, ...lttJapanese.slice(0, 1)] },
+    { label: "今すぐ入れるお店 🔥", restaurants: [...lttBar, ...lttLocal, ...lttJapanese.slice(0, 4)] },
+    { label: "人気ランキング 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1], ...lttLocal, ...pvcStreet, ...lttJapanese.slice(0, 1)] },
+    { label: "3,000円で満足 🍽️", restaurants: [lttBar[1], lttBar[2], ...lttLocal, lttBar[0], ...lttJapanese.slice(2, 5), ...pvcStreet.slice(0, 2)] },
   ],
   "pvc-street": [
-    { label: "Available Now 🔥", restaurants: [pvcGoroichi, ...pvcStreet, ...pvcRestaurant, ...lttLocal, ...lttJapanese.slice(0, 1)] },
-    { label: "Best Value 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcGoroichi, pvcStreet[0], ...pvcRestaurant, ...lttJapanese.slice(2, 5), ...lttLocal.slice(0, 1)] },
+    { label: "今すぐ入れるお店 🔥", restaurants: [pvcGoroichi, ...pvcStreet, ...pvcRestaurant, ...lttLocal, ...lttJapanese.slice(0, 1)] },
+    { label: "コスパ最強 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcGoroichi, pvcStreet[0], ...pvcRestaurant, ...lttJapanese.slice(2, 5), ...lttLocal.slice(0, 1)] },
+    { label: "個室あり 🚪", restaurants: [pvcGoroichi, pvcRestaurant[0], ...pvcStreet, ...lttJapanese.slice(0, 3), ...lttLocal.slice(0, 2), pvcRestaurant[1]] },
+    { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [pvcGoroichi, pvcStreet[2], pvcRestaurant[0], ...pvcStreet.slice(0, 2), ...lttLocal, ...lttJapanese.slice(0, 2)] },
   ],
   "pvc-restaurant": [
-    { label: "Available Now 🔥", restaurants: [pvcGoroichi, ...pvcRestaurant, ...pvcStreet, ...lttLocal, ...lttJapanese.slice(0, 1)] },
-    { label: "Most Popular 👑", restaurants: [pvcGoroichi, pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1], ...pvcStreet, ...lttBar, ...lttJapanese.slice(0, 1)] },
+    { label: "今すぐ入れるお店 🔥", restaurants: [pvcGoroichi, ...pvcRestaurant, ...pvcStreet, ...lttLocal, ...lttJapanese.slice(0, 1)] },
+    { label: "人気ランキング 👑", restaurants: [pvcGoroichi, pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1], ...pvcStreet, ...lttBar, ...lttJapanese.slice(0, 1)] },
+    { label: "3,000円で満足 🍽️", restaurants: [pvcRestaurant[1], pvcRestaurant[2], pvcGoroichi, ...pvcStreet, pvcRestaurant[0], ...lttLocal, ...lttJapanese.slice(2, 4)] },
+    { label: "個室あり 🚪", restaurants: [pvcGoroichi, pvcRestaurant[0], ...pvcStreet.slice(0, 2), ...lttJapanese.slice(0, 3), ...lttBar.slice(0, 2), pvcRestaurant[2]] },
   ],
 };
 
@@ -305,15 +315,15 @@ const VisitorTab = () => {
             />
           </div>
 
-          {/* ===== AREA BUTTONS ===== */}
-          <div className="flex items-center gap-2 px-3 mt-3">
+          {/* ===== AREA + FILTER BUTTONS ===== */}
+          <div className="flex items-center gap-2 px-3 mt-2 overflow-x-auto no-scrollbar">
             {areaTree.map(area => {
               const isActive = selectedParent === area.id;
               return (
                 <button
                   key={area.id}
                   onClick={() => handleParentClick(area.id)}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-black transition-all text-center"
+                  className="shrink-0 px-4 py-2 rounded-full text-xs font-black transition-all"
                   style={{
                     background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
                     color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.6)",
@@ -324,55 +334,53 @@ const VisitorTab = () => {
                 </button>
               );
             })}
-          </div>
 
-          {/* ===== TIME + PEOPLE FILTER ===== */}
-          <div className="flex items-center gap-2 px-3 mt-2 overflow-x-auto no-scrollbar">
-            {/* Time: Lunch */}
+            <div className="w-px h-6 mx-0.5 shrink-0" style={{ background: "hsla(0, 0%, 100%, 0.12)" }} />
+
             <button
               onClick={() => setTimeFilter("lunch")}
-              className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full transition-all"
+              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
               style={{
                 background: timeFilter === "lunch" ? "hsla(45, 100%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.08)",
                 color: timeFilter === "lunch" ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
                 border: `1px solid ${timeFilter === "lunch" ? "hsla(45, 100%, 50%, 0.3)" : "hsla(0, 0%, 100%, 0.12)"}`,
               }}
             >
-              <Sun className="w-5 h-5" />
+              <Sun className="w-4 h-4" />
             </button>
-
-            {/* Time: Dinner */}
             <button
               onClick={() => setTimeFilter("dinner")}
-              className="shrink-0 flex items-center justify-center w-10 h-10 rounded-full transition-all"
+              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
               style={{
                 background: timeFilter === "dinner" ? "hsla(220, 80%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.08)",
                 color: timeFilter === "dinner" ? "hsl(220, 80%, 70%)" : "hsla(0, 0%, 100%, 0.5)",
                 border: `1px solid ${timeFilter === "dinner" ? "hsla(220, 80%, 50%, 0.3)" : "hsla(0, 0%, 100%, 0.12)"}`,
               }}
             >
-              <Moon className="w-5 h-5" />
+              <Moon className="w-4 h-4" />
             </button>
 
-            <div className="w-px h-6 mx-1" style={{ background: "hsla(0, 0%, 100%, 0.12)" }} />
+            <div className="w-px h-6 mx-0.5 shrink-0" style={{ background: "hsla(0, 0%, 100%, 0.12)" }} />
 
-            {/* People count */}
             {[1, 2, 3, 4].map(n => (
               <button
                 key={n}
                 onClick={() => setPeopleCount(n)}
-                className="shrink-0 flex items-center gap-1 px-3 py-2 rounded-full text-xs font-bold transition-all"
+                className="shrink-0 flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all"
                 style={{
                   background: peopleCount === n ? "hsla(0, 0%, 100%, 0.18)" : "hsla(0, 0%, 100%, 0.08)",
                   color: peopleCount === n ? "hsl(0, 0%, 100%)" : "hsla(0, 0%, 100%, 0.5)",
                   border: `1px solid hsla(0, 0%, 100%, ${peopleCount === n ? '0.25' : '0.12'})`,
                 }}
               >
-                <Users className="w-3.5 h-3.5" />
+                <Users className="w-3 h-3" />
                 {n === 4 ? "4+" : n}
               </button>
             ))}
           </div>
+
+
+
 
           {/* ===== VIDEO PLAYBACK AREA ===== */}
           <div className="relative mx-3 mt-3 rounded-2xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
