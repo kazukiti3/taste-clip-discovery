@@ -337,6 +337,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             </div>
           </div>
         </div>
+        </div>
       </DialogContent>
     </Dialog>
 
