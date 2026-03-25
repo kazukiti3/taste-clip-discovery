@@ -157,12 +157,12 @@ const ShopThumbnail = ({
     <div
       className="relative w-full rounded-xl overflow-hidden transition-all"
       style={{
-        aspectRatio: "3/4",
+        aspectRatio: "16/9",
         border: "2px solid hsla(0, 0%, 100%, 0.1)",
         boxShadow: "0 2px 8px hsla(0, 0%, 0%, 0.3)",
       }}
     >
-      <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
+      <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-contain bg-black" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
       {rank !== undefined && (
         <span
