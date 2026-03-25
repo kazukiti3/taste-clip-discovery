@@ -97,6 +97,8 @@ const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }
     { label: "今すぐ入れるお店 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4], lttJapanese[1], lttJapanese[5], lttJapanese[3], ...lttLocal.slice(0, 2), ...lttBar.slice(0, 2)] },
     { label: "コスパ最強 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5], lttJapanese[0], lttJapanese[3], lttJapanese[1], ...lttLocal.slice(0, 2), ...pvcStreet.slice(0, 2)] },
     { label: "人気ランキング 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3], lttJapanese[4], lttJapanese[2], lttJapanese[5], ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2)] },
+    { label: "充電コンセント 🔌", restaurants: [lttBar[1], lttJapanese[3], lttBar[0], lttJapanese[1], lttLocal[0], lttJapanese[0], ...pvcRestaurant.slice(0, 2), lttBar[2], lttJapanese[5]] },
+    { label: "カップルに人気 💑", restaurants: [lttBar[0], lttBar[2], lttJapanese[0], lttJapanese[1], lttBar[1], lttLocal[0], lttJapanese[3], ...pvcRestaurant.slice(0, 2), lttJapanese[5]] },
     { label: "個室あり 🚪", restaurants: [lttJapanese[1], lttJapanese[0], lttBar[0], lttJapanese[3], lttJapanese[5], ...pvcRestaurant, ...lttLocal.slice(0, 2), ...lttBar.slice(1, 3)] },
     { label: "3,000円で満足 🍽️", restaurants: [lttJapanese[0], lttJapanese[3], lttJapanese[1], lttLocal[0], lttBar[0], lttJapanese[5], lttJapanese[4], lttLocal[2], ...pvcRestaurant.slice(0, 2)] },
     { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[0], lttLocal[0], lttLocal[2], lttJapanese[1], ...pvcStreet.slice(0, 2), ...lttBar.slice(0, 2)] },
@@ -104,6 +106,8 @@ const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }
   "ltt-local": [
     { label: "今すぐ入れるお店 🔥", restaurants: [...lttLocal, ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 3)] },
     { label: "人気ランキング 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1], ...lttBar, ...pvcRestaurant.slice(0, 2), ...lttJapanese.slice(0, 2)] },
+    { label: "充電コンセント 🔌", restaurants: [lttBar[1], lttLocal[0], ...lttJapanese.slice(0, 3), lttBar[0], ...pvcRestaurant.slice(0, 2), lttLocal[1], lttLocal[2]] },
+    { label: "カップルに人気 💑", restaurants: [lttBar[0], lttBar[2], lttLocal[0], ...lttJapanese.slice(0, 3), ...pvcRestaurant.slice(0, 2), lttLocal[2], lttBar[1]] },
     { label: "個室あり 🚪", restaurants: [lttLocal[0], ...lttJapanese.slice(0, 3), ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2), lttLocal[1], lttLocal[2]] },
     { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [lttLocal[2], lttLocal[0], ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 2), lttLocal[1], lttBar[1]] },
   ],
