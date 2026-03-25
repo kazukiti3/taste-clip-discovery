@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, Sun, Moon, Users, MapPin } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, Sun, Moon, Users, MapPin, Zap, Heart, Coins, Baby } from "lucide-react";
 import type { Restaurant } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import BottomNav from "@/components/BottomNav";
@@ -42,6 +42,15 @@ const genres = [
   { id: "sushi", label: "寿司" },
   { id: "izakaya", label: "居酒屋" },
   { id: "vietnamese", label: "ベトナム料理" },
+  { id: "ramen", label: "ラーメン" },
+  { id: "udon", label: "うどん" },
+  { id: "curry", label: "カレー" },
+  { id: "cafe", label: "カフェ" },
+  { id: "bar", label: "バー" },
+  { id: "seafood", label: "海鮮" },
+  { id: "teppanyaki", label: "鉄板焼き" },
+  { id: "pho", label: "フォー" },
+  { id: "banhmi", label: "バインミー" },
 ];
 
 const VIDEO_BASE = "https://hqnsakexmqjtsewymbgk.supabase.co/storage/v1/object/public/videos/shops";
@@ -88,6 +97,8 @@ const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }
     { label: "今すぐ入れるお店 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4], lttJapanese[1], lttJapanese[5], lttJapanese[3], ...lttLocal.slice(0, 2), ...lttBar.slice(0, 2)] },
     { label: "コスパ最強 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5], lttJapanese[0], lttJapanese[3], lttJapanese[1], ...lttLocal.slice(0, 2), ...pvcStreet.slice(0, 2)] },
     { label: "人気ランキング 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3], lttJapanese[4], lttJapanese[2], lttJapanese[5], ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2)] },
+    { label: "充電コンセント 🔌", restaurants: [lttBar[1], lttJapanese[3], lttBar[0], lttJapanese[1], lttLocal[0], lttJapanese[0], ...pvcRestaurant.slice(0, 2), lttBar[2], lttJapanese[5]] },
+    { label: "カップルに人気 💑", restaurants: [lttBar[0], lttBar[2], lttJapanese[0], lttJapanese[1], lttBar[1], lttLocal[0], lttJapanese[3], ...pvcRestaurant.slice(0, 2), lttJapanese[5]] },
     { label: "個室あり 🚪", restaurants: [lttJapanese[1], lttJapanese[0], lttBar[0], lttJapanese[3], lttJapanese[5], ...pvcRestaurant, ...lttLocal.slice(0, 2), ...lttBar.slice(1, 3)] },
     { label: "3,000円で満足 🍽️", restaurants: [lttJapanese[0], lttJapanese[3], lttJapanese[1], lttLocal[0], lttBar[0], lttJapanese[5], lttJapanese[4], lttLocal[2], ...pvcRestaurant.slice(0, 2)] },
     { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[0], lttLocal[0], lttLocal[2], lttJapanese[1], ...pvcStreet.slice(0, 2), ...lttBar.slice(0, 2)] },
@@ -95,23 +106,31 @@ const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }
   "ltt-local": [
     { label: "今すぐ入れるお店 🔥", restaurants: [...lttLocal, ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 3)] },
     { label: "人気ランキング 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1], ...lttBar, ...pvcRestaurant.slice(0, 2), ...lttJapanese.slice(0, 2)] },
+    { label: "充電コンセント 🔌", restaurants: [lttBar[1], lttLocal[0], ...lttJapanese.slice(0, 3), lttBar[0], ...pvcRestaurant.slice(0, 2), lttLocal[1], lttLocal[2]] },
+    { label: "カップルに人気 💑", restaurants: [lttBar[0], lttBar[2], lttLocal[0], ...lttJapanese.slice(0, 3), ...pvcRestaurant.slice(0, 2), lttLocal[2], lttBar[1]] },
     { label: "個室あり 🚪", restaurants: [lttLocal[0], ...lttJapanese.slice(0, 3), ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2), lttLocal[1], lttLocal[2]] },
     { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [lttLocal[2], lttLocal[0], ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 2), lttLocal[1], lttBar[1]] },
   ],
   "ltt-bar": [
     { label: "今すぐ入れるお店 🔥", restaurants: [...lttBar, ...lttLocal, ...lttJapanese.slice(0, 4)] },
     { label: "人気ランキング 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1], ...lttLocal, ...pvcStreet, ...lttJapanese.slice(0, 1)] },
+    { label: "充電コンセント 🔌", restaurants: [lttBar[1], lttBar[0], ...lttLocal, lttBar[2], ...lttJapanese.slice(0, 3), ...pvcStreet.slice(0, 2)] },
+    { label: "カップルに人気 💑", restaurants: [lttBar[0], lttBar[2], lttBar[1], ...lttLocal, ...lttJapanese.slice(0, 3), ...pvcRestaurant.slice(0, 2)] },
     { label: "3,000円で満足 🍽️", restaurants: [lttBar[1], lttBar[2], ...lttLocal, lttBar[0], ...lttJapanese.slice(2, 5), ...pvcStreet.slice(0, 2)] },
   ],
   "pvc-street": [
     { label: "今すぐ入れるお店 🔥", restaurants: [pvcGoroichi, ...pvcStreet, ...pvcRestaurant, ...lttLocal, ...lttJapanese.slice(0, 1)] },
     { label: "コスパ最強 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcGoroichi, pvcStreet[0], ...pvcRestaurant, ...lttJapanese.slice(2, 5), ...lttLocal.slice(0, 1)] },
+    { label: "充電コンセント 🔌", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet, ...lttBar.slice(0, 2), ...lttJapanese.slice(0, 3), pvcRestaurant[1]] },
+    { label: "カップルに人気 💑", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet.slice(0, 2), ...lttBar, ...lttJapanese.slice(0, 2), pvcRestaurant[2]] },
     { label: "個室あり 🚪", restaurants: [pvcGoroichi, pvcRestaurant[0], ...pvcStreet, ...lttJapanese.slice(0, 3), ...lttLocal.slice(0, 2), pvcRestaurant[1]] },
     { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [pvcGoroichi, pvcStreet[2], pvcRestaurant[0], ...pvcStreet.slice(0, 2), ...lttLocal, ...lttJapanese.slice(0, 2)] },
   ],
   "pvc-restaurant": [
     { label: "今すぐ入れるお店 🔥", restaurants: [pvcGoroichi, ...pvcRestaurant, ...pvcStreet, ...lttLocal, ...lttJapanese.slice(0, 1)] },
     { label: "人気ランキング 👑", restaurants: [pvcGoroichi, pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1], ...pvcStreet, ...lttBar, ...lttJapanese.slice(0, 1)] },
+    { label: "充電コンセント 🔌", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet.slice(0, 2), ...lttBar.slice(0, 2), ...lttJapanese.slice(0, 2), pvcRestaurant[1], pvcRestaurant[2]] },
+    { label: "カップルに人気 💑", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet.slice(0, 2), ...lttBar, ...lttJapanese.slice(0, 2), pvcRestaurant[2]] },
     { label: "3,000円で満足 🍽️", restaurants: [pvcRestaurant[1], pvcRestaurant[2], pvcGoroichi, ...pvcStreet, pvcRestaurant[0], ...lttLocal, ...lttJapanese.slice(2, 4)] },
     { label: "個室あり 🚪", restaurants: [pvcGoroichi, pvcRestaurant[0], ...pvcStreet.slice(0, 2), ...lttJapanese.slice(0, 3), ...lttBar.slice(0, 2), pvcRestaurant[2]] },
   ],
@@ -177,7 +196,9 @@ const VisitorTab = () => {
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [timeFilter, setTimeFilter] = useState<"lunch" | "dinner">("lunch");
   const [peopleCount, setPeopleCount] = useState(2);
+  const [highlightRanking, setHighlightRanking] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Apply time filter: shuffle "Available Now" ranking based on lunch/dinner
   const currentRankings = (rankingGroups[selectedChild] || rankingGroups["ltt-japanese"]).map(ranking => {
@@ -319,8 +340,8 @@ const VisitorTab = () => {
       {/* Center: main content */}
       <main className="flex-1 overflow-y-auto pb-20 lg:pb-0" style={{ background: "hsl(0, 0%, 7%)" }}>
         <div className="max-w-[500px] mx-auto">
-          {/* Mobile genre filter button */}
-          <div className="lg:hidden px-3 pt-2 flex gap-2 items-center">
+          {/* Mobile: ジャンル + quick icon buttons */}
+          <div className="lg:hidden px-3 pt-2 flex gap-1.5 items-center overflow-x-auto no-scrollbar">
             <MobileFilterOverlay
               areas={flatAreas}
               selectedArea={selectedParent}
@@ -330,6 +351,39 @@ const VisitorTab = () => {
               onAreaChange={handleParentClick}
               onSubLocationChange={handleChildClick}
             />
+            {/* Quick icon buttons */}
+            {[
+              { icon: Zap, label: "充電", ranking: "充電コンセント" },
+              { icon: Heart, label: "カップル", ranking: "カップルに人気" },
+              { icon: Coins, label: "コスパ", ranking: "コスパ最強" },
+              { icon: Baby, label: "家族", ranking: "家族に人気" },
+            ].map(({ icon: Icon, label, ranking }) => {
+              const isActive = highlightRanking === ranking;
+              return (
+                <button
+                  key={label}
+                  onClick={() => {
+                    const newVal = isActive ? null : ranking;
+                    setHighlightRanking(newVal);
+                    if (newVal) {
+                      // Find and scroll to matching ranking
+                      const matchKey = Object.keys(rankingRefs.current).find(k => k.includes(newVal));
+                      const el = matchKey ? rankingRefs.current[matchKey] : null;
+                      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }
+                  }}
+                  className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all"
+                  style={{
+                    background: isActive ? "hsla(45, 100%, 50%, 0.25)" : "hsla(0, 0%, 100%, 0.08)",
+                    color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
+                    border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.12)"}`,
+                  }}
+                  title={label}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </button>
+              );
+            })}
           </div>
 
           {/* ===== AREA BUTTONS (row 1) ===== */}
@@ -444,24 +498,36 @@ const VisitorTab = () => {
           </div>
 
           {/* ===== RANKING SECTIONS (thumbnail grids) ===== */}
-          {currentRankings.map((ranking, ri) => (
-            <div key={ri} className={`${ri === 0 ? 'mt-3' : 'mt-1'} px-3`}>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-black text-white">{ranking.label}</h3>
-              </div>
+          {currentRankings.map((ranking, ri) => {
+            // Extract ranking keyword for ref matching
+            const refKey = ranking.label;
+            return (
+              <div
+                key={ri}
+                ref={el => { rankingRefs.current[refKey] = el; }}
+                className={`${ri === 0 ? 'mt-3' : 'mt-1'} px-3 transition-all`}
+                style={{
+                  outline: highlightRanking && refKey.includes(highlightRanking) ? "2px solid hsla(45, 100%, 50%, 0.5)" : "none",
+                  borderRadius: highlightRanking && refKey.includes(highlightRanking) ? "12px" : undefined,
+                }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-black text-white">{ranking.label}</h3>
+                </div>
 
-              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
-                  <ShopThumbnail
-                    key={restaurant.id}
-                    restaurant={restaurant}
-                    rank={idx}
-                    onClick={() => handleThumbnailClick(restaurant)}
-                  />
-                ))}
+                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                  {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
+                    <ShopThumbnail
+                      key={restaurant.id}
+                      restaurant={restaurant}
+                      rank={idx}
+                      onClick={() => handleThumbnailClick(restaurant)}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {/* Tap hint */}
           <div className="flex justify-center mt-6 mb-4">
