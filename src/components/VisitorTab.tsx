@@ -42,6 +42,15 @@ const genres = [
   { id: "sushi", label: "寿司" },
   { id: "izakaya", label: "居酒屋" },
   { id: "vietnamese", label: "ベトナム料理" },
+  { id: "ramen", label: "ラーメン" },
+  { id: "udon", label: "うどん" },
+  { id: "curry", label: "カレー" },
+  { id: "cafe", label: "カフェ" },
+  { id: "bar", label: "バー" },
+  { id: "seafood", label: "海鮮" },
+  { id: "teppanyaki", label: "鉄板焼き" },
+  { id: "pho", label: "フォー" },
+  { id: "banhmi", label: "バインミー" },
 ];
 
 const VIDEO_BASE = "https://hqnsakexmqjtsewymbgk.supabase.co/storage/v1/object/public/videos/shops";
