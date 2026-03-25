@@ -179,7 +179,24 @@ const VisitorTab = () => {
   const [peopleCount, setPeopleCount] = useState(2);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const currentRankings = rankingGroups[selectedChild] || rankingGroups["ltt-japanese"];
+  // Apply time filter: shuffle "Available Now" ranking based on lunch/dinner
+  const currentRankings = (rankingGroups[selectedChild] || rankingGroups["ltt-japanese"]).map(ranking => {
+    if (ranking.label.includes("今すぐ")) {
+      // Reorder based on time filter to simulate availability changes
+      const restaurants = [...ranking.restaurants];
+      if (timeFilter === "dinner") {
+        // Move izakaya/yakiniku-type restaurants up for dinner
+        restaurants.sort((a, b) => {
+          const dinnerNames = ["Goroichi", "Gyu-Kaku", "The Racha Room", "Saigon Saigon", "Quán Bụi"];
+          const aScore = dinnerNames.some(n => a.name.includes(n)) ? -1 : 0;
+          const bScore = dinnerNames.some(n => b.name.includes(n)) ? -1 : 0;
+          return aScore - bScore;
+        });
+      }
+      return { ...ranking, restaurants };
+    }
+    return ranking;
+  });
 
   // Background video: use the first restaurant with a video
   const firstWithVideo = currentRankings
