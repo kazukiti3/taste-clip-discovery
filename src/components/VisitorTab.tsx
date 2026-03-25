@@ -186,7 +186,9 @@ const VisitorTab = () => {
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [timeFilter, setTimeFilter] = useState<"lunch" | "dinner">("lunch");
   const [peopleCount, setPeopleCount] = useState(2);
+  const [highlightRanking, setHighlightRanking] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   // Apply time filter: shuffle "Available Now" ranking based on lunch/dinner
   const currentRankings = (rankingGroups[selectedChild] || rankingGroups["ltt-japanese"]).map(ranking => {
@@ -328,8 +330,8 @@ const VisitorTab = () => {
       {/* Center: main content */}
       <main className="flex-1 overflow-y-auto pb-20 lg:pb-0" style={{ background: "hsl(0, 0%, 7%)" }}>
         <div className="max-w-[500px] mx-auto">
-          {/* Mobile genre filter button */}
-          <div className="lg:hidden px-3 pt-2 flex gap-2 items-center">
+          {/* Mobile: ジャンル + quick icon buttons */}
+          <div className="lg:hidden px-3 pt-2 flex gap-1.5 items-center overflow-x-auto no-scrollbar">
             <MobileFilterOverlay
               areas={flatAreas}
               selectedArea={selectedParent}
@@ -339,6 +341,39 @@ const VisitorTab = () => {
               onAreaChange={handleParentClick}
               onSubLocationChange={handleChildClick}
             />
+            {/* Quick icon buttons */}
+            {[
+              { icon: Zap, label: "充電", ranking: "充電コンセント" },
+              { icon: Heart, label: "カップル", ranking: "カップルに人気" },
+              { icon: Coins, label: "コスパ", ranking: "コスパ最強" },
+              { icon: Baby, label: "家族", ranking: "家族に人気" },
+            ].map(({ icon: Icon, label, ranking }) => {
+              const isActive = highlightRanking === ranking;
+              return (
+                <button
+                  key={label}
+                  onClick={() => {
+                    const newVal = isActive ? null : ranking;
+                    setHighlightRanking(newVal);
+                    if (newVal) {
+                      // Find and scroll to matching ranking
+                      const key = Object.keys(rankingRefs.current).find(k => k.includes(newVal.replace("コスパ最強", "コスパ最強").replace("家族に人気", "家族に人気")));
+                      const el = rankingRefs.current[newVal];
+                      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }
+                  }}
+                  className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all"
+                  style={{
+                    background: isActive ? "hsla(45, 100%, 50%, 0.25)" : "hsla(0, 0%, 100%, 0.08)",
+                    color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
+                    border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.12)"}`,
+                  }}
+                  title={label}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </button>
+              );
+            })}
           </div>
 
           {/* ===== AREA BUTTONS (row 1) ===== */}
