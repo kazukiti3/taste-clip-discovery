@@ -315,15 +315,15 @@ const VisitorTab = () => {
             />
           </div>
 
-          {/* ===== AREA BUTTONS ===== */}
-          <div className="flex items-center gap-2 px-3 mt-3">
+          {/* ===== AREA + FILTER BUTTONS ===== */}
+          <div className="flex items-center gap-2 px-3 mt-2 overflow-x-auto no-scrollbar">
             {areaTree.map(area => {
               const isActive = selectedParent === area.id;
               return (
                 <button
                   key={area.id}
                   onClick={() => handleParentClick(area.id)}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-black transition-all text-center"
+                  className="shrink-0 px-4 py-2 rounded-full text-xs font-black transition-all"
                   style={{
                     background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
                     color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.6)",
@@ -334,6 +334,49 @@ const VisitorTab = () => {
                 </button>
               );
             })}
+
+            <div className="w-px h-6 mx-0.5 shrink-0" style={{ background: "hsla(0, 0%, 100%, 0.12)" }} />
+
+            <button
+              onClick={() => setTimeFilter("lunch")}
+              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
+              style={{
+                background: timeFilter === "lunch" ? "hsla(45, 100%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.08)",
+                color: timeFilter === "lunch" ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
+                border: `1px solid ${timeFilter === "lunch" ? "hsla(45, 100%, 50%, 0.3)" : "hsla(0, 0%, 100%, 0.12)"}`,
+              }}
+            >
+              <Sun className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setTimeFilter("dinner")}
+              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
+              style={{
+                background: timeFilter === "dinner" ? "hsla(220, 80%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.08)",
+                color: timeFilter === "dinner" ? "hsl(220, 80%, 70%)" : "hsla(0, 0%, 100%, 0.5)",
+                border: `1px solid ${timeFilter === "dinner" ? "hsla(220, 80%, 50%, 0.3)" : "hsla(0, 0%, 100%, 0.12)"}`,
+              }}
+            >
+              <Moon className="w-4 h-4" />
+            </button>
+
+            <div className="w-px h-6 mx-0.5 shrink-0" style={{ background: "hsla(0, 0%, 100%, 0.12)" }} />
+
+            {[1, 2, 3, 4].map(n => (
+              <button
+                key={n}
+                onClick={() => setPeopleCount(n)}
+                className="shrink-0 flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all"
+                style={{
+                  background: peopleCount === n ? "hsla(0, 0%, 100%, 0.18)" : "hsla(0, 0%, 100%, 0.08)",
+                  color: peopleCount === n ? "hsl(0, 0%, 100%)" : "hsla(0, 0%, 100%, 0.5)",
+                  border: `1px solid hsla(0, 0%, 100%, ${peopleCount === n ? '0.25' : '0.12'})`,
+                }}
+              >
+                <Users className="w-3 h-3" />
+                {n === 4 ? "4+" : n}
+              </button>
+            ))}
           </div>
 
           {/* ===== TIME + PEOPLE FILTER ===== */}
