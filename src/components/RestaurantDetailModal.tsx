@@ -25,13 +25,14 @@ interface RestaurantDetailModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const interiorImages: Record<number, string> = {
-  1: interiorImg1,
-  2: interiorImg2,
-  3: interiorImg1,
-  4: interiorImg2,
-  5: interiorImg1,
-  6: interiorImg2,
+const interiorImages: Record<number, string[]> = {
+  600: [goroichiThumb],
+  1: [interiorImg1],
+  2: [interiorImg2],
+  3: [interiorImg1],
+  4: [interiorImg2],
+  5: [interiorImg1],
+  6: [interiorImg2],
 };
 
 const restaurantDetails: Record<number, {
@@ -139,6 +140,7 @@ const restaurantDetails: Record<number, {
 };
 
 const sampleVideos: Record<number, string> = {
+  600: "/videos/goroichi-intro.mov",
   1: "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4",
   2: "https://videos.pexels.com/video-files/3298572/3298572-sd_640_360_25fps.mp4",
   3: "https://videos.pexels.com/video-files/3252637/3252637-sd_640_360_25fps.mp4",
