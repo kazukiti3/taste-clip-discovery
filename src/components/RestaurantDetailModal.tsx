@@ -157,7 +157,21 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   return (
     <>
     <Dialog open={open} onOpenChange={(o) => { setHeroPlaying(false); setFoodPlaying(false); onOpenChange(o); }}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl border-none">
+      <DialogContent className="max-w-3xl max-h-[90vh] p-0 gap-0 rounded-2xl border-none overflow-hidden">
+        {/* Sticky close button - always visible */}
+        <button
+          onClick={() => onOpenChange(false)}
+          className="fixed top-3 right-3 z-[60] w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+          style={{
+            background: "hsla(0, 0%, 0%, 0.6)",
+            backdropFilter: "blur(8px)",
+            border: "1px solid hsla(0, 0%, 100%, 0.15)",
+          }}
+        >
+          <X className="w-5 h-5 text-white" />
+        </button>
+
+        <div className="overflow-y-auto max-h-[90vh]">
         {/* Hero video/image section */}
         <div className="relative h-64 sm:h-80 bg-black">
           {heroPlaying ? (
@@ -170,7 +184,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               className="w-full h-full object-cover"
             />
           ) : (
-            <img src={interior} alt={`${restaurant.name}の店内`} className="w-full h-full object-cover" />
+            <img src={interior} alt={`${restaurant.name}`} className="w-full h-full object-cover" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
@@ -193,13 +207,6 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               {heroMuted ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-white" />}
             </button>
           )}
-
-          <button
-            onClick={() => onOpenChange(false)}
-            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center hover:bg-black/60 transition-colors"
-          >
-            <X className="w-5 h-5 text-white" />
-          </button>
           <div className="absolute bottom-0 left-0 right-0 p-6">
             <div className="flex items-center gap-2 mb-2">
               {details.categories.map((cat) => (
@@ -329,6 +336,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               ))}
             </div>
           </div>
+        </div>
         </div>
       </DialogContent>
     </Dialog>
