@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import GoogleInfoModal from "@/components/GoogleInfoModal";
 
 import interiorImg1 from "@/assets/restaurant-interior-1.jpg";
 import interiorImg2 from "@/assets/restaurant-interior-2.jpg";
+import goroichiThumb from "@/assets/goroichi-thumbnail.png";
 
 interface Restaurant {
   id: number;
@@ -24,13 +25,14 @@ interface RestaurantDetailModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const interiorImages: Record<number, string> = {
-  1: interiorImg1,
-  2: interiorImg2,
-  3: interiorImg1,
-  4: interiorImg2,
-  5: interiorImg1,
-  6: interiorImg2,
+const interiorImages: Record<number, string[]> = {
+  600: [goroichiThumb],
+  1: [interiorImg1],
+  2: [interiorImg2],
+  3: [interiorImg1],
+  4: [interiorImg2],
+  5: [interiorImg1],
+  6: [interiorImg2],
 };
 
 const restaurantDetails: Record<number, {
@@ -138,6 +140,7 @@ const restaurantDetails: Record<number, {
 };
 
 const sampleVideos: Record<number, string> = {
+  600: "/videos/goroichi-intro.mov",
   1: "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4",
   2: "https://videos.pexels.com/video-files/3298572/3298572-sd_640_360_25fps.mp4",
   3: "https://videos.pexels.com/video-files/3252637/3252637-sd_640_360_25fps.mp4",
@@ -161,11 +164,33 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [foodPlaying, setFoodPlaying] = useState(false);
   const [reservationOpen, setReservationOpen] = useState(false);
   const [googleInfoOpen, setGoogleInfoOpen] = useState(false);
+  const [heroMode, setHeroMode] = useState<'image' | 'video'>('image');
+  const heroTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Auto-cycle between image and video every 5 seconds for Goroichi
+  useEffect(() => {
+    if (!open || !restaurant) return;
+    const hasVideo = sampleVideos[restaurant.id];
+    const hasImage = interiorImages[restaurant.id];
+    if (!hasVideo || !hasImage) return;
+
+    setHeroMode('image');
+    setHeroPlaying(false);
+
+    heroTimerRef.current = setInterval(() => {
+      setHeroMode(prev => prev === 'image' ? 'video' : 'image');
+    }, 5000);
+
+    return () => {
+      if (heroTimerRef.current) clearInterval(heroTimerRef.current);
+    };
+  }, [open, restaurant]);
 
   if (!restaurant) return null;
 
   const details = restaurantDetails[restaurant.id] || restaurantDetails[1];
-  const interior = interiorImages[restaurant.id] || interiorImg1;
+  const interiorArr = interiorImages[restaurant.id] || [interiorImg1];
+  const interior = interiorArr[0];
   const heroVideo = sampleVideos[restaurant.id] || sampleVideos[1];
   const foodVideo = foodVideos[restaurant.id] || foodVideos[1];
 
@@ -188,18 +213,18 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
 
         <div className="overflow-y-auto max-h-[90vh]">
         {/* Hero video/image section */}
-        <div className="relative h-64 sm:h-80 bg-black">
-          {heroPlaying ? (
+        <div className="relative h-64 sm:h-80 bg-black overflow-hidden">
+          {(heroPlaying || heroMode === 'video') ? (
             <video
               src={heroVideo}
               autoPlay
               loop
               muted={heroMuted}
               playsInline
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-opacity duration-700"
             />
           ) : (
-            <img src={interior} alt={`${restaurant.name}`} className="w-full h-full object-cover" />
+            <img src={interior} alt={`${restaurant.name}`} className="w-full h-full object-cover transition-opacity duration-700" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
