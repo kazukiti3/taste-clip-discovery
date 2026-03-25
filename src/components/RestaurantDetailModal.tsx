@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Star, MapPin, Clock, Phone, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink } from "lucide-react";
+import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import ReservationModal from "@/components/ReservationModal";
