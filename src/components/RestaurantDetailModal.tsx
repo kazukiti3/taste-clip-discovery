@@ -235,45 +235,45 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6">
+        <div className="p-4 space-y-3">
           {/* Description */}
-          <p className="text-sm text-muted-foreground leading-relaxed">{details.description}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{details.description}</p>
 
           {/* Info grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-4 gap-2">
             {[
               { icon: Clock, label: "営業時間", value: details.hours },
-              { icon: Phone, label: "電話番号", value: details.phone },
+              { icon: Phone, label: "電話", value: details.phone },
               { icon: Users, label: "席数", value: `${details.seats}席` },
-              { icon: Star, label: "平均予算", value: details.avgPrice },
+              { icon: Star, label: "予算", value: details.avgPrice },
             ].map(({ icon: Icon, label, value }) => (
-              <div key={label} className="bg-muted/50 rounded-xl p-3 text-center">
-                <Icon className="w-4 h-4 mx-auto mb-1.5 text-primary" />
-                <p className="text-[10px] text-muted-foreground mb-0.5">{label}</p>
-                <p className="text-xs font-bold text-foreground">{value}</p>
+              <div key={label} className="bg-muted/50 rounded-lg p-2 text-center">
+                <Icon className="w-3.5 h-3.5 mx-auto mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">{label}</p>
+                <p className="text-[10px] font-bold text-foreground truncate">{value}</p>
               </div>
             ))}
           </div>
 
-          {/* Google info modal trigger */}
+          {/* Reservation button - moved up */}
+          <Button
+            onClick={() => setReservationOpen(true)}
+            className="w-full py-5 rounded-xl text-base font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
+          >
+            今すぐ予約
+          </Button>
+
+          {/* Google info */}
           <button
             onClick={(e) => {
               e.stopPropagation();
               setGoogleInfoOpen(true);
             }}
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary"
+            className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary"
           >
             <ExternalLink className="w-4 h-4" />
             Googleで詳細を見る
           </button>
-
-          {/* Reservation button */}
-          <Button
-            onClick={() => setReservationOpen(true)}
-            className="w-full py-6 rounded-xl text-base font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
-          >
-            今すぐ予約
-          </Button>
 
           {/* Food video + price */}
           <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
