@@ -106,7 +106,7 @@ function buildRankingGroups(
 
     // Filter by real DB boolean flags
     const withFlag = (list: Restaurant[], flag: keyof ShopRow) =>
-      list.filter(r => r.shopId && shopMap.get(r.shopId)?.[flag] === true);
+      list.filter(r => r.shopId && shopMap?.get(r.shopId)?.[flag] === true);
 
     const privateRoom = withFlag(allShops, "has_private_room");
     const familyFriendly = withFlag(allShops, "is_family_friendly");
@@ -115,7 +115,7 @@ function buildRankingGroups(
 
     // Budget ≤ 3000 yen
     const budget3000 = allShops.filter(r => {
-      const shop = r.shopId ? shopMap.get(r.shopId) : null;
+      const shop = r.shopId ? shopMap?.get(r.shopId) : null;
       return shop && shop.average_budget_min != null && shop.average_budget_min <= 3000;
     });
 
