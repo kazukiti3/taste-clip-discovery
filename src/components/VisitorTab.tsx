@@ -115,7 +115,7 @@ function buildRankingGroups(
 
     // Budget ≤ 3000 yen
     const budget3000 = allShops.filter(r => {
-      const shop = r.shopId ? shopMap.get(r.shopId) : null;
+      const shop = r.shopId ? shopMap?.get(r.shopId) : null;
       return shop && shop.average_budget_min != null && shop.average_budget_min <= 3000;
     });
 
