@@ -179,7 +179,24 @@ const VisitorTab = () => {
   const [peopleCount, setPeopleCount] = useState(2);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const currentRankings = rankingGroups[selectedChild] || rankingGroups["ltt-japanese"];
+  // Apply time filter: shuffle "Available Now" ranking based on lunch/dinner
+  const currentRankings = (rankingGroups[selectedChild] || rankingGroups["ltt-japanese"]).map(ranking => {
+    if (ranking.label.includes("今すぐ")) {
+      // Reorder based on time filter to simulate availability changes
+      const restaurants = [...ranking.restaurants];
+      if (timeFilter === "dinner") {
+        // Move izakaya/yakiniku-type restaurants up for dinner
+        restaurants.sort((a, b) => {
+          const dinnerNames = ["Goroichi", "Gyu-Kaku", "The Racha Room", "Saigon Saigon", "Quán Bụi"];
+          const aScore = dinnerNames.some(n => a.name.includes(n)) ? -1 : 0;
+          const bScore = dinnerNames.some(n => b.name.includes(n)) ? -1 : 0;
+          return aScore - bScore;
+        });
+      }
+      return { ...ranking, restaurants };
+    }
+    return ranking;
+  });
 
   // Background video: use the first restaurant with a video
   const firstWithVideo = currentRankings
@@ -315,15 +332,15 @@ const VisitorTab = () => {
             />
           </div>
 
-          {/* ===== AREA + FILTER BUTTONS ===== */}
-          <div className="flex items-center gap-2 px-3 mt-2 overflow-x-auto no-scrollbar">
+          {/* ===== AREA BUTTONS (row 1) ===== */}
+          <div className="flex items-center gap-2 px-3 mt-2">
             {areaTree.map(area => {
               const isActive = selectedParent === area.id;
               return (
                 <button
                   key={area.id}
                   onClick={() => handleParentClick(area.id)}
-                  className="shrink-0 px-4 py-2 rounded-full text-xs font-black transition-all"
+                  className="flex-1 px-4 py-2.5 rounded-full text-xs font-black transition-all text-center"
                   style={{
                     background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
                     color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.6)",
@@ -334,9 +351,10 @@ const VisitorTab = () => {
                 </button>
               );
             })}
+          </div>
 
-            <div className="w-px h-6 mx-0.5 shrink-0" style={{ background: "hsla(0, 0%, 100%, 0.12)" }} />
-
+          {/* ===== TIME + PEOPLE FILTERS (row 2) ===== */}
+          <div className="flex items-center gap-2 px-3 mt-1.5">
             <button
               onClick={() => setTimeFilter("lunch")}
               className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
@@ -378,7 +396,6 @@ const VisitorTab = () => {
               </button>
             ))}
           </div>
-
 
 
 
