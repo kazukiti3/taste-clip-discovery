@@ -1,9 +1,11 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, Sun, Moon, Users, MapPin, Zap, Heart, Coins, Baby } from "lucide-react";
 import type { Restaurant } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import BottomNav from "@/components/BottomNav";
 import MobileFilterOverlay from "@/components/MobileFilterOverlay";
+import { useShops, ShopRow } from "@/hooks/useShops";
+
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import goroichiThumb from "@/assets/goroichi-thumbnail.png";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
@@ -11,6 +13,32 @@ import foodThumb3 from "@/assets/food-thumb-3.jpg";
 import foodThumb4 from "@/assets/food-thumb-4.jpg";
 import foodThumb5 from "@/assets/food-thumb-5.jpg";
 import foodThumb6 from "@/assets/food-thumb-6.jpg";
+
+// Fallback images by name pattern
+const fallbackImages: Record<string, string> = {
+  "Goroichi": goroichiThumb,
+};
+
+const imageCycle = [foodThumb1, foodThumb2, foodThumb3, foodThumb4, foodThumb5, foodThumb6];
+
+function getShopImage(shop: ShopRow, index: number): string {
+  if (shop.image_url) return shop.image_url;
+  if (fallbackImages[shop.name]) return fallbackImages[shop.name];
+  return imageCycle[index % imageCycle.length];
+}
+
+function shopToRestaurant(shop: ShopRow, index: number): Restaurant {
+  return {
+    id: index, // numeric id for backward compat
+    name: shop.name,
+    image: getShopImage(shop, index),
+    area: shop.area || "",
+    rating: Number(shop.rating) || 4.0,
+    price: shop.price_display || "",
+    videoUrl: shop.video_url || undefined,
+    shopId: shop.id,
+  };
+}
 
 // ===== HIERARCHICAL AREAS =====
 interface AreaNode {
@@ -54,88 +82,49 @@ const genres = [
   { id: "banhmi", label: "バインミー" },
 ];
 
-const VIDEO_BASE = "https://hqnsakexmqjtsewymbgk.supabase.co/storage/v1/object/public/videos/shops";
+// Build ranking groups from DB shops grouped by sub_area
+function buildRankingGroups(shopsBySubArea: Record<string, Restaurant[]>, allShops: Restaurant[]) {
+  const get = (subArea: string) => shopsBySubArea[subArea] || [];
+  const others = (exclude: string) => allShops.filter(s => !get(exclude).some(g => g.shopId === s.shopId));
 
-// ===== Lê Thánh Tôn restaurants =====
-const lttJapanese: Restaurant[] = [
-  { id: 101, name: "Gyu-Kaku Japanese BBQ", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.5, price: "¥2,100〜 / 350,000₫〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` },
-  { id: 102, name: "Fujiro Japanese Restaurant", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.3, price: "¥2,400〜 / 400,000₫〜", videoUrl: `${VIDEO_BASE}/cuud.mp4` },
-  { id: 103, name: "Yoshinoya Lê Thánh Tôn", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.0, price: "¥720〜 / 120,000₫〜", videoUrl: `${VIDEO_BASE}/yosinoya-t1.mp4` },
-  { id: 104, name: "Ichiban Sushi", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.2, price: "¥1,500〜 / 250,000₫〜", videoUrl: `${VIDEO_BASE}/zundouya.mp4` },
-  { id: 105, name: "Marukame Udon", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "¥540〜 / 90,000₫〜", videoUrl: `${VIDEO_BASE}/tenya_haneda_t1.mp4` },
-  { id: 106, name: "Tokyo Deli", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.1, price: "¥1,080〜 / 180,000₫〜", videoUrl: `${VIDEO_BASE}/ringarhat.mp4` },
-];
+  const makeRankings = (primary: Restaurant[], fill: Restaurant[]) => {
+    const pad = (arr: Restaurant[]) => {
+      const result = [...arr];
+      for (const f of fill) {
+        if (result.length >= 10) break;
+        if (!result.some(r => r.shopId === f.shopId)) result.push(f);
+      }
+      return result.slice(0, 10);
+    };
 
-const lttLocal: Restaurant[] = [
-  { id: 201, name: "Bếp Mẹ Ỉn", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.6, price: "¥480〜 / 80,000₫〜" },
-  { id: 202, name: "Phở Hùng", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.2, price: "¥360〜 / 60,000₫〜" },
-  { id: 203, name: "Cơm Tấm Bụi Sài Gòn", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.3, price: "¥300〜 / 50,000₫〜" },
-];
+    const sorted = [...primary].sort((a, b) => b.rating - a.rating);
+    const byCost = [...primary].sort((a, b) => {
+      // Lower price first (basic heuristic from price string)
+      return (a.price || "").localeCompare(b.price || "");
+    });
 
-const lttBar: Restaurant[] = [
-  { id: 301, name: "The Racha Room", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.5, price: "¥1,200〜 / 200,000₫〜" },
-  { id: 302, name: "Cafe Apartment", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "¥480〜 / 80,000₫〜" },
-  { id: 303, name: "Saigon Saigon Bar", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.3, price: "¥900〜 / 150,000₫〜" },
-];
+    return [
+      { label: "今すぐ入れるお店 🔥", restaurants: pad(primary) },
+      { label: "コスパ最強 💰", restaurants: pad(byCost) },
+      { label: "人気ランキング 👑", restaurants: pad(sorted) },
+      { label: "充電コンセント 🔌", restaurants: pad([...primary].reverse()) },
+      { label: "カップルに人気 💑", restaurants: pad([...sorted].reverse()) },
+      { label: "個室あり 🚪", restaurants: pad(primary) },
+      { label: "3,000円で満足 🍽️", restaurants: pad(byCost) },
+      { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: pad([...primary].reverse()) },
+    ];
+  };
 
-// ===== Phạm Viết Chánh restaurants =====
-const pvcGoroichi: Restaurant = { id: 600, name: "Goroichi", image: goroichiThumb, area: "Phạm Viết Chánh", rating: 4.8, price: "¥1,800〜 / 300,000₫〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` };
+  const groups: Record<string, { label: string; restaurants: Restaurant[] }[]> = {};
+  
+  for (const subArea of ["ltt-japanese", "ltt-local", "ltt-bar", "pvc-street", "pvc-restaurant"]) {
+    const primary = get(subArea);
+    const fill = others(subArea);
+    groups[subArea] = makeRankings(primary, fill);
+  }
 
-const pvcStreet: Restaurant[] = [
-  { id: 401, name: "Captain Phook", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.4, price: "¥420〜 / 70,000₫〜" },
-  { id: 402, name: "Bánh Mì Phú Duy", image: foodThumb2, area: "Phạm Viết Chánh", rating: 4.7, price: "¥150〜 / 25,000₫〜" },
-  { id: 403, name: "Cơm Gà Tam Kỳ Hồng Nga", image: foodThumb3, area: "Phạm Viết Chánh", rating: 4.5, price: "¥270〜 / 45,000₫〜" },
-];
-
-const pvcRestaurant: Restaurant[] = [
-  { id: 501, name: "Quán Bụi Garden", image: foodThumb4, area: "Phạm Viết Chánh", rating: 4.5, price: "¥900〜 / 150,000₫〜" },
-  { id: 502, name: "Hủ Tiếu Nam Vang Liến", image: foodThumb5, area: "Phạm Viết Chánh", rating: 4.3, price: "¥300〜 / 50,000₫〜" },
-  { id: 503, name: "Bún Bò Huế Đông Ba", image: foodThumb6, area: "Phạm Viết Chánh", rating: 4.4, price: "¥330〜 / 55,000₫〜" },
-];
-
-const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }[]> = {
-  "ltt-japanese": [
-    { label: "今すぐ入れるお店 🔥", restaurants: [lttJapanese[0], lttJapanese[2], lttJapanese[4], lttJapanese[1], lttJapanese[5], lttJapanese[3], ...lttLocal.slice(0, 2), ...lttBar.slice(0, 2)] },
-    { label: "コスパ最強 💰", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[5], lttJapanese[0], lttJapanese[3], lttJapanese[1], ...lttLocal.slice(0, 2), ...pvcStreet.slice(0, 2)] },
-    { label: "人気ランキング 👑", restaurants: [lttJapanese[0], lttJapanese[1], lttJapanese[3], lttJapanese[4], lttJapanese[2], lttJapanese[5], ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2)] },
-    { label: "充電コンセント 🔌", restaurants: [lttBar[1], lttJapanese[3], lttBar[0], lttJapanese[1], lttLocal[0], lttJapanese[0], ...pvcRestaurant.slice(0, 2), lttBar[2], lttJapanese[5]] },
-    { label: "カップルに人気 💑", restaurants: [lttBar[0], lttBar[2], lttJapanese[0], lttJapanese[1], lttBar[1], lttLocal[0], lttJapanese[3], ...pvcRestaurant.slice(0, 2), lttJapanese[5]] },
-    { label: "個室あり 🚪", restaurants: [lttJapanese[1], lttJapanese[0], lttBar[0], lttJapanese[3], lttJapanese[5], ...pvcRestaurant, ...lttLocal.slice(0, 2), ...lttBar.slice(1, 3)] },
-    { label: "3,000円で満足 🍽️", restaurants: [lttJapanese[0], lttJapanese[3], lttJapanese[1], lttLocal[0], lttBar[0], lttJapanese[5], lttJapanese[4], lttLocal[2], ...pvcRestaurant.slice(0, 2)] },
-    { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [lttJapanese[2], lttJapanese[4], lttJapanese[0], lttLocal[0], lttLocal[2], lttJapanese[1], ...pvcStreet.slice(0, 2), ...lttBar.slice(0, 2)] },
-  ],
-  "ltt-local": [
-    { label: "今すぐ入れるお店 🔥", restaurants: [...lttLocal, ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 3)] },
-    { label: "人気ランキング 👑", restaurants: [lttLocal[0], lttLocal[2], lttLocal[1], ...lttBar, ...pvcRestaurant.slice(0, 2), ...lttJapanese.slice(0, 2)] },
-    { label: "充電コンセント 🔌", restaurants: [lttBar[1], lttLocal[0], ...lttJapanese.slice(0, 3), lttBar[0], ...pvcRestaurant.slice(0, 2), lttLocal[1], lttLocal[2]] },
-    { label: "カップルに人気 💑", restaurants: [lttBar[0], lttBar[2], lttLocal[0], ...lttJapanese.slice(0, 3), ...pvcRestaurant.slice(0, 2), lttLocal[2], lttBar[1]] },
-    { label: "個室あり 🚪", restaurants: [lttLocal[0], ...lttJapanese.slice(0, 3), ...lttBar.slice(0, 2), ...pvcRestaurant.slice(0, 2), lttLocal[1], lttLocal[2]] },
-    { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [lttLocal[2], lttLocal[0], ...lttJapanese.slice(0, 4), ...pvcStreet.slice(0, 2), lttLocal[1], lttBar[1]] },
-  ],
-  "ltt-bar": [
-    { label: "今すぐ入れるお店 🔥", restaurants: [...lttBar, ...lttLocal, ...lttJapanese.slice(0, 4)] },
-    { label: "人気ランキング 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1], ...lttLocal, ...pvcStreet, ...lttJapanese.slice(0, 1)] },
-    { label: "充電コンセント 🔌", restaurants: [lttBar[1], lttBar[0], ...lttLocal, lttBar[2], ...lttJapanese.slice(0, 3), ...pvcStreet.slice(0, 2)] },
-    { label: "カップルに人気 💑", restaurants: [lttBar[0], lttBar[2], lttBar[1], ...lttLocal, ...lttJapanese.slice(0, 3), ...pvcRestaurant.slice(0, 2)] },
-    { label: "3,000円で満足 🍽️", restaurants: [lttBar[1], lttBar[2], ...lttLocal, lttBar[0], ...lttJapanese.slice(2, 5), ...pvcStreet.slice(0, 2)] },
-  ],
-  "pvc-street": [
-    { label: "今すぐ入れるお店 🔥", restaurants: [pvcGoroichi, ...pvcStreet, ...pvcRestaurant, ...lttLocal, ...lttJapanese.slice(0, 1)] },
-    { label: "コスパ最強 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcGoroichi, pvcStreet[0], ...pvcRestaurant, ...lttJapanese.slice(2, 5), ...lttLocal.slice(0, 1)] },
-    { label: "充電コンセント 🔌", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet, ...lttBar.slice(0, 2), ...lttJapanese.slice(0, 3), pvcRestaurant[1]] },
-    { label: "カップルに人気 💑", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet.slice(0, 2), ...lttBar, ...lttJapanese.slice(0, 2), pvcRestaurant[2]] },
-    { label: "個室あり 🚪", restaurants: [pvcGoroichi, pvcRestaurant[0], ...pvcStreet, ...lttJapanese.slice(0, 3), ...lttLocal.slice(0, 2), pvcRestaurant[1]] },
-    { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [pvcGoroichi, pvcStreet[2], pvcRestaurant[0], ...pvcStreet.slice(0, 2), ...lttLocal, ...lttJapanese.slice(0, 2)] },
-  ],
-  "pvc-restaurant": [
-    { label: "今すぐ入れるお店 🔥", restaurants: [pvcGoroichi, ...pvcRestaurant, ...pvcStreet, ...lttLocal, ...lttJapanese.slice(0, 1)] },
-    { label: "人気ランキング 👑", restaurants: [pvcGoroichi, pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1], ...pvcStreet, ...lttBar, ...lttJapanese.slice(0, 1)] },
-    { label: "充電コンセント 🔌", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet.slice(0, 2), ...lttBar.slice(0, 2), ...lttJapanese.slice(0, 2), pvcRestaurant[1], pvcRestaurant[2]] },
-    { label: "カップルに人気 💑", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet.slice(0, 2), ...lttBar, ...lttJapanese.slice(0, 2), pvcRestaurant[2]] },
-    { label: "3,000円で満足 🍽️", restaurants: [pvcRestaurant[1], pvcRestaurant[2], pvcGoroichi, ...pvcStreet, pvcRestaurant[0], ...lttLocal, ...lttJapanese.slice(2, 4)] },
-    { label: "個室あり 🚪", restaurants: [pvcGoroichi, pvcRestaurant[0], ...pvcStreet.slice(0, 2), ...lttJapanese.slice(0, 3), ...lttBar.slice(0, 2), pvcRestaurant[2]] },
-  ],
-};
+  return groups;
+}
 
 const flatAreas = areaTree.map(a => ({ id: a.id, label: a.label }));
 
@@ -201,13 +190,35 @@ const VisitorTab = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  // Apply time filter: shuffle "Available Now" ranking based on lunch/dinner
-  const currentRankings = (rankingGroups[selectedChild] || rankingGroups["ltt-japanese"]).map(ranking => {
+  const { data: shops, isLoading } = useShops();
+
+  // Convert DB shops to Restaurant objects grouped by sub_area
+  const { shopsBySubArea, allShops, rankingGroups } = useMemo(() => {
+    if (!shops || shops.length === 0) return { shopsBySubArea: {}, allShops: [], rankingGroups: {} };
+
+    const bySubArea: Record<string, Restaurant[]> = {};
+    const all: Restaurant[] = [];
+
+    shops.forEach((shop, i) => {
+      const r = shopToRestaurant(shop, i);
+      all.push(r);
+      const sa = shop.sub_area || "ltt-japanese";
+      if (!bySubArea[sa]) bySubArea[sa] = [];
+      bySubArea[sa].push(r);
+    });
+
+    return {
+      shopsBySubArea: bySubArea,
+      allShops: all,
+      rankingGroups: buildRankingGroups(bySubArea, all),
+    };
+  }, [shops]);
+
+  // Apply time filter
+  const currentRankings = (rankingGroups[selectedChild] || rankingGroups["ltt-japanese"] || []).map(ranking => {
     if (ranking.label.includes("今すぐ")) {
-      // Reorder based on time filter to simulate availability changes
       const restaurants = [...ranking.restaurants];
       if (timeFilter === "dinner") {
-        // Move izakaya/yakiniku-type restaurants up for dinner
         restaurants.sort((a, b) => {
           const dinnerNames = ["Goroichi", "Gyu-Kaku", "The Racha Room", "Saigon Saigon", "Quán Bụi"];
           const aScore = dinnerNames.some(n => a.name.includes(n)) ? -1 : 0;
@@ -220,7 +231,7 @@ const VisitorTab = () => {
     return ranking;
   });
 
-  // Background video: use the first restaurant with a video
+  // Background video
   const firstWithVideo = currentRankings
     .flatMap(rk => rk.restaurants)
     .find(r => r.videoUrl);
@@ -254,10 +265,17 @@ const VisitorTab = () => {
     setSelectedChild(childId);
   };
 
-  // Thumbnail tap → open restaurant detail modal directly
   const handleThumbnailClick = (restaurant: Restaurant) => {
     setSelectedRestaurant(restaurant);
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col lg:flex-row" style={{ minHeight: "calc(100vh - 56px)" }}>
@@ -367,7 +385,6 @@ const VisitorTab = () => {
                     const newVal = isActive ? null : ranking;
                     setHighlightRanking(newVal);
                     if (newVal) {
-                      // Find and scroll to matching ranking
                       const matchKey = Object.keys(rankingRefs.current).find(k => k.includes(newVal));
                       const el = matchKey ? rankingRefs.current[matchKey] : null;
                       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -452,8 +469,6 @@ const VisitorTab = () => {
             ))}
           </div>
 
-
-
           {/* ===== VIDEO PLAYBACK AREA ===== */}
           <div className="relative mx-3 mt-3 rounded-2xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
             <video
@@ -500,7 +515,6 @@ const VisitorTab = () => {
 
           {/* ===== RANKING SECTIONS (thumbnail grids) ===== */}
           {currentRankings.map((ranking, ri) => {
-            // Extract ranking keyword for ref matching
             const refKey = ranking.label;
             return (
               <div
@@ -519,7 +533,7 @@ const VisitorTab = () => {
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                   {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
                     <ShopThumbnail
-                      key={restaurant.id}
+                      key={restaurant.shopId || restaurant.id}
                       restaurant={restaurant}
                       rank={idx}
                       onClick={() => handleThumbnailClick(restaurant)}
