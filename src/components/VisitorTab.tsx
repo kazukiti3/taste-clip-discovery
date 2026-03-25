@@ -315,15 +315,15 @@ const VisitorTab = () => {
             />
           </div>
 
-          {/* ===== AREA + FILTER BUTTONS ===== */}
-          <div className="flex items-center gap-2 px-3 mt-2 overflow-x-auto no-scrollbar">
+          {/* ===== AREA BUTTONS (row 1) ===== */}
+          <div className="flex items-center gap-2 px-3 mt-2">
             {areaTree.map(area => {
               const isActive = selectedParent === area.id;
               return (
                 <button
                   key={area.id}
                   onClick={() => handleParentClick(area.id)}
-                  className="shrink-0 px-4 py-2 rounded-full text-xs font-black transition-all"
+                  className="flex-1 px-4 py-2.5 rounded-full text-xs font-black transition-all text-center"
                   style={{
                     background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
                     color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.6)",
@@ -334,9 +334,10 @@ const VisitorTab = () => {
                 </button>
               );
             })}
+          </div>
 
-            <div className="w-px h-6 mx-0.5 shrink-0" style={{ background: "hsla(0, 0%, 100%, 0.12)" }} />
-
+          {/* ===== TIME + PEOPLE FILTERS (row 2) ===== */}
+          <div className="flex items-center gap-2 px-3 mt-1.5">
             <button
               onClick={() => setTimeFilter("lunch")}
               className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
@@ -378,7 +379,6 @@ const VisitorTab = () => {
               </button>
             ))}
           </div>
-
 
 
 
