@@ -367,8 +367,8 @@ const VisitorTab = () => {
                     setHighlightRanking(newVal);
                     if (newVal) {
                       // Find and scroll to matching ranking
-                      const key = Object.keys(rankingRefs.current).find(k => k.includes(newVal.replace("コスパ最強", "コスパ最強").replace("家族に人気", "家族に人気")));
-                      const el = rankingRefs.current[newVal];
+                      const matchKey = Object.keys(rankingRefs.current).find(k => k.includes(newVal));
+                      const el = matchKey ? rankingRefs.current[matchKey] : null;
                       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
                     }
                   }}
