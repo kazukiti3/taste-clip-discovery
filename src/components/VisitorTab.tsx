@@ -498,24 +498,36 @@ const VisitorTab = () => {
           </div>
 
           {/* ===== RANKING SECTIONS (thumbnail grids) ===== */}
-          {currentRankings.map((ranking, ri) => (
-            <div key={ri} className={`${ri === 0 ? 'mt-3' : 'mt-1'} px-3`}>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-black text-white">{ranking.label}</h3>
-              </div>
+          {currentRankings.map((ranking, ri) => {
+            // Extract ranking keyword for ref matching
+            const refKey = ranking.label;
+            return (
+              <div
+                key={ri}
+                ref={el => { rankingRefs.current[refKey] = el; }}
+                className={`${ri === 0 ? 'mt-3' : 'mt-1'} px-3 transition-all`}
+                style={{
+                  outline: highlightRanking && refKey.includes(highlightRanking) ? "2px solid hsla(45, 100%, 50%, 0.5)" : "none",
+                  borderRadius: highlightRanking && refKey.includes(highlightRanking) ? "12px" : undefined,
+                }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-black text-white">{ranking.label}</h3>
+                </div>
 
-              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
-                  <ShopThumbnail
-                    key={restaurant.id}
-                    restaurant={restaurant}
-                    rank={idx}
-                    onClick={() => handleThumbnailClick(restaurant)}
-                  />
-                ))}
+                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                  {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
+                    <ShopThumbnail
+                      key={restaurant.id}
+                      restaurant={restaurant}
+                      rank={idx}
+                      onClick={() => handleThumbnailClick(restaurant)}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
 
           {/* Tap hint */}
           <div className="flex justify-center mt-6 mb-4">
