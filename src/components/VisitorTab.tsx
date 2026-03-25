@@ -114,17 +114,23 @@ const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }
   "ltt-bar": [
     { label: "今すぐ入れるお店 🔥", restaurants: [...lttBar, ...lttLocal, ...lttJapanese.slice(0, 4)] },
     { label: "人気ランキング 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1], ...lttLocal, ...pvcStreet, ...lttJapanese.slice(0, 1)] },
+    { label: "充電コンセント 🔌", restaurants: [lttBar[1], lttBar[0], ...lttLocal, lttBar[2], ...lttJapanese.slice(0, 3), ...pvcStreet.slice(0, 2)] },
+    { label: "カップルに人気 💑", restaurants: [lttBar[0], lttBar[2], lttBar[1], ...lttLocal, ...lttJapanese.slice(0, 3), ...pvcRestaurant.slice(0, 2)] },
     { label: "3,000円で満足 🍽️", restaurants: [lttBar[1], lttBar[2], ...lttLocal, lttBar[0], ...lttJapanese.slice(2, 5), ...pvcStreet.slice(0, 2)] },
   ],
   "pvc-street": [
     { label: "今すぐ入れるお店 🔥", restaurants: [pvcGoroichi, ...pvcStreet, ...pvcRestaurant, ...lttLocal, ...lttJapanese.slice(0, 1)] },
     { label: "コスパ最強 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcGoroichi, pvcStreet[0], ...pvcRestaurant, ...lttJapanese.slice(2, 5), ...lttLocal.slice(0, 1)] },
+    { label: "充電コンセント 🔌", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet, ...lttBar.slice(0, 2), ...lttJapanese.slice(0, 3), pvcRestaurant[1]] },
+    { label: "カップルに人気 💑", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet.slice(0, 2), ...lttBar, ...lttJapanese.slice(0, 2), pvcRestaurant[2]] },
     { label: "個室あり 🚪", restaurants: [pvcGoroichi, pvcRestaurant[0], ...pvcStreet, ...lttJapanese.slice(0, 3), ...lttLocal.slice(0, 2), pvcRestaurant[1]] },
     { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: [pvcGoroichi, pvcStreet[2], pvcRestaurant[0], ...pvcStreet.slice(0, 2), ...lttLocal, ...lttJapanese.slice(0, 2)] },
   ],
   "pvc-restaurant": [
     { label: "今すぐ入れるお店 🔥", restaurants: [pvcGoroichi, ...pvcRestaurant, ...pvcStreet, ...lttLocal, ...lttJapanese.slice(0, 1)] },
     { label: "人気ランキング 👑", restaurants: [pvcGoroichi, pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1], ...pvcStreet, ...lttBar, ...lttJapanese.slice(0, 1)] },
+    { label: "充電コンセント 🔌", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet.slice(0, 2), ...lttBar.slice(0, 2), ...lttJapanese.slice(0, 2), pvcRestaurant[1], pvcRestaurant[2]] },
+    { label: "カップルに人気 💑", restaurants: [pvcRestaurant[0], pvcGoroichi, ...pvcStreet.slice(0, 2), ...lttBar, ...lttJapanese.slice(0, 2), pvcRestaurant[2]] },
     { label: "3,000円で満足 🍽️", restaurants: [pvcRestaurant[1], pvcRestaurant[2], pvcGoroichi, ...pvcStreet, pvcRestaurant[0], ...lttLocal, ...lttJapanese.slice(2, 4)] },
     { label: "個室あり 🚪", restaurants: [pvcGoroichi, pvcRestaurant[0], ...pvcStreet.slice(0, 2), ...lttJapanese.slice(0, 3), ...lttBar.slice(0, 2), pvcRestaurant[2]] },
   ],
