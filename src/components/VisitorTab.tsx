@@ -37,49 +37,50 @@ const areaTree: AreaNode[] = [
 ];
 
 const genres = [
-  { id: "japanese", label: "Japanese" },
-  { id: "vietnamese", label: "Vietnamese" },
-  { id: "korean", label: "Korean" },
-  { id: "bbq", label: "BBQ" },
-  { id: "seafood", label: "Seafood" },
-  { id: "cafe", label: "Cafe" },
+  { id: "yakitori", label: "焼き鳥" },
+  { id: "yakiniku", label: "焼肉" },
+  { id: "sushi", label: "寿司" },
+  { id: "izakaya", label: "居酒屋" },
+  { id: "vietnamese", label: "ベトナム料理" },
 ];
 
 const VIDEO_BASE = "https://hqnsakexmqjtsewymbgk.supabase.co/storage/v1/object/public/videos/shops";
 
 // ===== Lê Thánh Tôn restaurants =====
 const lttJapanese: Restaurant[] = [
-  { id: 101, name: "Gyu-Kaku Japanese BBQ", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.5, price: "350,000₫〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` },
-  { id: 102, name: "Fujiro Japanese Restaurant", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.3, price: "400,000₫〜", videoUrl: `${VIDEO_BASE}/cuud.mp4` },
-  { id: 103, name: "Yoshinoya Lê Thánh Tôn", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.0, price: "120,000₫〜", videoUrl: `${VIDEO_BASE}/yosinoya-t1.mp4` },
-  { id: 104, name: "Ichiban Sushi", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.2, price: "250,000₫〜", videoUrl: `${VIDEO_BASE}/zundouya.mp4` },
-  { id: 105, name: "Marukame Udon", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "90,000₫〜", videoUrl: `${VIDEO_BASE}/tenya_haneda_t1.mp4` },
-  { id: 106, name: "Tokyo Deli", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.1, price: "180,000₫〜", videoUrl: `${VIDEO_BASE}/ringarhat.mp4` },
+  { id: 101, name: "Gyu-Kaku Japanese BBQ", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.5, price: "¥2,100〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` },
+  { id: 102, name: "Fujiro Japanese Restaurant", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.3, price: "¥2,400〜", videoUrl: `${VIDEO_BASE}/cuud.mp4` },
+  { id: 103, name: "Yoshinoya Lê Thánh Tôn", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.0, price: "¥720〜", videoUrl: `${VIDEO_BASE}/yosinoya-t1.mp4` },
+  { id: 104, name: "Ichiban Sushi", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.2, price: "¥1,500〜", videoUrl: `${VIDEO_BASE}/zundouya.mp4` },
+  { id: 105, name: "Marukame Udon", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "¥540〜", videoUrl: `${VIDEO_BASE}/tenya_haneda_t1.mp4` },
+  { id: 106, name: "Tokyo Deli", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.1, price: "¥1,080〜", videoUrl: `${VIDEO_BASE}/ringarhat.mp4` },
 ];
 
 const lttLocal: Restaurant[] = [
-  { id: 201, name: "Bếp Mẹ Ỉn", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.6, price: "80,000₫〜" },
-  { id: 202, name: "Phở Hùng", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.2, price: "60,000₫〜" },
-  { id: 203, name: "Cơm Tấm Bụi Sài Gòn", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.3, price: "50,000₫〜" },
+  { id: 201, name: "Bếp Mẹ Ỉn", image: foodThumb2, area: "Lê Thánh Tôn", rating: 4.6, price: "¥480〜" },
+  { id: 202, name: "Phở Hùng", image: foodThumb3, area: "Lê Thánh Tôn", rating: 4.2, price: "¥360〜" },
+  { id: 203, name: "Cơm Tấm Bụi Sài Gòn", image: foodThumb1, area: "Lê Thánh Tôn", rating: 4.3, price: "¥300〜" },
 ];
 
 const lttBar: Restaurant[] = [
-  { id: 301, name: "The Racha Room", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.5, price: "200,000₫〜" },
-  { id: 302, name: "Cafe Apartment", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "80,000₫〜" },
-  { id: 303, name: "Saigon Saigon Bar", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.3, price: "150,000₫〜" },
+  { id: 301, name: "The Racha Room", image: foodThumb4, area: "Lê Thánh Tôn", rating: 4.5, price: "¥1,200〜" },
+  { id: 302, name: "Cafe Apartment", image: foodThumb5, area: "Lê Thánh Tôn", rating: 4.4, price: "¥480〜" },
+  { id: 303, name: "Saigon Saigon Bar", image: foodThumb6, area: "Lê Thánh Tôn", rating: 4.3, price: "¥900〜" },
 ];
 
 // ===== Phạm Viết Chánh restaurants =====
+const pvcGoroichi: Restaurant = { id: 600, name: "Goroichi", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.8, price: "¥1,800〜", videoUrl: `${VIDEO_BASE}/yakiniku.mp4` };
+
 const pvcStreet: Restaurant[] = [
-  { id: 401, name: "Captain Phook", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.4, price: "70,000₫〜" },
-  { id: 402, name: "Bánh Mì Phú Duy", image: foodThumb2, area: "Phạm Viết Chánh", rating: 4.7, price: "25,000₫〜" },
-  { id: 403, name: "Cơm Gà Tam Kỳ Hồng Nga", image: foodThumb3, area: "Phạm Viết Chánh", rating: 4.5, price: "45,000₫〜" },
+  { id: 401, name: "Captain Phook", image: foodThumb1, area: "Phạm Viết Chánh", rating: 4.4, price: "¥420〜" },
+  { id: 402, name: "Bánh Mì Phú Duy", image: foodThumb2, area: "Phạm Viết Chánh", rating: 4.7, price: "¥150〜" },
+  { id: 403, name: "Cơm Gà Tam Kỳ Hồng Nga", image: foodThumb3, area: "Phạm Viết Chánh", rating: 4.5, price: "¥270〜" },
 ];
 
 const pvcRestaurant: Restaurant[] = [
-  { id: 501, name: "Quán Bụi Garden", image: foodThumb4, area: "Phạm Viết Chánh", rating: 4.5, price: "150,000₫〜" },
-  { id: 502, name: "Hủ Tiếu Nam Vang Liến", image: foodThumb5, area: "Phạm Viết Chánh", rating: 4.3, price: "50,000₫〜" },
-  { id: 503, name: "Bún Bò Huế Đông Ba", image: foodThumb6, area: "Phạm Viết Chánh", rating: 4.4, price: "55,000₫〜" },
+  { id: 501, name: "Quán Bụi Garden", image: foodThumb4, area: "Phạm Viết Chánh", rating: 4.5, price: "¥900〜" },
+  { id: 502, name: "Hủ Tiếu Nam Vang Liến", image: foodThumb5, area: "Phạm Viết Chánh", rating: 4.3, price: "¥300〜" },
+  { id: 503, name: "Bún Bò Huế Đông Ba", image: foodThumb6, area: "Phạm Viết Chánh", rating: 4.4, price: "¥330〜" },
 ];
 
 const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }[]> = {
@@ -97,12 +98,12 @@ const rankingGroups: Record<string, { label: string; restaurants: Restaurant[] }
     { label: "Most Popular 👑", restaurants: [lttBar[2], lttBar[0], lttBar[1], ...lttLocal, ...pvcStreet, ...lttJapanese.slice(0, 1)] },
   ],
   "pvc-street": [
-    { label: "Available Now 🔥", restaurants: [...pvcStreet, ...pvcRestaurant, ...lttLocal, ...lttJapanese.slice(0, 1)] },
-    { label: "Best Value 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcStreet[0], ...pvcRestaurant, ...lttJapanese.slice(2, 5), ...lttLocal.slice(0, 1)] },
+    { label: "Available Now 🔥", restaurants: [pvcGoroichi, ...pvcStreet, ...pvcRestaurant, ...lttLocal, ...lttJapanese.slice(0, 1)] },
+    { label: "Best Value 💰", restaurants: [pvcStreet[1], pvcStreet[2], pvcGoroichi, pvcStreet[0], ...pvcRestaurant, ...lttJapanese.slice(2, 5), ...lttLocal.slice(0, 1)] },
   ],
   "pvc-restaurant": [
-    { label: "Available Now 🔥", restaurants: [...pvcRestaurant, ...pvcStreet, ...lttLocal, ...lttJapanese.slice(0, 1)] },
-    { label: "Most Popular 👑", restaurants: [pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1], ...pvcStreet, ...lttBar, ...lttJapanese.slice(0, 1)] },
+    { label: "Available Now 🔥", restaurants: [pvcGoroichi, ...pvcRestaurant, ...pvcStreet, ...lttLocal, ...lttJapanese.slice(0, 1)] },
+    { label: "Most Popular 👑", restaurants: [pvcGoroichi, pvcRestaurant[0], pvcRestaurant[2], pvcRestaurant[1], ...pvcStreet, ...lttBar, ...lttJapanese.slice(0, 1)] },
   ],
 };
 
@@ -291,8 +292,8 @@ const VisitorTab = () => {
       {/* Center: main content */}
       <main className="flex-1 overflow-y-auto pb-20 lg:pb-0" style={{ background: "hsl(0, 0%, 7%)" }}>
         <div className="max-w-[500px] mx-auto">
-          {/* Area + sub-location filter chips (mobile) */}
-          <div className="lg:hidden px-3 pt-3 flex gap-2 overflow-x-auto no-scrollbar items-center">
+          {/* Mobile genre filter button */}
+          <div className="lg:hidden px-3 pt-2 flex gap-2 items-center">
             <MobileFilterOverlay
               areas={flatAreas}
               selectedArea={selectedParent}
@@ -302,19 +303,6 @@ const VisitorTab = () => {
               onAreaChange={handleParentClick}
               onSubLocationChange={handleChildClick}
             />
-            {currentSubLocations.map(sub => (
-              <button
-                key={sub.id}
-                onClick={() => handleChildClick(sub.id)}
-                className="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all"
-                style={{
-                  background: selectedChild === sub.id ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
-                  color: selectedChild === sub.id ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.6)",
-                }}
-              >
-                {sub.label}
-              </button>
-            ))}
           </div>
 
           {/* ===== AREA BUTTONS ===== */}
