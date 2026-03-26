@@ -377,50 +377,7 @@ const VisitorTab = () => {
       {/* Center: main content */}
       <main className="flex-1 overflow-y-auto pb-20 lg:pb-0" style={{ background: "hsl(0, 0%, 7%)" }}>
         <div className="max-w-[500px] mx-auto">
-          {/* Mobile: ジャンル + quick icon buttons */}
-          <div className="lg:hidden px-3 pt-2 flex gap-1.5 items-center overflow-x-auto no-scrollbar">
-            <MobileFilterOverlay
-              areas={flatAreas}
-              selectedArea={selectedParent}
-              subLocations={currentSubLocations}
-              selectedSubLocation={selectedChild}
-              genres={genres}
-              onAreaChange={handleParentClick}
-              onSubLocationChange={handleChildClick}
-            />
-            {/* Quick icon buttons */}
-            {[
-              { icon: Zap, label: "充電", ranking: "充電コンセント" },
-              { icon: Heart, label: "カップル", ranking: "カップルに人気" },
-              { icon: Coins, label: "コスパ", ranking: "コスパ最強" },
-              { icon: Baby, label: "家族", ranking: "家族に人気" },
-            ].map(({ icon: Icon, label, ranking }) => {
-              const isActive = highlightRanking === ranking;
-              return (
-                <button
-                  key={label}
-                  onClick={() => {
-                    const newVal = isActive ? null : ranking;
-                    setHighlightRanking(newVal);
-                    if (newVal) {
-                      const matchKey = Object.keys(rankingRefs.current).find(k => k.includes(newVal));
-                      const el = matchKey ? rankingRefs.current[matchKey] : null;
-                      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }
-                  }}
-                  className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all"
-                  style={{
-                    background: isActive ? "hsla(45, 100%, 50%, 0.25)" : "hsla(0, 0%, 100%, 0.08)",
-                    color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
-                    border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.12)"}`,
-                  }}
-                  title={label}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                </button>
-              );
-            })}
-          </div>
+        {/* Mobile filter buttons moved below primary rankings */}
 
           {/* ===== AREA BUTTONS (row 1) ===== */}
           <div className="flex items-center gap-2 px-3 mt-2">
