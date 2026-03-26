@@ -29,13 +29,13 @@ const MobileFilterOverlay = ({
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-white transition-all shrink-0"
+        className="flex-1 flex items-center justify-center gap-1.5 h-11 rounded-xl text-xs font-bold text-white transition-all"
         style={{
           background: "hsla(0, 0%, 100%, 0.12)",
           border: "1px solid hsla(0, 0%, 100%, 0.15)",
         }}
       >
-        <UtensilsCrossed className="w-3 h-3" />
+        <UtensilsCrossed className="w-4 h-4" />
         {selectedGenre ? genres.find(g => g.id === selectedGenre)?.label : "ジャンル"}
         <ChevronDown className="w-3 h-3 opacity-60" />
       </button>
