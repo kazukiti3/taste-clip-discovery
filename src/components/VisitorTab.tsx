@@ -530,7 +530,7 @@ const VisitorTab = () => {
             })}
 
           {/* ===== MOBILE: ジャンル + quick icon buttons (between primary & secondary) ===== */}
-          <div className="lg:hidden px-3 mt-4 flex gap-1.5 items-center overflow-x-auto no-scrollbar">
+          <div className="lg:hidden px-3 mt-4 flex gap-2 items-center justify-center">
             <MobileFilterOverlay
               areas={flatAreas}
               selectedArea={selectedParent}
@@ -559,7 +559,7 @@ const VisitorTab = () => {
                       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
                     }
                   }}
-                  className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all"
+                  className="flex-1 h-11 rounded-xl flex items-center justify-center gap-1.5 transition-all text-xs font-bold"
                   style={{
                     background: isActive ? "hsla(45, 100%, 50%, 0.25)" : "hsla(0, 0%, 100%, 0.08)",
                     color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
@@ -567,7 +567,8 @@ const VisitorTab = () => {
                   }}
                   title={label}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-4 h-4" />
+                  <span>{label}</span>
                 </button>
               );
             })}
