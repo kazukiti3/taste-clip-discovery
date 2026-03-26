@@ -1,0 +1,2 @@
+INSERT INTO public.seats (shop_id, seat_name, seat_type, capacity, x, y, width, height, display_order, is_active)
+VALUES ('b0a31bcb-9812-41ac-a742-df488811e890', '個室2', 'private', 6, 280, 370, 180, 120, 11, true);
