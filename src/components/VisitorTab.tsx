@@ -149,15 +149,17 @@ const ShopThumbnail = ({
   restaurant,
   rank,
   onClick,
+  large = false,
 }: {
   restaurant: Restaurant;
   rank?: number;
   onClick: () => void;
+  large?: boolean;
 }) => (
   <button
     onClick={onClick}
     className="flex flex-col items-center transition-all shrink-0"
-    style={{ width: 160 }}
+    style={{ width: large ? 220 : 160 }}
   >
     <div
       className="relative w-full rounded-xl overflow-hidden transition-all"
@@ -171,7 +173,7 @@ const ShopThumbnail = ({
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
       {rank !== undefined && (
         <span
-          className="absolute top-1 left-1 w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black text-white"
+          className={`absolute top-1 left-1 rounded-full flex items-center justify-center font-black text-white ${large ? 'w-6 h-6 text-[11px]' : 'w-5 h-5 text-[9px]'}`}
           style={{
             background:
               rank === 0
@@ -185,8 +187,8 @@ const ShopThumbnail = ({
         </span>
       )}
       <div className="absolute bottom-0 left-0 right-0 px-1.5 pb-1.5">
-        <p className="text-[9px] font-bold text-white leading-tight line-clamp-2">{restaurant.name}</p>
-        <p className="text-[8px] text-white/60 mt-0.5">{restaurant.price}</p>
+        <p className={`font-bold text-white leading-tight line-clamp-2 ${large ? 'text-[11px]' : 'text-[9px]'}`}>{restaurant.name}</p>
+        <p className={`text-white/60 mt-0.5 ${large ? 'text-[10px]' : 'text-[8px]'}`}>{restaurant.price}</p>
       </div>
     </div>
   </button>
