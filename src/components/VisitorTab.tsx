@@ -149,15 +149,17 @@ const ShopThumbnail = ({
   restaurant,
   rank,
   onClick,
+  large = false,
 }: {
   restaurant: Restaurant;
   rank?: number;
   onClick: () => void;
+  large?: boolean;
 }) => (
   <button
     onClick={onClick}
     className="flex flex-col items-center transition-all shrink-0"
-    style={{ width: 160 }}
+    style={{ width: large ? 220 : 160 }}
   >
     <div
       className="relative w-full rounded-xl overflow-hidden transition-all"
@@ -171,7 +173,7 @@ const ShopThumbnail = ({
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
       {rank !== undefined && (
         <span
-          className="absolute top-1 left-1 w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black text-white"
+          className={`absolute top-1 left-1 rounded-full flex items-center justify-center font-black text-white ${large ? 'w-6 h-6 text-[11px]' : 'w-5 h-5 text-[9px]'}`}
           style={{
             background:
               rank === 0
@@ -185,8 +187,8 @@ const ShopThumbnail = ({
         </span>
       )}
       <div className="absolute bottom-0 left-0 right-0 px-1.5 pb-1.5">
-        <p className="text-[9px] font-bold text-white leading-tight line-clamp-2">{restaurant.name}</p>
-        <p className="text-[8px] text-white/60 mt-0.5">{restaurant.price}</p>
+        <p className={`font-bold text-white leading-tight line-clamp-2 ${large ? 'text-[11px]' : 'text-[9px]'}`}>{restaurant.name}</p>
+        <p className={`text-white/60 mt-0.5 ${large ? 'text-[10px]' : 'text-[8px]'}`}>{restaurant.price}</p>
       </div>
     </div>
   </button>
@@ -377,50 +379,7 @@ const VisitorTab = () => {
       {/* Center: main content */}
       <main className="flex-1 overflow-y-auto pb-20 lg:pb-0" style={{ background: "hsl(0, 0%, 7%)" }}>
         <div className="max-w-[500px] mx-auto">
-          {/* Mobile: ジャンル + quick icon buttons */}
-          <div className="lg:hidden px-3 pt-2 flex gap-1.5 items-center overflow-x-auto no-scrollbar">
-            <MobileFilterOverlay
-              areas={flatAreas}
-              selectedArea={selectedParent}
-              subLocations={currentSubLocations}
-              selectedSubLocation={selectedChild}
-              genres={genres}
-              onAreaChange={handleParentClick}
-              onSubLocationChange={handleChildClick}
-            />
-            {/* Quick icon buttons */}
-            {[
-              { icon: Zap, label: "充電", ranking: "充電コンセント" },
-              { icon: Heart, label: "カップル", ranking: "カップルに人気" },
-              { icon: Coins, label: "コスパ", ranking: "コスパ最強" },
-              { icon: Baby, label: "家族", ranking: "家族に人気" },
-            ].map(({ icon: Icon, label, ranking }) => {
-              const isActive = highlightRanking === ranking;
-              return (
-                <button
-                  key={label}
-                  onClick={() => {
-                    const newVal = isActive ? null : ranking;
-                    setHighlightRanking(newVal);
-                    if (newVal) {
-                      const matchKey = Object.keys(rankingRefs.current).find(k => k.includes(newVal));
-                      const el = matchKey ? rankingRefs.current[matchKey] : null;
-                      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }
-                  }}
-                  className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all"
-                  style={{
-                    background: isActive ? "hsla(45, 100%, 50%, 0.25)" : "hsla(0, 0%, 100%, 0.08)",
-                    color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
-                    border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.12)"}`,
-                  }}
-                  title={label}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                </button>
-              );
-            })}
-          </div>
+        {/* Mobile filter buttons moved below primary rankings */}
 
           {/* ===== AREA BUTTONS (row 1) ===== */}
           <div className="flex items-center gap-2 px-3 mt-2">
@@ -531,36 +490,120 @@ const VisitorTab = () => {
             </div>
           </div>
 
-          {/* ===== RANKING SECTIONS (thumbnail grids) ===== */}
-          {currentRankings.map((ranking, ri) => {
-            const refKey = ranking.label;
-            return (
-              <div
-                key={ri}
-                ref={el => { rankingRefs.current[refKey] = el; }}
-                className={`${ri === 0 ? 'mt-3' : 'mt-1'} px-3 transition-all`}
-                style={{
-                  outline: highlightRanking && refKey.includes(highlightRanking) ? "2px solid hsla(45, 100%, 50%, 0.5)" : "none",
-                  borderRadius: highlightRanking && refKey.includes(highlightRanking) ? "12px" : undefined,
-                }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-black text-white">{ranking.label}</h3>
+          {/* ===== PRIMARY RANKINGS (今すぐ入れるお店, 個室あり) ===== */}
+          {currentRankings
+            .filter(r => r.label.includes("今すぐ") || r.label.includes("個室あり"))
+            .sort((a, b) => {
+              const order = ["今すぐ", "個室あり"];
+              const ai = order.findIndex(o => a.label.includes(o));
+              const bi = order.findIndex(o => b.label.includes(o));
+              return ai - bi;
+            })
+            .map((ranking, ri) => {
+              const refKey = ranking.label;
+              return (
+                <div
+                  key={refKey}
+                  ref={el => { rankingRefs.current[refKey] = el; }}
+                  className={`${ri === 0 ? 'mt-3' : 'mt-2'} px-3 transition-all`}
+                  style={{
+                    outline: highlightRanking && refKey.includes(highlightRanking) ? "2px solid hsla(45, 100%, 50%, 0.5)" : "none",
+                    borderRadius: highlightRanking && refKey.includes(highlightRanking) ? "12px" : undefined,
+                  }}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-base font-black text-white">{ranking.label}</h3>
+                  </div>
+                  <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                    {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
+                      <ShopThumbnail
+                        key={restaurant.shopId || restaurant.id}
+                        restaurant={restaurant}
+                        rank={idx}
+                        large
+                        onClick={() => handleThumbnailClick(restaurant)}
+                      />
+                    ))}
+                  </div>
                 </div>
+              );
+            })}
 
-                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                  {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
-                    <ShopThumbnail
-                      key={restaurant.shopId || restaurant.id}
-                      restaurant={restaurant}
-                      rank={idx}
-                      onClick={() => handleThumbnailClick(restaurant)}
-                    />
-                  ))}
+          {/* ===== MOBILE: ジャンル + quick icon buttons (between primary & secondary) ===== */}
+          <div className="lg:hidden px-3 mt-4 flex gap-1.5 items-center overflow-x-auto no-scrollbar">
+            <MobileFilterOverlay
+              areas={flatAreas}
+              selectedArea={selectedParent}
+              subLocations={currentSubLocations}
+              selectedSubLocation={selectedChild}
+              genres={genres}
+              onAreaChange={handleParentClick}
+              onSubLocationChange={handleChildClick}
+            />
+            {[
+              { icon: Zap, label: "充電", ranking: "充電コンセント" },
+              { icon: Heart, label: "カップル", ranking: "カップルに人気" },
+              { icon: Coins, label: "コスパ", ranking: "コスパ最強" },
+              { icon: Baby, label: "家族", ranking: "家族に人気" },
+            ].map(({ icon: Icon, label, ranking }) => {
+              const isActive = highlightRanking === ranking;
+              return (
+                <button
+                  key={label}
+                  onClick={() => {
+                    const newVal = isActive ? null : ranking;
+                    setHighlightRanking(newVal);
+                    if (newVal) {
+                      const matchKey = Object.keys(rankingRefs.current).find(k => k.includes(newVal));
+                      const el = matchKey ? rankingRefs.current[matchKey] : null;
+                      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }
+                  }}
+                  className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all"
+                  style={{
+                    background: isActive ? "hsla(45, 100%, 50%, 0.25)" : "hsla(0, 0%, 100%, 0.08)",
+                    color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
+                    border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.12)"}`,
+                  }}
+                  title={label}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* ===== SECONDARY RANKINGS (all others) ===== */}
+          {currentRankings
+            .filter(r => !r.label.includes("今すぐ") && !r.label.includes("個室あり"))
+            .map((ranking) => {
+              const refKey = ranking.label;
+              return (
+                <div
+                  key={refKey}
+                  ref={el => { rankingRefs.current[refKey] = el; }}
+                  className="mt-1 px-3 transition-all"
+                  style={{
+                    outline: highlightRanking && refKey.includes(highlightRanking) ? "2px solid hsla(45, 100%, 50%, 0.5)" : "none",
+                    borderRadius: highlightRanking && refKey.includes(highlightRanking) ? "12px" : undefined,
+                  }}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-sm font-black text-white">{ranking.label}</h3>
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
+                      <ShopThumbnail
+                        key={restaurant.shopId || restaurant.id}
+                        restaurant={restaurant}
+                        rank={idx}
+                        onClick={() => handleThumbnailClick(restaurant)}
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
 
           {/* Tap hint */}
           <div className="flex justify-center mt-6 mb-4">
