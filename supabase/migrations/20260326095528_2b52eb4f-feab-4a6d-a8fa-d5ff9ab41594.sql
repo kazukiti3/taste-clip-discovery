@@ -1,0 +1,2 @@
+UPDATE public.shops SET image_url = '/images/captain-phook.png' WHERE id = 'f71bc2db-8170-4e3d-b3c7-660ac9fcbe96';
+UPDATE public.shops SET image_url = '/images/banh-mi-phu-duy.png' WHERE id = '402dc56f-203f-4551-ac65-e2665e387e4a';
