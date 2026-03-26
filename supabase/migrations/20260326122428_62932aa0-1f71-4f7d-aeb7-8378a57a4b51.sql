@@ -1,0 +1,1 @@
+UPDATE shops SET image_url = '/images/com-ga-tam-ky-hong-nga.png' WHERE name = 'Cơm Gà Tam Kỳ Hồng Nga';
