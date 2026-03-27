@@ -170,14 +170,16 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
       setHeroPlaying(false);
     }
 
-    heroTimerRef.current = setInterval(() => {
-      setHeroMode(prev => prev === 'image' ? 'video' : 'image');
-    }, 5000);
+    if (!isGoroichi) {
+      heroTimerRef.current = setInterval(() => {
+        setHeroMode(prev => prev === 'image' ? 'video' : 'image');
+      }, 5000);
+    }
 
     return () => {
       if (heroTimerRef.current) clearInterval(heroTimerRef.current);
     };
-  }, [open, restaurant, heroVideo]);
+  }, [open, restaurant, heroVideo, isGoroichi]);
 
   if (!restaurant) return null;
 
