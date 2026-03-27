@@ -499,6 +499,47 @@ const VisitorTab = () => {
             </div>
           </div>
 
+          {/* ===== LIKED RESTAURANTS ===== */}
+          {likes.length > 0 && (
+            <div className="mt-3 px-3">
+              <div className="flex items-center gap-1.5 mb-2">
+                <Heart className="w-4 h-4 fill-red-500 text-red-500" />
+                <h3 className="text-base font-black text-white">お気に入り</h3>
+                <span className="text-[10px] font-bold ml-1 px-1.5 py-0.5 rounded-full" style={{ background: "hsla(0, 80%, 55%, 0.2)", color: "hsl(0, 80%, 65%)" }}>
+                  {likes.length}
+                </span>
+              </div>
+              <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                {likes
+                  .sort((a, b) => b.likedAt - a.likedAt)
+                  .map((liked) => (
+                    <ShopThumbnail
+                      key={liked.shopId}
+                      restaurant={{
+                        id: 0,
+                        name: liked.name,
+                        image: liked.image,
+                        area: liked.area,
+                        rating: liked.rating,
+                        price: liked.price,
+                        shopId: liked.shopId,
+                      }}
+                      large
+                      onClick={() => handleThumbnailClick({
+                        id: 0,
+                        name: liked.name,
+                        image: liked.image,
+                        area: liked.area,
+                        rating: liked.rating,
+                        price: liked.price,
+                        shopId: liked.shopId,
+                      })}
+                    />
+                  ))}
+              </div>
+            </div>
+          )}
+
           {/* ===== PRIMARY RANKINGS (今すぐ入れるお店, 個室あり) ===== */}
           {currentRankings
             .filter(r => r.label.includes("今すぐ") || r.label.includes("個室あり"))
