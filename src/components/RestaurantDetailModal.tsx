@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send } from "lucide-react";
+import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send, Heart } from "lucide-react";
+import { useLikes } from "@/hooks/useLikes";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import ReservationModal from "@/components/ReservationModal";
@@ -129,6 +130,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [googleInfoOpen, setGoogleInfoOpen] = useState(false);
   const [heroMode, setHeroMode] = useState<'image' | 'video'>('image');
   const heroTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { isLiked, toggleLike } = useLikes();
 
   const { data: shops } = useShops();
 
@@ -276,13 +278,38 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             </div>
           </div>
 
-          {/* Reservation button */}
-          <Button
-            onClick={() => setReservationOpen(true)}
-            className="w-full py-5 rounded-xl text-base font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
-          >
-            今すぐ予約
-          </Button>
+          {/* Like + Reservation buttons */}
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                if (restaurant.shopId) {
+                  toggleLike({
+                    shopId: restaurant.shopId,
+                    name: restaurant.name,
+                    image: restaurant.image,
+                    area: area,
+                    rating: rating,
+                    price: restaurant.price,
+                  });
+                }
+              }}
+              className="shrink-0 w-14 h-14 rounded-xl flex items-center justify-center border transition-all"
+              style={{
+                background: restaurant.shopId && isLiked(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.15)" : "hsla(0, 0%, 50%, 0.1)",
+                borderColor: restaurant.shopId && isLiked(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.3)" : "hsla(0, 0%, 50%, 0.2)",
+              }}
+            >
+              <Heart
+                className={`w-6 h-6 transition-all ${restaurant.shopId && isLiked(restaurant.shopId) ? "fill-red-500 text-red-500 scale-110" : "text-muted-foreground"}`}
+              />
+            </button>
+            <Button
+              onClick={() => setReservationOpen(true)}
+              className="flex-1 py-5 rounded-xl text-base font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
+            >
+              今すぐ予約
+            </Button>
+          </div>
 
           {/* Google info */}
           <button
@@ -327,10 +354,10 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               <p className="text-2xl font-black text-foreground">{restaurant.price}</p>
               <p className="text-xs text-muted-foreground mt-0.5">〜 平均 {avgPrice}</p>
             </div>
+          </div>
 
           {/* ===== REVIEWS SECTION ===== */}
           <ReviewsSection shopId={shopData?.id || restaurant.shopId} />
-        </div>
         </div>
         </div>
       </DialogContent>
