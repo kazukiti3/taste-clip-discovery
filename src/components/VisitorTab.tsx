@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, Sun, Moon, Users, MapPin, Zap, Heart, Coins, Baby } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, Sun, Moon, Users, MapPin } from "lucide-react";
 import type { Restaurant } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import BottomNav from "@/components/BottomNav";
