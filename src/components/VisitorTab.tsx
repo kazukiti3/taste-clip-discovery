@@ -535,49 +535,58 @@ const VisitorTab = () => {
               );
             })}
 
-          {/* ===== MOBILE: ジャンル + quick icon buttons (between primary & secondary) ===== */}
-          <div className="lg:hidden px-3 mt-4 flex gap-2 items-center justify-center">
-            <MobileFilterOverlay
-              areas={flatAreas}
-              selectedArea={selectedParent}
-              subLocations={currentSubLocations}
-              selectedSubLocation={selectedChild}
-              genres={genres}
-              onAreaChange={handleParentClick}
-              onSubLocationChange={handleChildClick}
-            />
-            {[
-              { icon: Zap, label: "充電", ranking: "充電コンセント" },
-              { icon: Heart, label: "カップル", ranking: "カップルに人気" },
-              { icon: Coins, label: "コスパ", ranking: "コスパ最強" },
-              { icon: Baby, label: "家族", ranking: "家族に人気" },
-            ].map(({ icon: Icon, label, ranking }) => {
-              const isActive = highlightRanking === ranking;
-              return (
-                <button
-                  key={label}
-                  onClick={() => {
-                    const newVal = isActive ? null : ranking;
-                    setHighlightRanking(newVal);
-                    if (newVal) {
-                      const matchKey = Object.keys(rankingRefs.current).find(k => k.includes(newVal));
-                      const el = matchKey ? rankingRefs.current[matchKey] : null;
-                      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }
-                  }}
-                  className="flex-1 h-11 rounded-xl flex items-center justify-center gap-1.5 transition-all text-xs font-bold"
-                  style={{
-                    background: isActive ? "hsla(45, 100%, 50%, 0.25)" : "hsla(0, 0%, 100%, 0.08)",
-                    color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
-                    border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.12)"}`,
-                  }}
-                  title={label}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
+          {/* ===== CATEGORY BUTTONS with image icons (between primary & secondary) ===== */}
+          <div className="px-3 mt-4">
+            <div className="lg:hidden flex gap-2 items-center mb-3">
+              <MobileFilterOverlay
+                areas={flatAreas}
+                selectedArea={selectedParent}
+                subLocations={currentSubLocations}
+                selectedSubLocation={selectedChild}
+                genres={genres}
+                onAreaChange={handleParentClick}
+                onSubLocationChange={handleChildClick}
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { img: iconPopular, label: "人気", ranking: "人気ランキング" },
+                { img: iconCospa, label: "コスパ", ranking: "コスパ最強" },
+                { img: iconCharging, label: "充電", ranking: "充電コンセント" },
+                { img: iconCouple, label: "カップル", ranking: "カップルに人気" },
+                { img: iconBudget, label: "3000円", ranking: "3,000円で満足" },
+                { img: iconFamily, label: "家族", ranking: "家族に人気" },
+              ].map(({ img, label, ranking }) => {
+                const isActive = highlightRanking === ranking;
+                return (
+                  <button
+                    key={label}
+                    onClick={() => {
+                      const newVal = isActive ? null : ranking;
+                      setHighlightRanking(newVal);
+                      if (newVal) {
+                        const matchKey = Object.keys(rankingRefs.current).find(k => k.includes(newVal));
+                        const el = matchKey ? rankingRefs.current[matchKey] : null;
+                        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                      }
+                    }}
+                    className="flex flex-col items-center gap-1 py-2.5 rounded-xl transition-all"
+                    style={{
+                      background: isActive ? "hsla(45, 100%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.06)",
+                      border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                    }}
+                  >
+                    <img src={img} alt={label} className="w-8 h-8 object-contain" loading="lazy" />
+                    <span
+                      className="text-[10px] font-bold"
+                      style={{ color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.6)" }}
+                    >
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* ===== SECONDARY RANKINGS (all others) ===== */}
