@@ -230,7 +230,10 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               <p className="text-2xl font-black text-foreground">{restaurant.price}</p>
               <p className="text-xs text-muted-foreground mt-0.5">〜 平均 {avgPrice}</p>
             </div>
-          </div>
+
+          {/* ===== REVIEWS SECTION ===== */}
+          <ReviewsSection shopId={shopData?.id || restaurant.shopId} />
+        </div>
         </div>
         </div>
       </DialogContent>
