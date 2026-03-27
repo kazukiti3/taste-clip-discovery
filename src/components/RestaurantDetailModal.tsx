@@ -153,22 +153,33 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const rating = Number(shopData?.rating) || restaurant?.rating || 4.0;
   const area = shopData?.area || restaurant?.area || "";
 
+  // Check if this is Goroichi (autoplay video immediately)
+  const isGoroichi = restaurant?.name === "Goroichi";
+
   // Auto-cycle between image and video every 5 seconds
   useEffect(() => {
     if (!open || !restaurant) return;
     if (!heroVideo) return;
 
-    setHeroMode('image');
-    setHeroPlaying(false);
+    if (isGoroichi) {
+      // For Goroichi, start video immediately
+      setHeroMode('video');
+      setHeroPlaying(true);
+    } else {
+      setHeroMode('image');
+      setHeroPlaying(false);
+    }
 
-    heroTimerRef.current = setInterval(() => {
-      setHeroMode(prev => prev === 'image' ? 'video' : 'image');
-    }, 5000);
+    if (!isGoroichi) {
+      heroTimerRef.current = setInterval(() => {
+        setHeroMode(prev => prev === 'image' ? 'video' : 'image');
+      }, 5000);
+    }
 
     return () => {
       if (heroTimerRef.current) clearInterval(heroTimerRef.current);
     };
-  }, [open, restaurant, heroVideo]);
+  }, [open, restaurant, heroVideo, isGoroichi]);
 
   if (!restaurant) return null;
 

@@ -1,0 +1,1 @@
+UPDATE public.shops SET video_url = '/videos/goroichi-intro.mov' WHERE id = 'b0a31bcb-9812-41ac-a742-df488811e890';
