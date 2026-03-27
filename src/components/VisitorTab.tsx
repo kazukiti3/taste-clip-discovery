@@ -13,6 +13,12 @@ import foodThumb3 from "@/assets/food-thumb-3.jpg";
 import foodThumb4 from "@/assets/food-thumb-4.jpg";
 import foodThumb5 from "@/assets/food-thumb-5.jpg";
 import foodThumb6 from "@/assets/food-thumb-6.jpg";
+import iconPopular from "@/assets/icon-popular.png";
+import iconCospa from "@/assets/icon-cospa.png";
+import iconCharging from "@/assets/icon-charging.png";
+import iconCouple from "@/assets/icon-couple.png";
+import iconBudget from "@/assets/icon-budget.png";
+import iconFamily from "@/assets/icon-family.png";
 
 // Fallback images by name pattern
 const fallbackImages: Record<string, string> = {
