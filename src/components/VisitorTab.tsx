@@ -126,13 +126,30 @@ function buildRankingGroups(
       return shop && shop.average_budget_min != null && shop.average_budget_min <= 3000;
     });
 
+    // Force specific ordering: put named restaurants first, then the rest
+    const forceOrder = (list: Restaurant[], topNames: string[]) => {
+      const top: Restaurant[] = [];
+      const rest: Restaurant[] = [];
+      for (const name of topNames) {
+        const found = list.find(r => r.name === name);
+        if (found) top.push(found);
+      }
+      for (const r of list) {
+        if (!top.some(t => t.shopId === r.shopId)) rest.push(r);
+      }
+      return [...top, ...rest];
+    };
+
+    const availableNow = forceOrder(pad(primary), ["Goroichi", "Cafe Apartment"]);
+    const privateRoomOrdered = forceOrder(pad(privateRoom), ["Goroichi", "Gyu-Kaku"]);
+
     return [
-      { label: "今すぐ入れるお店 🔥", restaurants: pad(primary) },
+      { label: "今すぐ入れるお店 🔥", restaurants: availableNow },
       { label: "コスパ最強 💰", restaurants: pad(byCost) },
       { label: "人気ランキング 👑", restaurants: pad(sorted) },
       { label: "充電コンセント 🔌", restaurants: pad(powerOutlets) },
       { label: "カップルに人気 💑", restaurants: pad(coupleFriendly) },
-      { label: "個室あり 🚪", restaurants: pad(privateRoom) },
+      { label: "個室あり 🚪", restaurants: privateRoomOrdered },
       { label: "3,000円で満足 🍽️", restaurants: pad(budget3000) },
       { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: pad(familyFriendly) },
     ];
