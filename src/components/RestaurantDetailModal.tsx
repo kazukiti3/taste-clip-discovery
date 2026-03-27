@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send } from "lucide-react";
+import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send, Heart } from "lucide-react";
+import { useLikes } from "@/hooks/useLikes";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import ReservationModal from "@/components/ReservationModal";
