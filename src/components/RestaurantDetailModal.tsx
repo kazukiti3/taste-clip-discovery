@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink } from "lucide-react";
+import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import ReservationModal from "@/components/ReservationModal";
 import GoogleInfoModal from "@/components/GoogleInfoModal";
 import { useShops, ShopRow } from "@/hooks/useShops";
+import { useReviews, useAddReview } from "@/hooks/useReviews";
 
 interface Restaurant {
   id: number;
