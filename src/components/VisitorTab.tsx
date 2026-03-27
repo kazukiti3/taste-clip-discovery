@@ -261,10 +261,12 @@ const VisitorTab = () => {
   });
 
   // Background video
+  // Prioritize Goroichi video, then first shop with video, then fallback
+  const goroichiShop = allShops.find(r => r.name === "Goroichi");
   const firstWithVideo = currentRankings
     .flatMap(rk => rk.restaurants)
     .find(r => r.videoUrl);
-  const videoSrc = firstWithVideo?.videoUrl || "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4";
+  const videoSrc = goroichiShop?.videoUrl || firstWithVideo?.videoUrl || "https://videos.pexels.com/video-files/3195394/3195394-sd_640_360_25fps.mp4";
 
   const currentParentNode = areaTree.find(a => a.id === selectedParent);
   const currentSubLocations = currentParentNode?.children?.map(c => ({ id: c.id, label: c.label })) || [];
