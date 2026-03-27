@@ -215,6 +215,8 @@ const VisitorTab = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
+  const { likes } = useLikes();
+
   const { data: shops, isLoading } = useShops();
 
   // Convert DB shops to Restaurant objects grouped by sub_area
