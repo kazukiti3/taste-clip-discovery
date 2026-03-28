@@ -231,6 +231,7 @@ const VisitorTab = () => {
   const [timeFilter, setTimeFilter] = useState<"lunch" | "dinner">("lunch");
   const [peopleCount, setPeopleCount] = useState(2);
   const [highlightRanking, setHighlightRanking] = useState<string | null>(null);
+  const [historyModal, setHistoryModal] = useState<"everyone" | "mine" | "favorites" | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
