@@ -263,21 +263,7 @@ const VisitorTab = () => {
   }, [shops]);
 
   // Apply time filter
-  const currentRankings = (rankingGroups[selectedChild] || rankingGroups["ltt-japanese"] || []).map(ranking => {
-    if (ranking.label.includes("今すぐ")) {
-      const restaurants = [...ranking.restaurants];
-      if (timeFilter === "dinner") {
-        restaurants.sort((a, b) => {
-          const dinnerNames = ["Goroichi", "Gyu-Kaku", "The Racha Room", "Saigon Saigon", "Quán Bụi"];
-          const aScore = dinnerNames.some(n => a.name.includes(n)) ? -1 : 0;
-          const bScore = dinnerNames.some(n => b.name.includes(n)) ? -1 : 0;
-          return aScore - bScore;
-        });
-      }
-      return { ...ranking, restaurants };
-    }
-    return ranking;
-  });
+  const currentRankings = rankingGroups[selectedChild] || rankingGroups["ltt-japanese"] || [];
 
   // Background video
   // Prioritize Goroichi video, then first shop with video, then fallback
