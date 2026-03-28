@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, Sun, Moon, Users, MapPin, Heart } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon } from "lucide-react";
 import { useLikes } from "@/hooks/useLikes";
+import { useViewHistory } from "@/hooks/useViewHistory";
 import type { Restaurant } from "@/components/RankingStack";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import BottomNav from "@/components/BottomNav";
 import MobileFilterOverlay from "@/components/MobileFilterOverlay";
 import { useShops, ShopRow } from "@/hooks/useShops";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import goroichiThumb from "@/assets/goroichi-thumbnail.png";
@@ -226,13 +228,13 @@ const VisitorTab = () => {
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [muted, setMuted] = useState(true);
   const [videoPlaying, setVideoPlaying] = useState(false);
-  const [timeFilter, setTimeFilter] = useState<"lunch" | "dinner">("lunch");
-  const [peopleCount, setPeopleCount] = useState(2);
   const [highlightRanking, setHighlightRanking] = useState<string | null>(null);
+  const [historyModal, setHistoryModal] = useState<"everyone" | "mine" | "favorites" | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const { likes } = useLikes();
+  const { history: viewHistory, addView } = useViewHistory();
 
   const { data: shops, isLoading } = useShops();
 
@@ -261,21 +263,7 @@ const VisitorTab = () => {
   }, [shops]);
 
   // Apply time filter
-  const currentRankings = (rankingGroups[selectedChild] || rankingGroups["ltt-japanese"] || []).map(ranking => {
-    if (ranking.label.includes("今すぐ")) {
-      const restaurants = [...ranking.restaurants];
-      if (timeFilter === "dinner") {
-        restaurants.sort((a, b) => {
-          const dinnerNames = ["Goroichi", "Gyu-Kaku", "The Racha Room", "Saigon Saigon", "Quán Bụi"];
-          const aScore = dinnerNames.some(n => a.name.includes(n)) ? -1 : 0;
-          const bScore = dinnerNames.some(n => b.name.includes(n)) ? -1 : 0;
-          return aScore - bScore;
-        });
-      }
-      return { ...ranking, restaurants };
-    }
-    return ranking;
-  });
+  const currentRankings = rankingGroups[selectedChild] || rankingGroups["ltt-japanese"] || [];
 
   // Background video
   // Prioritize Goroichi video, then first shop with video, then fallback
@@ -315,7 +303,22 @@ const VisitorTab = () => {
 
   const handleThumbnailClick = (restaurant: Restaurant) => {
     setSelectedRestaurant(restaurant);
+    addView({
+      shopId: restaurant.shopId || String(restaurant.id),
+      name: restaurant.name,
+      image: restaurant.image,
+      area: restaurant.area,
+      rating: restaurant.rating,
+      price: restaurant.price,
+    });
   };
+
+  // "みんなの履歴" - pick up to 10 random restaurants from allShops
+  const everyoneHistory = useMemo(() => {
+    if (allShops.length === 0) return [];
+    const shuffled = [...allShops].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 10);
+  }, [allShops]);
 
   if (isLoading) {
     return (
@@ -430,46 +433,25 @@ const VisitorTab = () => {
             })}
           </div>
 
-          {/* ===== TIME + PEOPLE FILTERS (row 2) ===== */}
+          {/* ===== HISTORY & FAVORITES BUTTONS (row 2) ===== */}
           <div className="flex items-center gap-2 px-3 mt-1.5">
-            <button
-              onClick={() => setTimeFilter("lunch")}
-              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
-              style={{
-                background: timeFilter === "lunch" ? "hsla(45, 100%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.08)",
-                color: timeFilter === "lunch" ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.5)",
-                border: `1px solid ${timeFilter === "lunch" ? "hsla(45, 100%, 50%, 0.3)" : "hsla(0, 0%, 100%, 0.12)"}`,
-              }}
-            >
-              <Sun className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setTimeFilter("dinner")}
-              className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
-              style={{
-                background: timeFilter === "dinner" ? "hsla(220, 80%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.08)",
-                color: timeFilter === "dinner" ? "hsl(220, 80%, 70%)" : "hsla(0, 0%, 100%, 0.5)",
-                border: `1px solid ${timeFilter === "dinner" ? "hsla(220, 80%, 50%, 0.3)" : "hsla(0, 0%, 100%, 0.12)"}`,
-              }}
-            >
-              <Moon className="w-4 h-4" />
-            </button>
-
-            <div className="w-px h-6 mx-0.5 shrink-0" style={{ background: "hsla(0, 0%, 100%, 0.12)" }} />
-
-            {[1, 2, 3, 4].map(n => (
+            {([
+              { key: "everyone" as const, label: "みんなの履歴", icon: UsersIcon },
+              { key: "mine" as const, label: "自分の履歴", icon: User },
+              { key: "favorites" as const, label: "お気に入り", icon: Heart },
+            ]).map(({ key, label, icon: Icon }) => (
               <button
-                key={n}
-                onClick={() => setPeopleCount(n)}
-                className="shrink-0 flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-all"
+                key={key}
+                onClick={() => setHistoryModal(key)}
+                className="flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-full text-[11px] font-bold transition-all"
                 style={{
-                  background: peopleCount === n ? "hsla(0, 0%, 100%, 0.18)" : "hsla(0, 0%, 100%, 0.08)",
-                  color: peopleCount === n ? "hsl(0, 0%, 100%)" : "hsla(0, 0%, 100%, 0.5)",
-                  border: `1px solid hsla(0, 0%, 100%, ${peopleCount === n ? '0.25' : '0.12'})`,
+                  background: "hsla(0, 0%, 100%, 0.08)",
+                  color: "hsla(0, 0%, 100%, 0.7)",
+                  border: "1px solid hsla(0, 0%, 100%, 0.12)",
                 }}
               >
-                <Users className="w-3 h-3" />
-                {n === 4 ? "4+" : n}
+                <Icon className="w-3.5 h-3.5" />
+                {label}
               </button>
             ))}
           </div>
@@ -518,46 +500,6 @@ const VisitorTab = () => {
             </div>
           </div>
 
-          {/* ===== LIKED RESTAURANTS ===== */}
-          {likes.length > 0 && (
-            <div className="mt-3 px-3">
-              <div className="flex items-center gap-1.5 mb-2">
-                <Heart className="w-4 h-4 fill-red-500 text-red-500" />
-                <h3 className="text-base font-black text-white">お気に入り</h3>
-                <span className="text-[10px] font-bold ml-1 px-1.5 py-0.5 rounded-full" style={{ background: "hsla(0, 80%, 55%, 0.2)", color: "hsl(0, 80%, 65%)" }}>
-                  {likes.length}
-                </span>
-              </div>
-              <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-                {likes
-                  .sort((a, b) => b.likedAt - a.likedAt)
-                  .map((liked) => (
-                    <ShopThumbnail
-                      key={liked.shopId}
-                      restaurant={{
-                        id: 0,
-                        name: liked.name,
-                        image: liked.image,
-                        area: liked.area,
-                        rating: liked.rating,
-                        price: liked.price,
-                        shopId: liked.shopId,
-                      }}
-                      large
-                      onClick={() => handleThumbnailClick({
-                        id: 0,
-                        name: liked.name,
-                        image: liked.image,
-                        area: liked.area,
-                        rating: liked.rating,
-                        price: liked.price,
-                        shopId: liked.shopId,
-                      })}
-                    />
-                  ))}
-              </div>
-            </div>
-          )}
 
           {/* ===== PRIMARY RANKINGS (今すぐ入れるお店, 個室あり) ===== */}
           {currentRankings
@@ -702,6 +644,46 @@ const VisitorTab = () => {
         open={!!selectedRestaurant}
         onOpenChange={open => { if (!open) setSelectedRestaurant(null); }}
       />
+
+      {/* History & Favorites Modals */}
+      <Dialog open={historyModal !== null} onOpenChange={(open) => { if (!open) setHistoryModal(null); }}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto" style={{ background: "hsl(0, 0%, 10%)", border: "1px solid hsla(0, 0%, 100%, 0.1)" }}>
+          <DialogHeader>
+            <DialogTitle className="text-white text-base font-black">
+              {historyModal === "everyone" && "みんなの履歴"}
+              {historyModal === "mine" && "自分の履歴"}
+              {historyModal === "favorites" && "お気に入り"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-2 mt-2">
+            {historyModal === "everyone" && everyoneHistory.map((r, idx) => (
+              <ShopThumbnail
+                key={r.shopId || idx}
+                restaurant={r}
+                onClick={() => { setHistoryModal(null); handleThumbnailClick(r); }}
+              />
+            ))}
+            {historyModal === "mine" && (viewHistory.length > 0 ? viewHistory.map((h, idx) => (
+              <ShopThumbnail
+                key={h.shopId}
+                restaurant={{ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }}
+                onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }); }}
+              />
+            )) : (
+              <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだ閲覧履歴がありません</p>
+            ))}
+            {historyModal === "favorites" && (likes.length > 0 ? likes.sort((a, b) => b.likedAt - a.likedAt).map((liked, idx) => (
+              <ShopThumbnail
+                key={liked.shopId}
+                restaurant={{ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }}
+                onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }); }}
+              />
+            )) : (
+              <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだお気に入りがありません</p>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
