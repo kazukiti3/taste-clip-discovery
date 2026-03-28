@@ -660,6 +660,46 @@ const VisitorTab = () => {
         open={!!selectedRestaurant}
         onOpenChange={open => { if (!open) setSelectedRestaurant(null); }}
       />
+
+      {/* History & Favorites Modals */}
+      <Dialog open={historyModal !== null} onOpenChange={(open) => { if (!open) setHistoryModal(null); }}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto" style={{ background: "hsl(0, 0%, 10%)", border: "1px solid hsla(0, 0%, 100%, 0.1)" }}>
+          <DialogHeader>
+            <DialogTitle className="text-white text-base font-black">
+              {historyModal === "everyone" && "みんなの履歴"}
+              {historyModal === "mine" && "自分の履歴"}
+              {historyModal === "favorites" && "お気に入り"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-2 mt-2">
+            {historyModal === "everyone" && everyoneHistory.map((r, idx) => (
+              <ShopThumbnail
+                key={r.shopId || idx}
+                restaurant={r}
+                onClick={() => { setHistoryModal(null); handleThumbnailClick(r); }}
+              />
+            ))}
+            {historyModal === "mine" && (viewHistory.length > 0 ? viewHistory.map((h, idx) => (
+              <ShopThumbnail
+                key={h.shopId}
+                restaurant={{ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }}
+                onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }); }}
+              />
+            )) : (
+              <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだ閲覧履歴がありません</p>
+            ))}
+            {historyModal === "favorites" && (likes.length > 0 ? likes.sort((a, b) => b.likedAt - a.likedAt).map((liked, idx) => (
+              <ShopThumbnail
+                key={liked.shopId}
+                restaurant={{ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }}
+                onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }); }}
+              />
+            )) : (
+              <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだお気に入りがありません</p>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
