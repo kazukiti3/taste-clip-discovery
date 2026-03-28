@@ -319,7 +319,22 @@ const VisitorTab = () => {
 
   const handleThumbnailClick = (restaurant: Restaurant) => {
     setSelectedRestaurant(restaurant);
+    addView({
+      shopId: restaurant.shopId || String(restaurant.id),
+      name: restaurant.name,
+      image: restaurant.image,
+      area: restaurant.area,
+      rating: restaurant.rating,
+      price: restaurant.price,
+    });
   };
+
+  // "みんなの履歴" - pick up to 10 random restaurants from allShops
+  const everyoneHistory = useMemo(() => {
+    if (allShops.length === 0) return [];
+    const shuffled = [...allShops].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 10);
+  }, [allShops]);
 
   if (isLoading) {
     return (
