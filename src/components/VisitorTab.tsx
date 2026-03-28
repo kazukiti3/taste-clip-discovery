@@ -236,6 +236,7 @@ const VisitorTab = () => {
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const { likes } = useLikes();
+  const { history: viewHistory, addView } = useViewHistory();
 
   const { data: shops, isLoading } = useShops();
 
