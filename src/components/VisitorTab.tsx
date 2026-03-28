@@ -228,8 +228,6 @@ const VisitorTab = () => {
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [muted, setMuted] = useState(true);
   const [videoPlaying, setVideoPlaying] = useState(false);
-  const [timeFilter, setTimeFilter] = useState<"lunch" | "dinner">("lunch");
-  const [peopleCount, setPeopleCount] = useState(2);
   const [highlightRanking, setHighlightRanking] = useState<string | null>(null);
   const [historyModal, setHistoryModal] = useState<"everyone" | "mine" | "favorites" | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
