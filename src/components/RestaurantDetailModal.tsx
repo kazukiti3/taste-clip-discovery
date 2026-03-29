@@ -299,25 +299,22 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
           <div className="flex gap-2">
             <button
               onClick={() => {
+                if (!user) {
+                  setAuthOpen(true);
+                  return;
+                }
                 if (restaurant.shopId) {
-                  toggleLike({
-                    shopId: restaurant.shopId,
-                    name: restaurant.name,
-                    image: restaurant.image,
-                    area: area,
-                    rating: rating,
-                    price: restaurant.price,
-                  });
+                  toggleFavorite.mutate(restaurant.shopId);
                 }
               }}
               className="shrink-0 w-14 h-14 rounded-xl flex items-center justify-center border transition-all"
               style={{
-                background: restaurant.shopId && isLiked(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.15)" : "hsla(0, 0%, 50%, 0.1)",
-                borderColor: restaurant.shopId && isLiked(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.3)" : "hsla(0, 0%, 50%, 0.2)",
+                background: restaurant.shopId && isFavorited(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.15)" : "hsla(0, 0%, 50%, 0.1)",
+                borderColor: restaurant.shopId && isFavorited(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.3)" : "hsla(0, 0%, 50%, 0.2)",
               }}
             >
               <Heart
-                className={`w-6 h-6 transition-all ${restaurant.shopId && isLiked(restaurant.shopId) ? "fill-red-500 text-red-500 scale-110" : "text-muted-foreground"}`}
+                className={`w-6 h-6 transition-all ${restaurant.shopId && isFavorited(restaurant.shopId) ? "fill-red-500 text-red-500 scale-110" : "text-muted-foreground"}`}
               />
             </button>
             <Button
