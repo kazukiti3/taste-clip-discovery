@@ -221,7 +221,11 @@ const ShopThumbnail = ({
 );
 
 // ===== MAIN COMPONENT =====
-const VisitorTab = () => {
+interface VisitorTabProps {
+  onBottomTabChange?: (tab: "home" | "genre" | "mypage") => void;
+}
+
+const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [selectedParent, setSelectedParent] = useState("lethanhtôn");
   const [selectedChild, setSelectedChild] = useState("ltt-japanese");
   const [expandedAreas, setExpandedAreas] = useState<Record<string, boolean>>({ "lethanhtôn": true });
