@@ -112,20 +112,21 @@ const GoogleInfoModal = ({
 
           {/* Map embed */}
           <div className="rounded-xl overflow-hidden border border-border/50 bg-muted/30">
-            {hasMap ? (
+            {/* TODO: Replace isGoroichi check with per-store mapEmbedUrl field */}
+            {(hasMap || isGoroichi) ? (
               <iframe
-                src={getEmbedUrl(googleMapsUrl!)}
+                src={getEmbedUrl(googleMapsUrl || "")}
                 width="100%"
-                height="220"
+                height="260"
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 title={`${shopName}の地図`}
-                className="block"
+                className="block w-full"
               />
             ) : (
-              <div className="h-[220px] flex flex-col items-center justify-center gap-3 text-muted-foreground">
+              <div className="h-[260px] flex flex-col items-center justify-center gap-3 text-muted-foreground">
                 <Map className="w-10 h-10 opacity-30" />
                 <p className="text-sm">地図情報がありません</p>
               </div>
