@@ -29,12 +29,14 @@ const GoogleInfoModal = ({
 }: GoogleInfoModalProps) => {
   const hasMap = !!googleMapsUrl;
 
-  const getEmbedUrl = (url: string) => {
-    // Convert google maps URL to embed format
-    if (url.includes("place_id:")) {
-      return `https://www.google.com/maps/embed/v1/place?key=&q=place_id:${url}`;
+  // TODO: Replace this hardcoded check with a per-store `mapEmbedUrl` field in store data
+  const isGoroichi = shopName.toLowerCase().includes("goroichi");
+
+  const getEmbedUrl = (_url: string) => {
+    // Hardcoded embed URL for Goroichi (visual test only)
+    if (isGoroichi) {
+      return "https://www.google.com/maps?q=44%20M%C3%AA%20Linh%2C%20Ph%C6%B0%E1%BB%9Dng%2019%2C%20B%C3%ACnh%20Th%E1%BA%A1nh%2C%20H%E1%BB%93%20Ch%C3%AD%20Minh%20City&z=16&output=embed";
     }
-    // Use a simple embed with the URL as search query
     const encodedQuery = encodeURIComponent(shopName + " " + (address || ""));
     return `https://maps.google.com/maps?q=${encodedQuery}&output=embed`;
   };
