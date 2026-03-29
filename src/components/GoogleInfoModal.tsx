@@ -136,9 +136,12 @@ const GoogleInfoModal = ({
 
         {/* Footer */}
         <div className="p-6 pt-2">
-          {hasMap ? (
+          {(hasMap || isGoroichi) ? (
             <Button
-              onClick={() => window.open(googleMapsUrl!, "_blank", "noopener,noreferrer")}
+              onClick={() => {
+                const url = googleMapsUrl || "https://www.google.com/maps?q=44+M%C3%AA+Linh,+Ph%C6%B0%E1%BB%9Dng+19,+B%C3%ACnh+Th%E1%BA%A1nh,+HCMC";
+                window.open(url, "_blank", "noopener,noreferrer");
+              }}
               className="w-full py-5 rounded-xl text-sm font-bold gap-2"
             >
               <ExternalLink className="w-4 h-4" />
