@@ -29,12 +29,14 @@ const GoogleInfoModal = ({
 }: GoogleInfoModalProps) => {
   const hasMap = !!googleMapsUrl;
 
-  const getEmbedUrl = (url: string) => {
-    // Convert google maps URL to embed format
-    if (url.includes("place_id:")) {
-      return `https://www.google.com/maps/embed/v1/place?key=&q=place_id:${url}`;
+  // TODO: Replace this hardcoded check with a per-store `mapEmbedUrl` field in store data
+  const isGoroichi = shopName.toLowerCase().includes("goroichi");
+
+  const getEmbedUrl = (_url: string) => {
+    // Hardcoded embed URL for Goroichi (visual test only)
+    if (isGoroichi) {
+      return "https://www.google.com/maps?q=44%20M%C3%AA%20Linh%2C%20Ph%C6%B0%E1%BB%9Dng%2019%2C%20B%C3%ACnh%20Th%E1%BA%A1nh%2C%20H%E1%BB%93%20Ch%C3%AD%20Minh%20City&z=16&output=embed";
     }
-    // Use a simple embed with the URL as search query
     const encodedQuery = encodeURIComponent(shopName + " " + (address || ""));
     return `https://maps.google.com/maps?q=${encodedQuery}&output=embed`;
   };
@@ -110,20 +112,21 @@ const GoogleInfoModal = ({
 
           {/* Map embed */}
           <div className="rounded-xl overflow-hidden border border-border/50 bg-muted/30">
-            {hasMap ? (
+            {/* TODO: Replace isGoroichi check with per-store mapEmbedUrl field */}
+            {(hasMap || isGoroichi) ? (
               <iframe
-                src={getEmbedUrl(googleMapsUrl!)}
+                src={getEmbedUrl(googleMapsUrl || "")}
                 width="100%"
-                height="220"
+                height="260"
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 title={`${shopName}の地図`}
-                className="block"
+                className="block w-full"
               />
             ) : (
-              <div className="h-[220px] flex flex-col items-center justify-center gap-3 text-muted-foreground">
+              <div className="h-[260px] flex flex-col items-center justify-center gap-3 text-muted-foreground">
                 <Map className="w-10 h-10 opacity-30" />
                 <p className="text-sm">地図情報がありません</p>
               </div>
@@ -133,9 +136,12 @@ const GoogleInfoModal = ({
 
         {/* Footer */}
         <div className="p-6 pt-2">
-          {hasMap ? (
+          {(hasMap || isGoroichi) ? (
             <Button
-              onClick={() => window.open(googleMapsUrl!, "_blank", "noopener,noreferrer")}
+              onClick={() => {
+                const url = googleMapsUrl || "https://www.google.com/maps?q=44+M%C3%AA+Linh,+Ph%C6%B0%E1%BB%9Dng+19,+B%C3%ACnh+Th%E1%BA%A1nh,+HCMC";
+                window.open(url, "_blank", "noopener,noreferrer");
+              }}
               className="w-full py-5 rounded-xl text-sm font-bold gap-2"
             >
               <ExternalLink className="w-4 h-4" />
