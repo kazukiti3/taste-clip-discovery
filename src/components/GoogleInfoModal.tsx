@@ -35,7 +35,8 @@ const GoogleInfoModal = ({
   const getEmbedUrl = (_url: string) => {
     // Hardcoded embed URL for Goroichi (visual test only)
     if (isGoroichi) {
-      return "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d979.5!2d106.7142!3d10.8033!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z44GU44KN44GE44Gh!5e0!3m2!1sja!2sjp!4v1";
+      // Embed using the exact place from the shared Google Maps link
+      return "https://www.google.com/maps?q=Goroichi,+44+M%C3%AA+Linh,+B%C3%ACnh+Th%E1%BA%A1nh,+H%E1%BB%93+Ch%C3%AD+Minh&z=17&output=embed";
     }
     const encodedQuery = encodeURIComponent(shopName + " " + (address || ""));
     return `https://maps.google.com/maps?q=${encodedQuery}&output=embed`;
