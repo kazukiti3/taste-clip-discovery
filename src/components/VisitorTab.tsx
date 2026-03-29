@@ -640,7 +640,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       </main>
 
       {/* Bottom navigation (mobile) */}
-      <BottomNav />
+      <BottomNav activeTab="home" onTabChange={onBottomTabChange} />
 
       {/* Restaurant detail modal */}
       <RestaurantDetailModal
