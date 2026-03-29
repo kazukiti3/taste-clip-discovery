@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="48" viewBox="0 0 200 48" fill="none">
+  <!-- Icon -->
+  <rect width="48" height="48" rx="8" fill="hsl(45, 100%, 50%)"/>
+  <g transform="translate(14, 14)" stroke="hsl(0, 0%, 7%)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+    <path d="M7 2v20"/>
+    <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+  </g>
+  <!-- Text -->
+  <text x="56" y="33" font-family="Inter, sans-serif" font-weight="800" font-size="22" fill="hsl(0, 0%, 7%)">Taste<tspan fill="hsl(5, 100%, 59%)">Clip</tspan></text>
+</svg>
