@@ -139,7 +139,8 @@ const GoogleInfoModal = ({
           {(hasMap || isGoroichi) ? (
             <Button
               onClick={() => {
-                const url = googleMapsUrl || "https://www.google.com/maps?q=44+M%C3%AA+Linh,+Ph%C6%B0%E1%BB%9Dng+19,+B%C3%ACnh+Th%E1%BA%A1nh,+HCMC";
+                // TODO: Use per-store google_maps_url when available
+                const url = googleMapsUrl || "https://www.google.com/maps/search/44+Mê+Linh,+Phường+19,+Bình+Thạnh,+Hồ+Chí+Minh+City";
                 window.open(url, "_blank", "noopener,noreferrer");
               }}
               className="w-full py-5 rounded-xl text-sm font-bold gap-2"
