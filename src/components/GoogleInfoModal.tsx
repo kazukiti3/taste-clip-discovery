@@ -35,7 +35,8 @@ const GoogleInfoModal = ({
   const getEmbedUrl = (_url: string) => {
     // Hardcoded embed URL for Goroichi (visual test only)
     if (isGoroichi) {
-      return "https://www.google.com/maps?q=44%20M%C3%AA%20Linh%2C%20Ph%C6%B0%E1%BB%9Dng%2019%2C%20B%C3%ACnh%20Th%E1%BA%A1nh%2C%20H%E1%BB%93%20Ch%C3%AD%20Minh%20City&z=16&output=embed";
+      // Embed using the exact place from the shared Google Maps link
+      return "https://www.google.com/maps?q=Goroichi,+44+M%C3%AA+Linh,+B%C3%ACnh+Th%E1%BA%A1nh,+H%E1%BB%93+Ch%C3%AD+Minh&z=17&output=embed";
     }
     const encodedQuery = encodeURIComponent(shopName + " " + (address || ""));
     return `https://maps.google.com/maps?q=${encodedQuery}&output=embed`;
@@ -140,7 +141,7 @@ const GoogleInfoModal = ({
             <Button
               onClick={() => {
                 // TODO: Use per-store google_maps_url when available
-                const url = googleMapsUrl || "https://www.google.com/maps/search/44+Mê+Linh,+Phường+19,+Bình+Thạnh,+Hồ+Chí+Minh+City";
+                const url = googleMapsUrl || "https://maps.app.goo.gl/tAoN4VpeWymuNuWj8";
                 window.open(url, "_blank", "noopener,noreferrer");
               }}
               className="w-full py-5 rounded-xl text-sm font-bold gap-2"
