@@ -132,8 +132,11 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [reservationOpen, setReservationOpen] = useState(false);
   const [googleInfoOpen, setGoogleInfoOpen] = useState(false);
   const [heroMode, setHeroMode] = useState<'image' | 'video'>('image');
+  const [authOpen, setAuthOpen] = useState(false);
   const heroTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { isLiked, toggleLike } = useLikes();
+  const { user } = useAuth();
+  const { isFavorited, toggleFavorite } = useFavorites(user?.id);
 
   const { data: shops } = useShops();
 
