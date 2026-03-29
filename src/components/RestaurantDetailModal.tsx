@@ -395,6 +395,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
       phone={phone}
       hours={hours}
     />
+    <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
     </>
   );
 };
