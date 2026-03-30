@@ -130,6 +130,20 @@ function buildRankingGroups(
       return shop && shop.average_budget_min != null && shop.average_budget_min <= 3000;
     });
 
+    // Staff-rich: sort by staff_count/total_seats ratio (higher = better)
+    const staffRich = [...allShops]
+      .filter(r => {
+        const shop = r.shopId ? shopMap?.get(r.shopId) : null;
+        return shop && shop.staff_count && shop.total_seats && shop.total_seats > 0;
+      })
+      .sort((a, b) => {
+        const sa = shopMap?.get(a.shopId!)!;
+        const sb = shopMap?.get(b.shopId!)!;
+        const ratioA = (sa.staff_count || 0) / (sa.total_seats || 1);
+        const ratioB = (sb.staff_count || 0) / (sb.total_seats || 1);
+        return ratioB - ratioA;
+      });
+
     // Force specific ordering: put named restaurants first, then the rest
     const forceOrder = (list: Restaurant[], topNames: string[]) => {
       const top: Restaurant[] = [];
@@ -156,6 +170,7 @@ function buildRankingGroups(
       { label: "個室あり 🚪", restaurants: privateRoomOrdered },
       { label: "3,000円で満足 🍽️", restaurants: pad(budget3000) },
       { label: "家族に人気 👨‍👩‍👧‍👦", restaurants: pad(familyFriendly) },
+      { label: "安心の\"店員多め\" 🧑‍🍳", restaurants: pad(staffRich.length > 0 ? staffRich : allShops) },
     ];
   };
 
@@ -235,7 +250,8 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [muted, setMuted] = useState(true);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [highlightRanking, setHighlightRanking] = useState<string | null>(null);
-  const [historyModal, setHistoryModal] = useState<"everyone" | "mine" | "favorites" | null>(null);
+  const [historyModal, setHistoryModal] = useState<"everyone" | "popular" | "favorites_history" | null>(null);
+  const [favHistoryTab, setFavHistoryTab] = useState<"likes" | "history">("likes");
   const [quickReserveOpen, setQuickReserveOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
