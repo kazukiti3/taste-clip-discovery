@@ -179,7 +179,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
 
             {/* Time slots */}
             {mealType && (
-              <div>
+              <div ref={timeRef}>
                 <div className="flex items-center gap-1.5 mb-2">
                   <Clock className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                   <span className="text-sm font-bold text-white">時間</span>
