@@ -29,8 +29,8 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
   const [partySize, setPartySize] = useState<number | null>(null);
   const [timePickerOpen, setTimePickerOpen] = useState(false);
   const [timePickerType, setTimePickerType] = useState<"lunch" | "dinner">("lunch");
-  const [showResultsPage, setShowResultsPage] = useState(false);
 
+  const navigate = useNavigate();
   const { data: shops } = useShops();
   const calendarScrollRef = useRef<HTMLDivElement>(null);
 
@@ -43,7 +43,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
     const container = calendarScrollRef.current;
     if (!container) return;
     const tryScroll = () => {
-      const todayEl = container.querySelector(".rdp-day_today") || container.querySelector("[aria-selected='true']");
+      const todayEl = container.querySelector(".rdp-day_today");
       if (todayEl) {
         const containerRect = container.getBoundingClientRect();
         const elRect = todayEl.getBoundingClientRect();
@@ -51,24 +51,18 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
         container.scrollTo({ top: Math.max(0, scrollOffset), behavior: "auto" });
       }
     };
-    // Try multiple times to ensure the calendar is rendered
-    setTimeout(tryScroll, 50);
-    setTimeout(tryScroll, 150);
-    setTimeout(tryScroll, 300);
+    requestAnimationFrame(() => {
+      setTimeout(tryScroll, 50);
+      setTimeout(tryScroll, 200);
+      setTimeout(tryScroll, 500);
+    });
   }, []);
 
   useEffect(() => {
-    if (open && !showResultsPage) {
+    if (open) {
       scrollCalendarToToday();
     }
-  }, [open, showResultsPage, scrollCalendarToToday]);
-
-  const filteredShops = useMemo(() => {
-    if (!shops || !selectedLocation) return [];
-    const loc = LOCATIONS.find(l => l.id === selectedLocation);
-    if (!loc) return [];
-    return shops.filter(s => s.area === loc.area || s.area === loc.label);
-  }, [shops, selectedLocation]);
+  }, [open, scrollCalendarToToday]);
 
   const handleClose = (o: boolean) => {
     if (!o) {
@@ -78,7 +72,6 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
       setSelectedTime(null);
       setPartySize(null);
       setTimePickerOpen(false);
-      setShowResultsPage(false);
     }
     onOpenChange(o);
   };
@@ -95,7 +88,17 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
   };
 
   const handleReserveClick = () => {
-    setShowResultsPage(true);
+    const loc = LOCATIONS.find(l => l.id === selectedLocation);
+    handleClose(false);
+    navigate("/reservation-search", {
+      state: {
+        area: loc?.area || loc?.label,
+        date: selectedDate?.toISOString(),
+        mealType,
+        selectedTime,
+        partySize,
+      },
+    });
   };
 
   const formatDateJa = (date: Date) => {
