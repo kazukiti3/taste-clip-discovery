@@ -460,6 +460,18 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 {label}
               </button>
             ))}
+            <button
+              onClick={() => setQuickReserveOpen(true)}
+              className="flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-full text-[11px] font-bold transition-all"
+              style={{
+                background: "hsla(45, 100%, 50%, 0.15)",
+                color: "hsl(45, 100%, 50%)",
+                border: "1px solid hsla(45, 100%, 50%, 0.3)",
+              }}
+            >
+              <CalendarCheck className="w-3.5 h-3.5" />
+              今すぐ予約
+            </button>
           </div>
 
           {/* ===== VIDEO PLAYBACK AREA ===== */}
