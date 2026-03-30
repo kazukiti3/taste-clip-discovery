@@ -192,7 +192,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   return (
     <>
     <Dialog open={open} onOpenChange={(o) => { setHeroPlaying(false); setFoodPlaying(false); onOpenChange(o); }}>
-      <DialogContent className="max-w-3xl max-h-[90vh] p-0 gap-0 rounded-2xl border-none overflow-hidden">
+      <DialogContent className="max-w-3xl max-h-[90vh] p-0 gap-0 rounded-2xl border-none overflow-hidden animate-scale-in">
         {/* Sticky close button */}
         <button
           onClick={() => onOpenChange(false)}

@@ -71,7 +71,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md p-0 gap-0 rounded-2xl border-none overflow-hidden" style={{ background: "hsl(0, 0%, 7%)" }}>
+      <DialogContent className="max-w-md p-0 gap-0 rounded-2xl border-none overflow-hidden animate-scale-in" style={{ background: "hsl(0, 0%, 7%)" }}>
         <div className="flex flex-col" style={{ maxHeight: "85vh" }}>
           {/* Header */}
           <div className="px-5 pt-5 pb-3">
