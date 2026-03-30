@@ -24,6 +24,7 @@ export interface ShopRow {
   is_family_friendly: boolean | null;
   is_couple_friendly: boolean | null;
   has_power_outlets: boolean | null;
+  staff_count: number | null;
 }
 
 export const useShops = () => {

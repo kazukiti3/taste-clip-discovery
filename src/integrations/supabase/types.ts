@@ -308,6 +308,7 @@ export type Database = {
           phone: string | null
           price_display: string | null
           rating: number | null
+          staff_count: number | null
           sub_area: string | null
           total_seats: number | null
           video_url: string | null
@@ -336,6 +337,7 @@ export type Database = {
           phone?: string | null
           price_display?: string | null
           rating?: number | null
+          staff_count?: number | null
           sub_area?: string | null
           total_seats?: number | null
           video_url?: string | null
@@ -364,6 +366,7 @@ export type Database = {
           phone?: string | null
           price_display?: string | null
           rating?: number | null
+          staff_count?: number | null
           sub_area?: string | null
           total_seats?: number | null
           video_url?: string | null

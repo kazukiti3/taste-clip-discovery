@@ -119,7 +119,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                 <Clock className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                 <span className="text-sm font-bold text-white">日付</span>
               </div>
-              <div className="rounded-xl overflow-hidden" style={{ background: "hsl(0, 0%, 100%)", border: "1px solid hsla(0, 0%, 0%, 0.1)", maxHeight: "300px", overflowY: "auto" }}>
+              <div className="rounded-xl overflow-hidden" style={{ background: "hsl(0, 0%, 100%)", border: "1px solid hsla(0, 0%, 0%, 0.1)", maxHeight: "200px", overflowY: "auto" }}>
                 <CalendarComponent
                   mode="single"
                   selected={selectedDate}
