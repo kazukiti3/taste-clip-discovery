@@ -235,6 +235,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [highlightRanking, setHighlightRanking] = useState<string | null>(null);
   const [historyModal, setHistoryModal] = useState<"everyone" | "mine" | "favorites" | null>(null);
+  const [quickReserveOpen, setQuickReserveOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
