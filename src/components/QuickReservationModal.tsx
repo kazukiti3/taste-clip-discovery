@@ -195,7 +195,12 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                       return (
                         <button
                           key={time}
-                          onClick={() => setSelectedTime(time)}
+                          onClick={() => {
+                            setSelectedTime(time);
+                            setTimeout(() => {
+                              resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                            }, 150);
+                          }}
                           className="px-2 py-2 rounded-lg text-xs font-bold transition-all"
                           style={{
                             background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.06)",
