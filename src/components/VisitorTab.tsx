@@ -471,7 +471,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               みんなの履歴
             </button>
             <button
-              onClick={() => setHistoryModal("mine")}
+              onClick={() => setHistoryModal("popular")}
               className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
               style={{
                 background: "hsla(0, 0%, 100%, 0.08)",
@@ -479,11 +479,11 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 border: "1px solid hsla(0, 0%, 100%, 0.12)",
               }}
             >
-              <Clock className="w-3 h-3" />
-              履歴
+              <Star className="w-3 h-3" />
+              人気店
             </button>
             <button
-              onClick={() => setHistoryModal("favorites")}
+              onClick={() => { setFavHistoryTab("likes"); setHistoryModal("favorites_history"); }}
               className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
               style={{
                 background: "hsla(0, 0%, 100%, 0.08)",
@@ -492,7 +492,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               }}
             >
               <Heart className="w-3 h-3" />
-              関心
+              関心・履歴
             </button>
             <button
               onClick={() => setQuickReserveOpen(true)}
@@ -602,6 +602,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 { img: iconCouple, label: "カップル", ranking: "カップルに人気" },
                 { img: iconBudget, label: "3000円", ranking: "3,000円で満足" },
                 { img: iconFamily, label: "家族", ranking: "家族に人気" },
+                { img: iconStaff, label: "店員多め", ranking: "安心の\"店員多め\"" },
               ].map(({ img, label, ranking }) => {
                 const isActive = highlightRanking === ranking;
                 return (
