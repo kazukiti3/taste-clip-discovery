@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star } from "lucide-react";
 import QuickReservationModal from "@/components/QuickReservationModal";
 import { useLikes } from "@/hooks/useLikes";
 import { useViewHistory } from "@/hooks/useViewHistory";
@@ -23,6 +23,7 @@ import iconCharging from "@/assets/icon-charging.png";
 import iconCouple from "@/assets/icon-couple.png";
 import iconBudget from "@/assets/icon-budget.png";
 import iconFamily from "@/assets/icon-family.png";
+import iconStaff from "@/assets/icon-staff.png";
 
 // Fallback images by name pattern
 const fallbackImages: Record<string, string> = {

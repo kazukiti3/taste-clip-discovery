@@ -1,0 +1,1 @@
+ALTER TABLE public.shops ADD COLUMN staff_count integer DEFAULT NULL;
