@@ -667,6 +667,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         restaurant={selectedRestaurant}
         open={!!selectedRestaurant}
         onOpenChange={open => { if (!open) setSelectedRestaurant(null); }}
+        key={selectedRestaurant?.shopId || 'none'}
       />
 
       {/* History & Favorites Modals */}

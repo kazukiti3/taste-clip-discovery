@@ -219,7 +219,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
 
             {/* Restaurant results */}
             {hasSelection && (
-              <div>
+              <div ref={resultsRef}>
                 <div className="flex items-center gap-1.5 mb-2">
                   <UtensilsCrossed className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                   <span className="text-sm font-bold text-white">おすすめのお店</span>
