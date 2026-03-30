@@ -81,7 +81,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
             </p>
           </div>
 
-          <div className="px-5 pb-5 space-y-4 overflow-y-auto">
+          <div ref={scrollContainerRef} className="px-5 pb-5 space-y-4 overflow-y-auto">
             {/* Location selection */}
             <div>
               <div className="flex items-center gap-1.5 mb-2">
@@ -119,13 +119,19 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                 <Clock className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                 <span className="text-sm font-bold text-white">日付</span>
               </div>
-              <div className="rounded-xl overflow-hidden" style={{ background: "hsl(0, 0%, 100%)", border: "1px solid hsla(0, 0%, 0%, 0.1)", maxHeight: "260px", overflowY: "auto" }}>
+              <div className="rounded-xl overflow-hidden" style={{ background: "hsl(0, 0%, 100%)", border: "1px solid hsla(0, 0%, 0%, 0.1)", maxHeight: "300px", overflowY: "auto" }}>
                 <CalendarComponent
                   mode="single"
                   selected={selectedDate}
-                  onSelect={(date) => { setSelectedDate(date); setSelectedTime(null); }}
+                  onSelect={(date) => {
+                    setSelectedDate(date);
+                    setSelectedTime(null);
+                    setTimeout(() => {
+                      mealTypeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }, 100);
+                  }}
                   disabled={(date) => date < today}
-                  numberOfMonths={2}
+                  numberOfMonths={4}
                   className="p-2 pointer-events-auto [&_.rdp-months]:flex-col [&_.rdp-months]:space-x-0 [&_.rdp-months]:space-y-2 [&_.rdp-day]:text-gray-800 [&_.rdp-head_cell]:text-gray-500 [&_.rdp-caption_label]:text-gray-900 [&_.rdp-caption_label]:font-bold [&_.rdp-nav_button]:text-gray-700 [&_.rdp-nav_button]:border-gray-300 [&_.rdp-day_selected]:!bg-amber-500 [&_.rdp-day_selected]:!text-white [&_.rdp-day_today]:bg-amber-100 [&_.rdp-day_today]:text-amber-800"
                 />
               </div>
@@ -133,7 +139,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
 
             {/* Meal type selection */}
             {selectedDate && (
-              <div>
+              <div ref={mealTypeRef}>
                 <div className="flex items-center gap-1.5 mb-2">
                   <UtensilsCrossed className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                   <span className="text-sm font-bold text-white">時間帯</span>
