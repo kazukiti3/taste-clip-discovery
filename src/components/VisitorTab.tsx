@@ -577,17 +577,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
           {/* ===== CATEGORY BUTTONS with image icons (between primary & secondary) ===== */}
           <div className="px-3 mt-4">
-            <div className="lg:hidden flex gap-2 items-center mb-3">
-              <MobileFilterOverlay
-                areas={flatAreas}
-                selectedArea={selectedParent}
-                subLocations={currentSubLocations}
-                selectedSubLocation={selectedChild}
-                genres={genres}
-                onAreaChange={handleParentClick}
-                onSubLocationChange={handleChildClick}
-              />
-            </div>
             <div className="grid grid-cols-3 gap-2">
               {[
                 { img: iconPopular, label: "人気", ranking: "人気ランキング" },
@@ -678,11 +667,12 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         restaurant={selectedRestaurant}
         open={!!selectedRestaurant}
         onOpenChange={open => { if (!open) setSelectedRestaurant(null); }}
+        key={selectedRestaurant?.shopId || 'none'}
       />
 
       {/* History & Favorites Modals */}
       <Dialog open={historyModal !== null} onOpenChange={(open) => { if (!open) setHistoryModal(null); }}>
-        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto" style={{ background: "hsl(0, 0%, 10%)", border: "1px solid hsla(0, 0%, 100%, 0.1)" }}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto animate-scale-in" style={{ background: "hsl(0, 0%, 10%)", border: "1px solid hsla(0, 0%, 100%, 0.1)" }}>
           <DialogHeader>
             <DialogTitle className="text-white text-base font-black">
               {historyModal === "everyone" && "みんなの履歴"}

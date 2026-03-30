@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { MapPin, Clock, UtensilsCrossed, Sun } from "lucide-react";
@@ -25,6 +25,10 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
 
   const { data: shops } = useShops();
+  const mealTypeRef = useRef<HTMLDivElement>(null);
+  const timeRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const today = useMemo(() => {
     const now = new Date();
@@ -67,7 +71,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md p-0 gap-0 rounded-2xl border-none overflow-hidden" style={{ background: "hsl(0, 0%, 7%)" }}>
+      <DialogContent className="max-w-md p-0 gap-0 rounded-2xl border-none overflow-hidden animate-scale-in" style={{ background: "hsl(0, 0%, 7%)" }}>
         <div className="flex flex-col" style={{ maxHeight: "85vh" }}>
           {/* Header */}
           <div className="px-5 pt-5 pb-3">
@@ -77,7 +81,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
             </p>
           </div>
 
-          <div className="px-5 pb-5 space-y-4 overflow-y-auto">
+          <div ref={scrollContainerRef} className="px-5 pb-5 space-y-4 overflow-y-auto">
             {/* Location selection */}
             <div>
               <div className="flex items-center gap-1.5 mb-2">
@@ -115,13 +119,19 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                 <Clock className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                 <span className="text-sm font-bold text-white">日付</span>
               </div>
-              <div className="rounded-xl overflow-hidden" style={{ background: "hsl(0, 0%, 100%)", border: "1px solid hsla(0, 0%, 0%, 0.1)", maxHeight: "260px", overflowY: "auto" }}>
+              <div className="rounded-xl overflow-hidden" style={{ background: "hsl(0, 0%, 100%)", border: "1px solid hsla(0, 0%, 0%, 0.1)", maxHeight: "300px", overflowY: "auto" }}>
                 <CalendarComponent
                   mode="single"
                   selected={selectedDate}
-                  onSelect={(date) => { setSelectedDate(date); setSelectedTime(null); }}
+                  onSelect={(date) => {
+                    setSelectedDate(date);
+                    setSelectedTime(null);
+                    setTimeout(() => {
+                      mealTypeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }, 100);
+                  }}
                   disabled={(date) => date < today}
-                  numberOfMonths={2}
+                  numberOfMonths={4}
                   className="p-2 pointer-events-auto [&_.rdp-months]:flex-col [&_.rdp-months]:space-x-0 [&_.rdp-months]:space-y-2 [&_.rdp-day]:text-gray-800 [&_.rdp-head_cell]:text-gray-500 [&_.rdp-caption_label]:text-gray-900 [&_.rdp-caption_label]:font-bold [&_.rdp-nav_button]:text-gray-700 [&_.rdp-nav_button]:border-gray-300 [&_.rdp-day_selected]:!bg-amber-500 [&_.rdp-day_selected]:!text-white [&_.rdp-day_today]:bg-amber-100 [&_.rdp-day_today]:text-amber-800"
                 />
               </div>
@@ -129,7 +139,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
 
             {/* Meal type selection */}
             {selectedDate && (
-              <div>
+              <div ref={mealTypeRef}>
                 <div className="flex items-center gap-1.5 mb-2">
                   <UtensilsCrossed className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                   <span className="text-sm font-bold text-white">時間帯</span>
@@ -143,7 +153,13 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                     return (
                       <button
                         key={key}
-                        onClick={() => { setMealType(key); setSelectedTime(null); }}
+                        onClick={() => {
+                          setMealType(key);
+                          setSelectedTime(null);
+                          setTimeout(() => {
+                            timeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          }, 100);
+                        }}
                         className="flex flex-col items-center p-3 rounded-xl transition-all"
                         style={{
                           background: isActive ? "hsla(45, 100%, 50%, 0.15)" : "hsla(0, 0%, 100%, 0.06)",
@@ -163,7 +179,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
 
             {/* Time slots */}
             {mealType && (
-              <div>
+              <div ref={timeRef}>
                 <div className="flex items-center gap-1.5 mb-2">
                   <Clock className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                   <span className="text-sm font-bold text-white">時間</span>
@@ -179,7 +195,12 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                       return (
                         <button
                           key={time}
-                          onClick={() => setSelectedTime(time)}
+                          onClick={() => {
+                            setSelectedTime(time);
+                            setTimeout(() => {
+                              resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                            }, 150);
+                          }}
                           className="px-2 py-2 rounded-lg text-xs font-bold transition-all"
                           style={{
                             background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.06)",
@@ -198,7 +219,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
 
             {/* Restaurant results */}
             {hasSelection && (
-              <div>
+              <div ref={resultsRef}>
                 <div className="flex items-center gap-1.5 mb-2">
                   <UtensilsCrossed className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                   <span className="text-sm font-bold text-white">おすすめのお店</span>
