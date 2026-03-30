@@ -19,7 +19,7 @@ const LUNCH_TIMES = ["11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:0
 const DINNER_TIMES = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"];
 
 const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReservationModalProps) => {
-  const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<string | null>("letanton");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [mealType, setMealType] = useState<"lunch" | "dinner" | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
@@ -115,13 +115,14 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                 <Clock className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                 <span className="text-sm font-bold text-white">日付</span>
               </div>
-              <div className="rounded-xl overflow-hidden" style={{ background: "hsl(0, 0%, 100%)", border: "1px solid hsla(0, 0%, 0%, 0.1)" }}>
+              <div className="rounded-xl overflow-hidden" style={{ background: "hsl(0, 0%, 100%)", border: "1px solid hsla(0, 0%, 0%, 0.1)", maxHeight: "260px", overflowY: "auto" }}>
                 <CalendarComponent
                   mode="single"
                   selected={selectedDate}
                   onSelect={(date) => { setSelectedDate(date); setSelectedTime(null); }}
                   disabled={(date) => date < today}
-                  className="p-2 pointer-events-auto [&_.rdp-day]:text-gray-800 [&_.rdp-head_cell]:text-gray-500 [&_.rdp-caption_label]:text-gray-900 [&_.rdp-caption_label]:font-bold [&_.rdp-nav_button]:text-gray-700 [&_.rdp-nav_button]:border-gray-300 [&_.rdp-day_selected]:!bg-amber-500 [&_.rdp-day_selected]:!text-white [&_.rdp-day_today]:bg-amber-100 [&_.rdp-day_today]:text-amber-800"
+                  numberOfMonths={2}
+                  className="p-2 pointer-events-auto [&_.rdp-months]:flex-col [&_.rdp-months]:space-x-0 [&_.rdp-months]:space-y-2 [&_.rdp-day]:text-gray-800 [&_.rdp-head_cell]:text-gray-500 [&_.rdp-caption_label]:text-gray-900 [&_.rdp-caption_label]:font-bold [&_.rdp-nav_button]:text-gray-700 [&_.rdp-nav_button]:border-gray-300 [&_.rdp-day_selected]:!bg-amber-500 [&_.rdp-day_selected]:!text-white [&_.rdp-day_today]:bg-amber-100 [&_.rdp-day_today]:text-amber-800"
                 />
               </div>
             </div>
