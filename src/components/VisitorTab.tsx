@@ -443,7 +443,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           <div className="flex items-center gap-1.5 px-3 mt-1.5">
             <button
               onClick={() => setHistoryModal("everyone")}
-              className="flex items-center justify-center gap-1 px-2.5 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
+              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
               style={{
                 background: "hsla(0, 0%, 100%, 0.08)",
                 color: "hsla(0, 0%, 100%, 0.7)",
@@ -455,7 +455,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </button>
             <button
               onClick={() => setHistoryModal("mine")}
-              className="flex items-center justify-center gap-1 px-2.5 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
+              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
               style={{
                 background: "hsla(0, 0%, 100%, 0.08)",
                 color: "hsla(0, 0%, 100%, 0.7)",
@@ -467,7 +467,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </button>
             <button
               onClick={() => setHistoryModal("favorites")}
-              className="flex items-center justify-center gap-1 px-2.5 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
+              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
               style={{
                 background: "hsla(0, 0%, 100%, 0.08)",
                 color: "hsla(0, 0%, 100%, 0.7)",
@@ -475,11 +475,11 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               }}
             >
               <Heart className="w-3 h-3" />
-              ♡
+              関心
             </button>
             <button
               onClick={() => setQuickReserveOpen(true)}
-              className="flex items-center justify-center gap-1 px-2.5 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
+              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
               style={{
                 background: "hsla(45, 100%, 50%, 0.15)",
                 color: "hsl(45, 100%, 50%)",
