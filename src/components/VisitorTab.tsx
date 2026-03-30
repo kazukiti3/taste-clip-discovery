@@ -594,7 +594,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
           {/* ===== CATEGORY BUTTONS with image icons (between primary & secondary) ===== */}
           <div className="px-3 mt-4">
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-4 gap-2">
               {[
                 { img: iconPopular, label: "人気", ranking: "人気ランキング" },
                 { img: iconCospa, label: "コスパ", ranking: "コスパ最強" },
