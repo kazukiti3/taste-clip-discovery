@@ -25,6 +25,10 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
 
   const { data: shops } = useShops();
+  const mealTypeRef = useRef<HTMLDivElement>(null);
+  const timeRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const today = useMemo(() => {
     const now = new Date();
