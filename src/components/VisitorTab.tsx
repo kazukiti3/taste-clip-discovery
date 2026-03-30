@@ -672,7 +672,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
       {/* History & Favorites Modals */}
       <Dialog open={historyModal !== null} onOpenChange={(open) => { if (!open) setHistoryModal(null); }}>
-        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto" style={{ background: "hsl(0, 0%, 10%)", border: "1px solid hsla(0, 0%, 100%, 0.1)" }}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto animate-scale-in" style={{ background: "hsl(0, 0%, 10%)", border: "1px solid hsla(0, 0%, 100%, 0.1)" }}>
           <DialogHeader>
             <DialogTitle className="text-white text-base font-black">
               {historyModal === "everyone" && "みんなの履歴"}
