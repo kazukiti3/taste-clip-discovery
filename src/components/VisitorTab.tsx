@@ -577,17 +577,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
           {/* ===== CATEGORY BUTTONS with image icons (between primary & secondary) ===== */}
           <div className="px-3 mt-4">
-            <div className="lg:hidden flex gap-2 items-center mb-3">
-              <MobileFilterOverlay
-                areas={flatAreas}
-                selectedArea={selectedParent}
-                subLocations={currentSubLocations}
-                selectedSubLocation={selectedChild}
-                genres={genres}
-                onAreaChange={handleParentClick}
-                onSubLocationChange={handleChildClick}
-              />
-            </div>
             <div className="grid grid-cols-3 gap-2">
               {[
                 { img: iconPopular, label: "人気", ranking: "人気ランキング" },
