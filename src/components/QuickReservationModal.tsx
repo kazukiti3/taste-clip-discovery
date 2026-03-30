@@ -58,7 +58,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
 
   const handleClose = (o: boolean) => {
     if (!o) {
-      setSelectedLocation(null);
+      setSelectedLocation("letanton");
       setSelectedDate(undefined);
       setMealType(null);
       setSelectedTime(null);
