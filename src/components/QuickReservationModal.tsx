@@ -1,8 +1,9 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { MapPin, Clock, UtensilsCrossed, Sun, Moon, Users, X, ArrowLeft, CalendarDays } from "lucide-react";
+import { MapPin, Clock, UtensilsCrossed, Sun, Moon, Users, X, CalendarDays } from "lucide-react";
 import { useShops } from "@/hooks/useShops";
+import { useNavigate } from "react-router-dom";
 
 interface QuickReservationModalProps {
   open: boolean;
