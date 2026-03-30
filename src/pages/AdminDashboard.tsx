@@ -5,8 +5,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Loader2, LogOut, RefreshCw, Store, Clock, Users,
-  CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio
+  CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera
 } from "lucide-react";
+import AutoCapturePanel from "@/components/AutoCapturePanel";
 
 /* ── helpers ─────────────────────────────────────── */
 
