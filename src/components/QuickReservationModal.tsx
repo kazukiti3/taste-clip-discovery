@@ -62,7 +62,8 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
     onOpenChange(o);
   };
 
-  const hasSelection = selectedLocation && selectedDate && selectedTime;
+  // Show shops as soon as location + date + time are all selected
+  const hasSelection = !!(selectedLocation && selectedDate && selectedTime);
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -114,13 +115,13 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                 <Clock className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                 <span className="text-sm font-bold text-white">日付</span>
               </div>
-              <div className="rounded-xl overflow-hidden" style={{ background: "hsla(0, 0%, 100%, 0.06)", border: "1px solid hsla(0, 0%, 100%, 0.1)" }}>
+              <div className="rounded-xl overflow-hidden" style={{ background: "hsl(0, 0%, 100%)", border: "1px solid hsla(0, 0%, 0%, 0.1)" }}>
                 <CalendarComponent
                   mode="single"
                   selected={selectedDate}
                   onSelect={(date) => { setSelectedDate(date); setSelectedTime(null); }}
                   disabled={(date) => date < today}
-                  className="p-2 pointer-events-auto [&_.rdp-day]:text-white [&_.rdp-head_cell]:text-white/50 [&_.rdp-caption_label]:text-white [&_.rdp-nav_button]:text-white [&_.rdp-nav_button]:border-white/20"
+                  className="p-2 pointer-events-auto [&_.rdp-day]:text-gray-800 [&_.rdp-head_cell]:text-gray-500 [&_.rdp-caption_label]:text-gray-900 [&_.rdp-caption_label]:font-bold [&_.rdp-nav_button]:text-gray-700 [&_.rdp-nav_button]:border-gray-300 [&_.rdp-day_selected]:!bg-amber-500 [&_.rdp-day_selected]:!text-white [&_.rdp-day_today]:bg-amber-100 [&_.rdp-day_today]:text-amber-800"
                 />
               </div>
             </div>
