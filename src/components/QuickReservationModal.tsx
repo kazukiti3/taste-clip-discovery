@@ -153,7 +153,13 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                     return (
                       <button
                         key={key}
-                        onClick={() => { setMealType(key); setSelectedTime(null); }}
+                        onClick={() => {
+                          setMealType(key);
+                          setSelectedTime(null);
+                          setTimeout(() => {
+                            timeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                          }, 100);
+                        }}
                         className="flex flex-col items-center p-3 rounded-xl transition-all"
                         style={{
                           background: isActive ? "hsla(45, 100%, 50%, 0.15)" : "hsla(0, 0%, 100%, 0.06)",
