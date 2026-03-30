@@ -357,6 +357,33 @@ const AdminDashboard = () => {
         </div>
       </header>
 
+      {/* Tab switcher */}
+      <div className="max-w-6xl mx-auto w-full px-4 pt-3">
+        <div className="flex gap-1.5 bg-muted/50 rounded-xl p-1">
+          <button
+            onClick={() => setActiveTab("seats")}
+            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              activeTab === "seats" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Store className="w-4 h-4" /> 座席管理
+          </button>
+          <button
+            onClick={() => setActiveTab("capture")}
+            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
+              activeTab === "capture" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Camera className="w-4 h-4" /> Auto Capture
+          </button>
+        </div>
+      </div>
+
+      {activeTab === "capture" ? (
+        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
+          <AutoCapturePanel storeId={shopId || "goroichi"} storeName={shopName || "店舗"} />
+        </div>
+      ) : (
       <div className="max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3">
         {/* Stats bar */}
         <div className="flex gap-2 flex-wrap">
