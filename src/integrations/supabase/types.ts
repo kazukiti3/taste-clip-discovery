@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      capture_devices: {
+        Row: {
+          created_at: string | null
+          device_name: string
+          device_type: string | null
+          id: string
+          is_active: boolean | null
+          store_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          device_name: string
+          device_type?: string | null
+          id?: string
+          is_active?: boolean | null
+          store_id: string
+        }
+        Update: {
+          created_at?: string | null
+          device_name?: string
+          device_type?: string | null
+          id?: string
+          is_active?: boolean | null
+          store_id?: string
+        }
+        Relationships: []
+      }
+      captures: {
+        Row: {
+          captured_at: string
+          created_at: string
+          id: string
+          image_path: string
+          store_id: string
+          upload_status: string
+        }
+        Insert: {
+          captured_at: string
+          created_at?: string
+          id?: string
+          image_path: string
+          store_id: string
+          upload_status?: string
+        }
+        Update: {
+          captured_at?: string
+          created_at?: string
+          id?: string
+          image_path?: string
+          store_id?: string
+          upload_status?: string
+        }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string
