@@ -702,6 +702,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           </div>
         </DialogContent>
       </Dialog>
+      <QuickReservationModal open={quickReserveOpen} onOpenChange={setQuickReserveOpen} />
     </div>
   );
 };
