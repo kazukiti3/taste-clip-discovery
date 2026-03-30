@@ -694,10 +694,39 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           <DialogHeader>
             <DialogTitle className="text-white text-base font-black">
               {historyModal === "everyone" && "みんなの履歴"}
-              {historyModal === "mine" && "自分の履歴"}
-              {historyModal === "favorites" && "お気に入り"}
+              {historyModal === "popular" && "人気店"}
+              {historyModal === "favorites_history" && "関心・履歴"}
             </DialogTitle>
           </DialogHeader>
+
+          {/* Tabs for favorites_history modal */}
+          {historyModal === "favorites_history" && (
+            <div className="flex gap-2 mt-1">
+              <button
+                onClick={() => setFavHistoryTab("likes")}
+                className="flex-1 py-2 rounded-lg text-xs font-bold transition-all"
+                style={{
+                  background: favHistoryTab === "likes" ? "hsla(45, 100%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.06)",
+                  color: favHistoryTab === "likes" ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.5)",
+                  border: `1px solid ${favHistoryTab === "likes" ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                }}
+              >
+                関心
+              </button>
+              <button
+                onClick={() => setFavHistoryTab("history")}
+                className="flex-1 py-2 rounded-lg text-xs font-bold transition-all"
+                style={{
+                  background: favHistoryTab === "history" ? "hsla(45, 100%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.06)",
+                  color: favHistoryTab === "history" ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.5)",
+                  border: `1px solid ${favHistoryTab === "history" ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                }}
+              >
+                履歴
+              </button>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-2 mt-2">
             {historyModal === "everyone" && everyoneHistory.map((r, idx) => (
               <ShopThumbnail
@@ -706,23 +735,30 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 onClick={() => { setHistoryModal(null); handleThumbnailClick(r); }}
               />
             ))}
-            {historyModal === "mine" && (viewHistory.length > 0 ? viewHistory.map((h, idx) => (
+            {historyModal === "popular" && allShops.sort((a, b) => b.rating - a.rating).slice(0, 10).map((r, idx) => (
               <ShopThumbnail
-                key={h.shopId}
-                restaurant={{ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }}
-                onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }); }}
+                key={r.shopId || idx}
+                restaurant={r}
+                onClick={() => { setHistoryModal(null); handleThumbnailClick(r); }}
               />
-            )) : (
-              <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだ閲覧履歴がありません</p>
             ))}
-            {historyModal === "favorites" && (likes.length > 0 ? likes.sort((a, b) => b.likedAt - a.likedAt).map((liked, idx) => (
+            {historyModal === "favorites_history" && favHistoryTab === "likes" && (likes.length > 0 ? likes.sort((a, b) => b.likedAt - a.likedAt).map((liked, idx) => (
               <ShopThumbnail
                 key={liked.shopId}
                 restaurant={{ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }); }}
               />
-            )) : (
+            )) : historyModal === "favorites_history" && favHistoryTab === "likes" && (
               <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだお気に入りがありません</p>
+            ))}
+            {historyModal === "favorites_history" && favHistoryTab === "history" && (viewHistory.length > 0 ? viewHistory.map((h, idx) => (
+              <ShopThumbnail
+                key={h.shopId}
+                restaurant={{ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }}
+                onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }); }}
+              />
+            )) : historyModal === "favorites_history" && favHistoryTab === "history" && (
+              <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだ閲覧履歴がありません</p>
             ))}
           </div>
         </DialogContent>
