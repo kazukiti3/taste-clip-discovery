@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck } from "lucide-react";
+import QuickReservationModal from "@/components/QuickReservationModal";
 import { useLikes } from "@/hooks/useLikes";
 import { useViewHistory } from "@/hooks/useViewHistory";
 import type { Restaurant } from "@/components/RankingStack";
@@ -234,6 +235,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [highlightRanking, setHighlightRanking] = useState<string | null>(null);
   const [historyModal, setHistoryModal] = useState<"everyone" | "mine" | "favorites" | null>(null);
+  const [quickReserveOpen, setQuickReserveOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -458,6 +460,18 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 {label}
               </button>
             ))}
+            <button
+              onClick={() => setQuickReserveOpen(true)}
+              className="flex-1 flex items-center justify-center gap-1 px-2 py-2 rounded-full text-[11px] font-bold transition-all"
+              style={{
+                background: "hsla(45, 100%, 50%, 0.15)",
+                color: "hsl(45, 100%, 50%)",
+                border: "1px solid hsla(45, 100%, 50%, 0.3)",
+              }}
+            >
+              <CalendarCheck className="w-3.5 h-3.5" />
+              今すぐ予約
+            </button>
           </div>
 
           {/* ===== VIDEO PLAYBACK AREA ===== */}
@@ -688,6 +702,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           </div>
         </DialogContent>
       </Dialog>
+      <QuickReservationModal open={quickReserveOpen} onOpenChange={setQuickReserveOpen} />
     </div>
   );
 };
