@@ -127,8 +127,15 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                     setSelectedDate(date);
                     setSelectedTime(null);
                     setTimeout(() => {
-                      mealTypeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }, 100);
+                      if (scrollContainerRef.current && mealTypeRef.current) {
+                        const container = scrollContainerRef.current;
+                        const el = mealTypeRef.current;
+                        const containerRect = container.getBoundingClientRect();
+                        const elRect = el.getBoundingClientRect();
+                        const offset = elRect.top - containerRect.top + container.scrollTop - containerRect.height * 0.3;
+                        container.scrollTo({ top: offset, behavior: "smooth" });
+                      }
+                    }, 150);
                   }}
                   disabled={(date) => date < today}
                   numberOfMonths={4}
