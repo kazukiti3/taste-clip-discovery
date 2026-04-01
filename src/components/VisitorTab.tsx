@@ -672,8 +672,8 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                     }}
                     className="flex flex-col items-center gap-1 py-2.5 rounded-xl transition-all"
                     style={{
-                      background: isActive ? "hsla(45, 100%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.06)",
-                      border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                      background: isActive ? "hsla(45, 100%, 50%, 0.2)" : isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)",
+                      border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
                     }}
                   >
                     <img src={img} alt={label} className="w-8 h-8 object-contain" loading="lazy" />
