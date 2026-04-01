@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon } from "lucide-react";
 import QuickReservationModal from "@/components/QuickReservationModal";
 import { useLikes } from "@/hooks/useLikes";
 import { useViewHistory } from "@/hooks/useViewHistory";
@@ -253,6 +253,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [historyModal, setHistoryModal] = useState<"everyone" | "popular" | "favorites_history" | null>(null);
   const [favHistoryTab, setFavHistoryTab] = useState<"likes" | "history">("likes");
   const [quickReserveOpen, setQuickReserveOpen] = useState(false);
+  const [mealMode, setMealMode] = useState<"lunch" | "dinner" | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -285,8 +286,39 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
     };
   }, [shops]);
 
-  // Apply time filter
-  const currentRankings = rankingGroups[selectedChild] || rankingGroups["ltt-japanese"] || [];
+  // Apply time filter + meal mode filter
+  const currentRankings = useMemo(() => {
+    const base = rankingGroups[selectedChild] || rankingGroups["ltt-japanese"] || [];
+    if (!mealMode || !shops) return base;
+
+    // Filter restaurants by open_time/close_time for lunch (before 15:00) or dinner (after 17:00)
+    const lunchShopIds = new Set(
+      shops
+        .filter(s => {
+          if (!s.open_time) return true;
+          const hour = parseInt(s.open_time.split(":")[0], 10);
+          return hour <= 14;
+        })
+        .map(s => s.id)
+    );
+    const dinnerShopIds = new Set(
+      shops
+        .filter(s => {
+          if (!s.close_time) return true;
+          const hour = parseInt(s.close_time.split(":")[0], 10);
+          return hour >= 20;
+        })
+        .map(s => s.id)
+    );
+
+    const filterIds = mealMode === "lunch" ? lunchShopIds : dinnerShopIds;
+    return base.map(ranking => ({
+      ...ranking,
+      restaurants: ranking.restaurants.filter(r => !r.shopId || filterIds.has(r.shopId)),
+    }));
+  }, [rankingGroups, selectedChild, mealMode, shops]);
+
+  const isLunchMode = mealMode === "lunch";
 
   // Background video
   // Prioritize Goroichi video, then first shop with video, then fallback
@@ -431,7 +463,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       </aside>
 
       {/* Center: main content */}
-      <main className="flex-1 overflow-y-auto pb-20 lg:pb-0" style={{ background: "hsl(0, 0%, 7%)" }}>
+      <main className="flex-1 overflow-y-auto pb-20 lg:pb-0 transition-colors duration-300" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
         <div className="max-w-[500px] mx-auto">
         {/* Mobile filter buttons moved below primary rankings */}
 
@@ -445,9 +477,9 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                   onClick={() => handleParentClick(area.id)}
                   className="flex-1 px-4 py-2.5 rounded-full text-xs font-black transition-all text-center"
                   style={{
-                    background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
-                    color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.6)",
-                    border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.12)"}`,
+                    background: isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                    color: isActive ? "hsl(0, 0%, 7%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
+                    border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
                   }}
                 >
                   {area.label}
@@ -460,35 +492,25 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           <div className="flex items-center gap-1.5 px-3 mt-1.5">
             <button
               onClick={() => setHistoryModal("everyone")}
-              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
+              className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
               style={{
-                background: "hsla(0, 0%, 100%, 0.08)",
-                color: "hsla(0, 0%, 100%, 0.7)",
-                border: "1px solid hsla(0, 0%, 100%, 0.12)",
+                flex: "1 1 0",
+                background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)",
+                border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
               }}
             >
               <UsersIcon className="w-3 h-3" />
               みんなの履歴
             </button>
             <button
-              onClick={() => setHistoryModal("popular")}
-              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
-              style={{
-                background: "hsla(0, 0%, 100%, 0.08)",
-                color: "hsla(0, 0%, 100%, 0.7)",
-                border: "1px solid hsla(0, 0%, 100%, 0.12)",
-              }}
-            >
-              <Star className="w-3 h-3" />
-              人気店
-            </button>
-            <button
               onClick={() => { setFavHistoryTab("likes"); setHistoryModal("favorites_history"); }}
-              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
+              className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
               style={{
-                background: "hsla(0, 0%, 100%, 0.08)",
-                color: "hsla(0, 0%, 100%, 0.7)",
-                border: "1px solid hsla(0, 0%, 100%, 0.12)",
+                flex: "1 1 0",
+                background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)",
+                border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
               }}
             >
               <Heart className="w-3 h-3" />
@@ -496,15 +518,46 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </button>
             <button
               onClick={() => setQuickReserveOpen(true)}
-              className="flex-1 flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
+              className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
               style={{
-                background: "hsla(45, 100%, 50%, 0.15)",
-                color: "hsl(45, 100%, 50%)",
-                border: "1px solid hsla(45, 100%, 50%, 0.3)",
+                flex: "1 1 0",
+                background: isLunchMode ? "hsla(40, 100%, 50%, 0.15)" : "hsla(45, 100%, 50%, 0.15)",
+                color: isLunchMode ? "hsl(40, 80%, 40%)" : "hsl(45, 100%, 50%)",
+                border: `1px solid ${isLunchMode ? "hsla(40, 80%, 40%, 0.3)" : "hsla(45, 100%, 50%, 0.3)"}`,
               }}
             >
               <CalendarCheck className="w-3 h-3" />
               今すぐ予約
+            </button>
+
+            {/* Lunch / Dinner toggle buttons */}
+            <button
+              onClick={() => setMealMode(mealMode === "lunch" ? null : "lunch")}
+              className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition-all"
+              style={{
+                background: mealMode === "lunch"
+                  ? "hsl(45, 100%, 85%)"
+                  : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                border: `1.5px solid ${mealMode === "lunch" ? "hsl(40, 90%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
+                color: mealMode === "lunch" ? "hsl(35, 90%, 40%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.5)" : "hsla(0, 0%, 100%, 0.5)",
+              }}
+              title="Lunch"
+            >
+              <Sun className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setMealMode(mealMode === "dinner" ? null : "dinner")}
+              className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition-all"
+              style={{
+                background: mealMode === "dinner"
+                  ? "hsla(230, 60%, 30%, 0.3)"
+                  : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                border: `1.5px solid ${mealMode === "dinner" ? "hsl(230, 60%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
+                color: mealMode === "dinner" ? "hsl(230, 80%, 70%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.5)" : "hsla(0, 0%, 100%, 0.5)",
+              }}
+              title="Dinner"
+            >
+              <Moon className="w-4 h-4" />
             </button>
           </div>
 
@@ -575,7 +628,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                   }}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-base font-black text-white">{ranking.label}</h3>
+                    <h3 className="text-base font-black" style={{ color: isLunchMode ? "hsl(0, 0%, 15%)" : "hsl(0, 0%, 100%)" }}>{ranking.label}</h3>
                   </div>
                   <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
                     {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
@@ -619,14 +672,14 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                     }}
                     className="flex flex-col items-center gap-1 py-2.5 rounded-xl transition-all"
                     style={{
-                      background: isActive ? "hsla(45, 100%, 50%, 0.2)" : "hsla(0, 0%, 100%, 0.06)",
-                      border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                      background: isActive ? "hsla(45, 100%, 50%, 0.2)" : isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)",
+                      border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
                     }}
                   >
                     <img src={img} alt={label} className="w-8 h-8 object-contain" loading="lazy" />
                     <span
                       className="text-[10px] font-bold"
-                      style={{ color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.6)" }}
+                      style={{ color: isActive ? "hsl(45, 100%, 60%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}
                     >
                       {label}
                     </span>
@@ -652,7 +705,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                   }}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-sm font-black text-white">{ranking.label}</h3>
+                    <h3 className="text-sm font-black" style={{ color: isLunchMode ? "hsl(0, 0%, 15%)" : "hsl(0, 0%, 100%)" }}>{ranking.label}</h3>
                   </div>
                   <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                     {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
@@ -670,7 +723,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
           {/* Tap hint */}
           <div className="flex justify-center mt-6 mb-4">
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-full" style={{ background: "hsla(0, 0%, 100%, 0.06)", color: "hsla(0, 0%, 100%, 0.35)" }}>
+            <span className="text-[10px] font-bold px-3 py-1.5 rounded-full" style={{ background: isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.4)" : "hsla(0, 0%, 100%, 0.35)" }}>
               Tap thumbnail to view details & reserve
             </span>
           </div>
