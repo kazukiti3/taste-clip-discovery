@@ -628,7 +628,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                   }}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-base font-black text-white">{ranking.label}</h3>
+                    <h3 className="text-base font-black" style={{ color: isLunchMode ? "hsl(0, 0%, 15%)" : "hsl(0, 0%, 100%)" }}>{ranking.label}</h3>
                   </div>
                   <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
                     {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
