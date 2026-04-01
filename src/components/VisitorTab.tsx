@@ -723,7 +723,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
           {/* Tap hint */}
           <div className="flex justify-center mt-6 mb-4">
-            <span className="text-[10px] font-bold px-3 py-1.5 rounded-full" style={{ background: "hsla(0, 0%, 100%, 0.06)", color: "hsla(0, 0%, 100%, 0.35)" }}>
+            <span className="text-[10px] font-bold px-3 py-1.5 rounded-full" style={{ background: isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.4)" : "hsla(0, 0%, 100%, 0.35)" }}>
               Tap thumbnail to view details & reserve
             </span>
           </div>
