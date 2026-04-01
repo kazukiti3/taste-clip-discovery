@@ -463,7 +463,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       </aside>
 
       {/* Center: main content */}
-      <main className="flex-1 overflow-y-auto pb-20 lg:pb-0" style={{ background: "hsl(0, 0%, 7%)" }}>
+      <main className="flex-1 overflow-y-auto pb-20 lg:pb-0 transition-colors duration-300" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
         <div className="max-w-[500px] mx-auto">
         {/* Mobile filter buttons moved below primary rankings */}
 
