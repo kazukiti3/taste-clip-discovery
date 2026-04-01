@@ -477,9 +477,9 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                   onClick={() => handleParentClick(area.id)}
                   className="flex-1 px-4 py-2.5 rounded-full text-xs font-black transition-all text-center"
                   style={{
-                    background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
-                    color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.6)",
-                    border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.12)"}`,
+                    background: isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                    color: isActive ? "hsl(0, 0%, 7%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
+                    border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
                   }}
                 >
                   {area.label}
