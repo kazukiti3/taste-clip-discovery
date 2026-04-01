@@ -286,8 +286,39 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
     };
   }, [shops]);
 
-  // Apply time filter
-  const currentRankings = rankingGroups[selectedChild] || rankingGroups["ltt-japanese"] || [];
+  // Apply time filter + meal mode filter
+  const currentRankings = useMemo(() => {
+    const base = rankingGroups[selectedChild] || rankingGroups["ltt-japanese"] || [];
+    if (!mealMode || !shops) return base;
+
+    // Filter restaurants by open_time/close_time for lunch (before 15:00) or dinner (after 17:00)
+    const lunchShopIds = new Set(
+      shops
+        .filter(s => {
+          if (!s.open_time) return true;
+          const hour = parseInt(s.open_time.split(":")[0], 10);
+          return hour <= 14;
+        })
+        .map(s => s.id)
+    );
+    const dinnerShopIds = new Set(
+      shops
+        .filter(s => {
+          if (!s.close_time) return true;
+          const hour = parseInt(s.close_time.split(":")[0], 10);
+          return hour >= 20;
+        })
+        .map(s => s.id)
+    );
+
+    const filterIds = mealMode === "lunch" ? lunchShopIds : dinnerShopIds;
+    return base.map(ranking => ({
+      ...ranking,
+      restaurants: ranking.restaurants.filter(r => !r.shopId || filterIds.has(r.shopId)),
+    }));
+  }, [rankingGroups, selectedChild, mealMode, shops]);
+
+  const isLunchMode = mealMode === "lunch";
 
   // Background video
   // Prioritize Goroichi video, then first shop with video, then fallback
