@@ -253,6 +253,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [historyModal, setHistoryModal] = useState<"everyone" | "popular" | "favorites_history" | null>(null);
   const [favHistoryTab, setFavHistoryTab] = useState<"likes" | "history">("likes");
   const [quickReserveOpen, setQuickReserveOpen] = useState(false);
+  const [mealMode, setMealMode] = useState<"lunch" | "dinner" | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
