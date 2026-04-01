@@ -679,7 +679,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                     <img src={img} alt={label} className="w-8 h-8 object-contain" loading="lazy" />
                     <span
                       className="text-[10px] font-bold"
-                      style={{ color: isActive ? "hsl(45, 100%, 60%)" : "hsla(0, 0%, 100%, 0.6)" }}
+                      style={{ color: isActive ? "hsl(45, 100%, 60%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}
                     >
                       {label}
                     </span>
