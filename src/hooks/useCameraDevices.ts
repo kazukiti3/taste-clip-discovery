@@ -28,7 +28,8 @@ export interface CameraCapture {
   created_at: string;
 }
 
-export const useCameraDevices = (shopId: string | null) => {
+export const useCameraDevices = (shopIdInput: string | null) => {
+  const shopId = shopIdInput && shopIdInput.trim() !== "" ? shopIdInput : null;
   const queryClient = useQueryClient();
 
   const devicesQuery = useQuery({
