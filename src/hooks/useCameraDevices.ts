@@ -98,7 +98,8 @@ export const useCameraDevices = (shopIdInput: string | null) => {
   };
 };
 
-export const useCameraCaptures = (shopId: string | null, deviceId: string | null) => {
+export const useCameraCaptures = (shopIdInput: string | null, deviceId: string | null) => {
+  const shopId = shopIdInput && shopIdInput.trim() !== "" ? shopIdInput : null;
   const queryClient = useQueryClient();
 
   const capturesQuery = useQuery({
