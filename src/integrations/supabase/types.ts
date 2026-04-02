@@ -78,11 +78,15 @@ export type Database = {
           device_name: string
           device_type: string | null
           id: string
+          installation_id: string | null
           is_active: boolean | null
+          last_known_media_device_id: string | null
           last_seen_at: string | null
           location_note: string | null
+          platform_label: string | null
           shop_id: string
           updated_at: string | null
+          user_agent: string | null
         }
         Insert: {
           capture_interval_sec?: number | null
@@ -90,11 +94,15 @@ export type Database = {
           device_name: string
           device_type?: string | null
           id?: string
+          installation_id?: string | null
           is_active?: boolean | null
+          last_known_media_device_id?: string | null
           last_seen_at?: string | null
           location_note?: string | null
+          platform_label?: string | null
           shop_id: string
           updated_at?: string | null
+          user_agent?: string | null
         }
         Update: {
           capture_interval_sec?: number | null
@@ -102,11 +110,15 @@ export type Database = {
           device_name?: string
           device_type?: string | null
           id?: string
+          installation_id?: string | null
           is_active?: boolean | null
+          last_known_media_device_id?: string | null
           last_seen_at?: string | null
           location_note?: string | null
+          platform_label?: string | null
           shop_id?: string
           updated_at?: string | null
+          user_agent?: string | null
         }
         Relationships: [
           {
