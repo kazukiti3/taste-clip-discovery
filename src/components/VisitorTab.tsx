@@ -68,6 +68,14 @@ const areaTree: AreaNode[] = [
     ],
   },
   {
+    id: "benthanh", label: "Bến Thành",
+    children: [
+      { id: "bt-vietnamese", label: "Vietnamese" },
+      { id: "bt-international", label: "International" },
+      { id: "bt-dining-bar", label: "Dining Bar" },
+    ],
+  },
+  {
     id: "phamvietchanh", label: "Phạm Viết Chánh",
     children: [
       { id: "pvc-street", label: "Street Food" },
@@ -176,7 +184,7 @@ function buildRankingGroups(
 
   const groups: Record<string, { label: string; restaurants: Restaurant[] }[]> = {};
   
-  for (const subArea of ["ltt-japanese", "ltt-local", "ltt-bar", "pvc-street", "pvc-restaurant"]) {
+  for (const subArea of ["ltt-japanese", "ltt-local", "ltt-bar", "bt-vietnamese", "bt-international", "bt-dining-bar", "pvc-street", "pvc-restaurant"]) {
     const primary = get(subArea);
     const fill = others(subArea);
     groups[subArea] = makeRankings(primary, fill);
