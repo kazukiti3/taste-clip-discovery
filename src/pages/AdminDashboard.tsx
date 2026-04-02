@@ -5,9 +5,11 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Loader2, LogOut, RefreshCw, Store, Clock, Users,
-  CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera
+  CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera, Smartphone, Image
 } from "lucide-react";
-import AutoCapturePanel from "@/components/AutoCapturePanel";
+import CameraCapturePage from "@/components/CameraCapturePage";
+import CameraDeviceManager from "@/components/CameraDeviceManager";
+import CaptureGallery from "@/components/CaptureGallery";
 
 /* ── helpers ─────────────────────────────────────── */
 
@@ -136,7 +138,7 @@ const AdminDashboard = () => {
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getJSTMinutes);
-  const [activeTab, setActiveTab] = useState<"seats" | "capture">("seats");
+  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "gallery">("seats");
 
   const today = getJSTDate();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -359,29 +361,37 @@ const AdminDashboard = () => {
 
       {/* Tab switcher */}
       <div className="max-w-6xl mx-auto w-full px-4 pt-3">
-        <div className="flex gap-1.5 bg-muted/50 rounded-xl p-1">
-          <button
-            onClick={() => setActiveTab("seats")}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
-              activeTab === "seats" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Store className="w-4 h-4" /> 座席管理
-          </button>
-          <button
-            onClick={() => setActiveTab("capture")}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
-              activeTab === "capture" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Camera className="w-4 h-4" /> Auto Capture
-          </button>
+        <div className="flex gap-1.5 bg-muted/50 rounded-xl p-1 overflow-x-auto">
+          {([
+            { id: "seats" as const, label: "座席管理", icon: Store },
+            { id: "capture" as const, label: "Camera", icon: Camera },
+            { id: "devices" as const, label: "Devices", icon: Smartphone },
+            { id: "gallery" as const, label: "Gallery", icon: Image },
+          ]).map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => setActiveTab(id)}
+              className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${
+                activeTab === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Icon className="w-4 h-4" /> {label}
+            </button>
+          ))}
         </div>
       </div>
 
       {activeTab === "capture" ? (
         <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
-          <AutoCapturePanel storeId={shopId || "goroichi"} storeName={shopName || "店舗"} />
+          <CameraCapturePage shopId={shopId || ""} shopName={shopName || "Shop"} />
+        </div>
+      ) : activeTab === "devices" ? (
+        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
+          <CameraDeviceManager shopId={shopId || ""} />
+        </div>
+      ) : activeTab === "gallery" ? (
+        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
+          <CaptureGallery shopId={shopId || ""} />
         </div>
       ) : (
       <div className="max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3">

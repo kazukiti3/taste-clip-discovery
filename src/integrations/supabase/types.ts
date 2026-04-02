@@ -14,6 +14,110 @@ export type Database = {
   }
   public: {
     Tables: {
+      camera_captures: {
+        Row: {
+          captured_at: string
+          created_at: string | null
+          device_id: string
+          file_path: string
+          id: string
+          image_url: string
+          notes: string | null
+          shop_id: string
+          source_type: string | null
+          status: string | null
+          uploaded_at: string | null
+        }
+        Insert: {
+          captured_at: string
+          created_at?: string | null
+          device_id: string
+          file_path: string
+          id?: string
+          image_url: string
+          notes?: string | null
+          shop_id: string
+          source_type?: string | null
+          status?: string | null
+          uploaded_at?: string | null
+        }
+        Update: {
+          captured_at?: string
+          created_at?: string | null
+          device_id?: string
+          file_path?: string
+          id?: string
+          image_url?: string
+          notes?: string | null
+          shop_id?: string
+          source_type?: string | null
+          status?: string | null
+          uploaded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camera_captures_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "camera_devices_v2"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camera_captures_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      camera_devices_v2: {
+        Row: {
+          capture_interval_sec: number | null
+          created_at: string | null
+          device_name: string
+          device_type: string | null
+          id: string
+          is_active: boolean | null
+          last_seen_at: string | null
+          location_note: string | null
+          shop_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          capture_interval_sec?: number | null
+          created_at?: string | null
+          device_name: string
+          device_type?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_seen_at?: string | null
+          location_note?: string | null
+          shop_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          capture_interval_sec?: number | null
+          created_at?: string | null
+          device_name?: string
+          device_type?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_seen_at?: string | null
+          location_note?: string | null
+          shop_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camera_devices_v2_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       capture_devices: {
         Row: {
           created_at: string | null
