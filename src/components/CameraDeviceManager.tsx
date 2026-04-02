@@ -81,11 +81,18 @@ const CameraDeviceManager = ({ shopId }: Props) => {
     );
   }
 
+  const noShop = !shopId || shopId.trim() === "";
+
   return (
     <div className="space-y-4">
+      {noShop && (
+        <div className="bg-yellow-50 border border-yellow-300 rounded-xl p-4 flex items-center gap-2">
+          <span className="text-yellow-600 text-sm font-bold">⚠️ No shop is selected. Please select a shop first to manage camera devices.</span>
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-black text-foreground">Camera Devices</h2>
-        <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5">
+        <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5" disabled={noShop}>
           <Plus className="w-3.5 h-3.5" /> Add Device
         </Button>
       </div>
