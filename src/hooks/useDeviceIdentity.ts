@@ -52,13 +52,16 @@ export const useDeviceIdentity = (shopId: string | null) => {
     }
 
     const devList = (devices || []) as unknown as CameraDevice[];
+    console.log("[device-identity] Devices returned:", devList.length, devList.map((d: any) => ({
+      id: d.id, name: d.device_name, installation_id: d.installation_id, is_active: d.is_active,
+    })));
     setAvailableDevices(devList);
 
     if (installId) {
       // Try to find a device bound to this installation
       const match = devList.find((d: any) => d.installation_id === installId);
       if (match) {
-        console.log("[device-identity] Recognized device:", match.device_name);
+        console.log("[device-identity] ✅ Recognized device:", match.device_name, match.id);
         setMatchedDevice(match);
         setStatus("recognized");
 
@@ -70,7 +73,10 @@ export const useDeviceIdentity = (shopId: string | null) => {
           .then(() => {});
         return;
       }
-      console.log("[device-identity] installId found in localStorage but no matching device for this shop");
+      console.log("[device-identity] ⚠️ installId in localStorage but no matching device. localStorage:", installId,
+        "DB values:", devList.map((d: any) => d.installation_id));
+    } else {
+      console.log("[device-identity] No installation_id in localStorage — first-time visit");
     }
 
     // No match — needs registration
