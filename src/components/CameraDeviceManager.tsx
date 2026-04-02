@@ -192,6 +192,9 @@ const CameraDeviceManager = ({ shopId }: Props) => {
                       <Clock className="w-2.5 h-2.5" /> {new Date(d.last_seen_at).toLocaleString("ja-JP")}
                     </span>
                   )}
+                  {(d as any).platform_label && (
+                    <span className="text-[10px] text-muted-foreground">{(d as any).platform_label}</span>
+                  )}
                 </div>
               </div>
               {(d as any).installation_id && (
