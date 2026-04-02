@@ -162,12 +162,27 @@ const AdminDashboard = () => {
     const { data: adminData } = await supabase
       .from("shop_admins").select("shop_id").eq("user_id", user.id).maybeSingle();
 
-    if (!adminData?.shop_id) {
-      toast({ title: "店舗が見つかりません", variant: "destructive" });
-      setLoading(false);
-      return;
+    if (adminData?.shop_id) {
+      setShopId(adminData.shop_id);
+    } else {
+      // No linked shop — fetch all shops so admin can select one
+      const { data: allShops } = await supabase.from("shops").select("id, name").eq("is_active", true).order("name");
+      if (allShops && allShops.length > 0) {
+        setAvailableShops(allShops as { id: string; name: string }[]);
+        if (allShops.length === 1) {
+          setShopId(allShops[0].id);
+          console.log("[admin-init] Auto-selected single shop:", allShops[0].name, allShops[0].id);
+        } else {
+          console.log("[admin-init] Multiple shops available, showing selector");
+          setLoading(false);
+          return;
+        }
+      } else {
+        toast({ title: "店舗が見つかりません", variant: "destructive" });
+        setLoading(false);
+        return;
+      }
     }
-    setShopId(adminData.shop_id);
 
     const [shopRes, seatsRes, resRes] = await Promise.all([
       supabase.from("shops").select("name").eq("id", adminData.shop_id).single(),
