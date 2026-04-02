@@ -163,15 +163,19 @@ const AdminDashboard = () => {
     const { data: adminData } = await supabase
       .from("shop_admins").select("shop_id").eq("user_id", user.id).maybeSingle();
 
+    let resolvedShopId: string | null = null;
+
     if (adminData?.shop_id) {
-      setShopId(adminData.shop_id);
+      resolvedShopId = adminData.shop_id;
+      setShopId(resolvedShopId);
     } else {
       // No linked shop — fetch all shops so admin can select one
       const { data: allShops } = await supabase.from("shops").select("id, name").eq("is_active", true).order("name");
       if (allShops && allShops.length > 0) {
         setAvailableShops(allShops as { id: string; name: string }[]);
         if (allShops.length === 1) {
-          setShopId(allShops[0].id);
+          resolvedShopId = allShops[0].id;
+          setShopId(resolvedShopId);
           console.log("[admin-init] Auto-selected single shop:", allShops[0].name, allShops[0].id);
         } else {
           console.log("[admin-init] Multiple shops available, showing selector");
@@ -185,10 +189,12 @@ const AdminDashboard = () => {
       }
     }
 
+    if (!resolvedShopId) { setLoading(false); return; }
+
     const [shopRes, seatsRes, resRes] = await Promise.all([
-      supabase.from("shops").select("name").eq("id", adminData.shop_id).single(),
-      supabase.from("seats").select("*").eq("shop_id", adminData.shop_id).eq("is_active", true).order("display_order"),
-      supabase.from("reservations").select("*").eq("shop_id", adminData.shop_id).eq("reservation_date", todayStr).order("start_time"),
+      supabase.from("shops").select("name").eq("id", resolvedShopId).single(),
+      supabase.from("seats").select("*").eq("shop_id", resolvedShopId).eq("is_active", true).order("display_order"),
+      supabase.from("reservations").select("*").eq("shop_id", resolvedShopId).eq("reservation_date", todayStr).order("start_time"),
     ]);
 
     if (shopRes.data) setShopName(shopRes.data.name);
