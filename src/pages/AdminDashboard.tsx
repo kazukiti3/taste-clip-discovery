@@ -139,6 +139,7 @@ const AdminDashboard = () => {
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getJSTMinutes);
   const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "gallery">("seats");
+  const [availableShops, setAvailableShops] = useState<{ id: string; name: string }[]>([]);
 
   const today = getJSTDate();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -162,12 +163,27 @@ const AdminDashboard = () => {
     const { data: adminData } = await supabase
       .from("shop_admins").select("shop_id").eq("user_id", user.id).maybeSingle();
 
-    if (!adminData?.shop_id) {
-      toast({ title: "店舗が見つかりません", variant: "destructive" });
-      setLoading(false);
-      return;
+    if (adminData?.shop_id) {
+      setShopId(adminData.shop_id);
+    } else {
+      // No linked shop — fetch all shops so admin can select one
+      const { data: allShops } = await supabase.from("shops").select("id, name").eq("is_active", true).order("name");
+      if (allShops && allShops.length > 0) {
+        setAvailableShops(allShops as { id: string; name: string }[]);
+        if (allShops.length === 1) {
+          setShopId(allShops[0].id);
+          console.log("[admin-init] Auto-selected single shop:", allShops[0].name, allShops[0].id);
+        } else {
+          console.log("[admin-init] Multiple shops available, showing selector");
+          setLoading(false);
+          return;
+        }
+      } else {
+        toast({ title: "店舗が見つかりません", variant: "destructive" });
+        setLoading(false);
+        return;
+      }
     }
-    setShopId(adminData.shop_id);
 
     const [shopRes, seatsRes, resRes] = await Promise.all([
       supabase.from("shops").select("name").eq("id", adminData.shop_id).single(),
@@ -380,6 +396,43 @@ const AdminDashboard = () => {
           ))}
         </div>
       </div>
+
+      {/* Shop selector for unlinked admins */}
+      {!shopId && availableShops.length > 1 && (
+        <div className="max-w-6xl mx-auto w-full px-4 py-8">
+          <div className="bg-card rounded-xl border border-border p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-yellow-500" />
+              <h2 className="text-sm font-black text-foreground">Select Shop</h2>
+            </div>
+            <p className="text-xs text-muted-foreground">Your account is not linked to a specific shop. Please select one to continue.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {availableShops.map((shop) => (
+                <button
+                  key={shop.id}
+                  onClick={async () => {
+                    setShopId(shop.id);
+                    console.log("[admin] Selected shop:", shop.name, shop.id);
+                    // Re-init with selected shop
+                    const [shopRes, seatsRes, resRes] = await Promise.all([
+                      supabase.from("shops").select("name").eq("id", shop.id).single(),
+                      supabase.from("seats").select("*").eq("shop_id", shop.id).eq("is_active", true).order("display_order"),
+                      supabase.from("reservations").select("*").eq("shop_id", shop.id).eq("reservation_date", todayStr).order("start_time"),
+                    ]);
+                    if (shopRes.data) setShopName(shopRes.data.name);
+                    if (seatsRes.data) setSeats(seatsRes.data as DbSeat[]);
+                    if (resRes.data) setReservations(resRes.data as Reservation[]);
+                  }}
+                  className="flex items-center gap-3 p-4 rounded-xl border border-border bg-background hover:bg-accent transition-colors text-left"
+                >
+                  <Store className="w-5 h-5 text-primary" />
+                  <span className="text-sm font-bold text-foreground">{shop.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {activeTab === "capture" ? (
         <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
