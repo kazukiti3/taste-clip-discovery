@@ -184,7 +184,7 @@ function buildRankingGroups(
 
   const groups: Record<string, { label: string; restaurants: Restaurant[] }[]> = {};
   
-  for (const subArea of ["ltt-japanese", "ltt-local", "ltt-bar", "pvc-street", "pvc-restaurant"]) {
+  for (const subArea of ["ltt-japanese", "ltt-local", "ltt-bar", "bt-vietnamese", "bt-international", "bt-dining-bar", "pvc-street", "pvc-restaurant"]) {
     const primary = get(subArea);
     const fill = others(subArea);
     groups[subArea] = makeRankings(primary, fill);
