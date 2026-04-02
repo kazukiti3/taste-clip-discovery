@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
-import { useCameraDevices, useCameraCaptures, type CameraDevice } from "@/hooks/useCameraDevices";
+import { useCameraCaptures } from "@/hooks/useCameraDevices";
 import { useCameraCapture } from "@/hooks/useCameraCapture";
+import { useDeviceIdentity } from "@/hooks/useDeviceIdentity";
 import { uploadCameraCapture } from "@/lib/cameraUpload";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Camera, CameraOff, Smartphone, Tablet, MapPin, Clock, Image,
-  Loader2, CheckCircle, RefreshCw, ChevronLeft, Circle, AlertTriangle,
+  Loader2, CheckCircle, RefreshCw, ChevronLeft, Circle, AlertTriangle, Link2,
 } from "lucide-react";
 
 interface Props {
@@ -14,8 +15,6 @@ interface Props {
   shopName: string;
   onBack?: () => void;
 }
-
-const STORAGE_KEY = "tasteclip_selected_device";
 
 const deviceTypeIcons: Record<string, typeof Smartphone> = {
   iphone: Smartphone,
@@ -26,47 +25,32 @@ const deviceTypeIcons: Record<string, typeof Smartphone> = {
 
 const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
   const { toast } = useToast();
-  const { devices, isLoading: devicesLoading } = useCameraDevices(shopId);
-  const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
-  const selectedDevice = devices.find((d) => d.id === selectedDeviceId) || null;
+  const {
+    status: identityStatus,
+    matchedDevice,
+    availableDevices,
+    errorMessage: identityError,
+    registerDevice,
+    captureMediaDeviceInfo,
+  } = useDeviceIdentity(shopId);
 
-  const { captures, insertCapture, refetch: refetchCaptures } = useCameraCaptures(shopId, selectedDeviceId);
+  const { captures, insertCapture, refetch: refetchCaptures } = useCameraCaptures(shopId, matchedDevice?.id || null);
   const { videoRef, cameraStatus, errorMessage, startCamera, stopCamera, captureFrame } = useCameraCapture();
 
   const [uploadStatus, setUploadStatus] = useState<"idle" | "uploading" | "success" | "failed">("idle");
   const [lastThumbUrl, setLastThumbUrl] = useState<string | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
+  const [registering, setRegistering] = useState(false);
 
-  // Auto-select single active device or restore from localStorage
+  // When camera starts, capture media device info
   useEffect(() => {
-    if (!devices.length) return;
-    const activeDevices = devices.filter((d) => d.is_active);
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const match = activeDevices.find((d) => d.id === stored);
-      if (match) {
-        setSelectedDeviceId(match.id);
-        return;
-      }
+    if (cameraStatus === "on" && matchedDevice) {
+      captureMediaDeviceInfo(matchedDevice.id);
     }
-    if (activeDevices.length === 1) {
-      setSelectedDeviceId(activeDevices[0].id);
-      localStorage.setItem(STORAGE_KEY, activeDevices[0].id);
-    }
-  }, [devices]);
-
-  const handleSelectDevice = (device: CameraDevice) => {
-    // Stop camera when switching devices
-    if (cameraStatus === "on") stopCamera();
-    setSelectedDeviceId(device.id);
-    localStorage.setItem(STORAGE_KEY, device.id);
-    setUploadStatus("idle");
-    setLastThumbUrl(null);
-    setLastError(null);
-  };
+  }, [cameraStatus, matchedDevice, captureMediaDeviceInfo]);
 
   const handleCapture = useCallback(async () => {
-    if (!selectedDevice) return;
+    if (!matchedDevice) return;
     const blob = captureFrame();
     if (!blob) {
       setLastError("Failed to capture frame");
@@ -75,7 +59,7 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
     setUploadStatus("uploading");
     setLastError(null);
 
-    const result = await uploadCameraCapture(blob, shopId, selectedDevice.id, selectedDevice.device_name);
+    const result = await uploadCameraCapture(blob, shopId, matchedDevice.id, matchedDevice.device_name);
     if (result.error) {
       setUploadStatus("failed");
       setLastError(result.error);
@@ -85,7 +69,7 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
     try {
       await insertCapture.mutateAsync({
         shop_id: shopId,
-        device_id: selectedDevice.id,
+        device_id: matchedDevice.id,
         file_path: result.filePath,
         image_url: result.imageUrl,
         captured_at: new Date().toISOString(),
@@ -99,26 +83,76 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
       setUploadStatus("failed");
       setLastError(err.message);
     }
-  }, [selectedDevice, captureFrame, shopId, insertCapture, toast]);
+  }, [matchedDevice, captureFrame, shopId, insertCapture, toast]);
 
-  const activeDevices = devices.filter((d) => d.is_active);
+  const handleFileUpload = async (file: File) => {
+    if (!matchedDevice) return;
+    setUploadStatus("uploading");
+    setLastError(null);
+    const result = await uploadCameraCapture(file, shopId, matchedDevice.id, matchedDevice.device_name);
+    if (result.error) {
+      setUploadStatus("failed");
+      setLastError(result.error);
+      return;
+    }
+    try {
+      await insertCapture.mutateAsync({
+        shop_id: shopId,
+        device_id: matchedDevice.id,
+        file_path: result.filePath,
+        image_url: result.imageUrl,
+        captured_at: new Date().toISOString(),
+        source_type: "manual_test",
+        status: "uploaded",
+      });
+      setUploadStatus("success");
+      setLastThumbUrl(result.imageUrl);
+      toast({ title: "Test upload successful" });
+    } catch (err: any) {
+      setUploadStatus("failed");
+      setLastError(err.message);
+    }
+  };
 
-  // Device count per device for display
-  const captureCountByDevice = captures.reduce<Record<string, number>>((acc, c) => {
-    acc[c.device_id] = (acc[c.device_id] || 0) + 1;
-    return acc;
-  }, {});
+  const handleRegister = async (deviceId: string) => {
+    setRegistering(true);
+    const ok = await registerDevice(deviceId);
+    if (ok) {
+      toast({ title: "Device registered", description: "This browser is now linked to the selected camera." });
+    }
+    setRegistering(false);
+  };
 
-  if (devicesLoading) {
+  // ========== LOADING ==========
+  if (identityStatus === "loading") {
     return (
       <div className="flex items-center justify-center py-16">
         <Loader2 className="w-6 h-6 animate-spin text-primary" />
+        <span className="ml-2 text-sm text-muted-foreground">Detecting device...</span>
       </div>
     );
   }
 
-  // ========== DEVICE SELECTOR ==========
-  if (!selectedDeviceId) {
+  // ========== ERROR ==========
+  if (identityStatus === "error") {
+    return (
+      <div className="space-y-4">
+        {onBack && (
+          <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <ChevronLeft className="w-4 h-4" /> Back
+          </button>
+        )}
+        <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
+          <AlertTriangle className="w-10 h-10 text-red-400 mx-auto mb-3" />
+          <p className="text-sm font-bold text-red-700">{identityError || "Unable to detect camera device"}</p>
+          <p className="text-xs text-red-500 mt-2">Please add devices in the Devices tab first.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // ========== REGISTRATION SCREEN ==========
+  if (identityStatus === "needs_registration") {
     return (
       <div className="space-y-4">
         {onBack && (
@@ -127,93 +161,109 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
           </button>
         )}
 
-        <div className="bg-card rounded-xl border border-border p-4">
-          <div className="flex items-center gap-2">
-            <Camera className="w-5 h-5 text-primary" />
+        <div className="bg-card rounded-xl border border-border p-5">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Link2 className="w-6 h-6 text-primary" />
+            </div>
             <div>
-              <h2 className="text-sm font-black text-foreground">Select Camera</h2>
-              <p className="text-xs text-muted-foreground">{shopName}</p>
+              <h2 className="text-base font-black text-foreground">Register This Device</h2>
+              <p className="text-xs text-muted-foreground">{shopName} — one-time setup</p>
             </div>
           </div>
-        </div>
+          <p className="text-sm text-muted-foreground mb-4">
+            Select which camera this physical device represents. After registration, this browser will be automatically recognized.
+          </p>
 
-        {activeDevices.length === 0 ? (
-          <div className="bg-card rounded-xl border border-dashed border-border p-8 text-center">
-            <Smartphone className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-            <p className="text-sm font-bold text-muted-foreground">No active camera devices</p>
-            <p className="text-xs text-muted-foreground mt-1">Add a device in the Devices tab first</p>
-          </div>
-        ) : (
           <div className="space-y-2">
-            {activeDevices.map((d) => {
+            {availableDevices.map((d) => {
               const Icon = deviceTypeIcons[d.device_type || ""] || Smartphone;
+              const alreadyBound = !!(d as any).installation_id;
               return (
                 <button
                   key={d.id}
-                  onClick={() => handleSelectDevice(d)}
-                  className="w-full bg-card rounded-xl border-2 border-border p-5 flex items-center gap-4 hover:border-primary/50 hover:shadow-md transition-all active:scale-[0.98]"
+                  onClick={() => !alreadyBound && handleRegister(d.id)}
+                  disabled={registering || alreadyBound}
+                  className={`w-full rounded-xl border-2 p-4 flex items-center gap-4 transition-all ${
+                    alreadyBound
+                      ? "border-border/50 opacity-50 cursor-not-allowed"
+                      : "border-border hover:border-primary/50 hover:shadow-md active:scale-[0.98]"
+                  }`}
                 >
-                  <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <Icon className="w-7 h-7 text-primary" />
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <Icon className="w-6 h-6 text-primary" />
                   </div>
                   <div className="flex-1 text-left">
-                    <p className="text-base font-black text-foreground">{d.device_name}</p>
-                    <div className="flex items-center gap-3 mt-1">
-                      {d.device_type && (
-                        <span className="text-xs text-muted-foreground capitalize">{d.device_type}</span>
-                      )}
+                    <p className="text-sm font-black text-foreground">{d.device_name}</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      {d.device_type && <span className="text-xs text-muted-foreground capitalize">{d.device_type}</span>}
                       {d.location_note && (
                         <span className="text-xs text-muted-foreground flex items-center gap-0.5">
                           <MapPin className="w-3 h-3" /> {d.location_note}
                         </span>
                       )}
                     </div>
-                    {d.last_seen_at && (
-                      <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-0.5">
-                        <Clock className="w-2.5 h-2.5" /> Last: {new Date(d.last_seen_at).toLocaleString("ja-JP")}
-                      </p>
+                    {alreadyBound && (
+                      <p className="text-[10px] text-yellow-600 mt-1">Already registered to another device</p>
                     )}
                   </div>
-                  <ChevronLeft className="w-5 h-5 text-muted-foreground rotate-180" />
+                  {registering ? (
+                    <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                  ) : (
+                    <ChevronLeft className="w-5 h-5 text-muted-foreground rotate-180" />
+                  )}
                 </button>
               );
             })}
           </div>
-        )}
+
+          {identityError && (
+            <div className="mt-3 bg-red-50 border border-red-200 rounded-lg p-3">
+              <p className="text-xs text-red-700">{identityError}</p>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
 
-  // ========== CAPTURE UI ==========
+  // ========== CAPTURE UI (auto-recognized) ==========
+  const device = matchedDevice!;
+
   return (
     <div className="space-y-4">
-      {/* Device header */}
+      {/* Device header — auto-recognized */}
       <div className="bg-card rounded-xl border border-border p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => {
-                if (cameraStatus === "on") stopCamera();
-                setSelectedDeviceId(null);
-              }}
-              className="p-2 -ml-2 rounded-lg hover:bg-muted transition-colors"
-            >
-              <ChevronLeft className="w-5 h-5 text-muted-foreground" />
-            </button>
+            {onBack && (
+              <button
+                onClick={() => {
+                  if (cameraStatus === "on") stopCamera();
+                  onBack();
+                }}
+                className="p-2 -ml-2 rounded-lg hover:bg-muted transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5 text-muted-foreground" />
+              </button>
+            )}
             <div>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Current Camera</p>
-              <p className="text-sm font-black text-foreground">{selectedDevice?.device_name}</p>
+              <p className="text-[10px] font-bold text-green-600 uppercase tracking-wider flex items-center gap-1">
+                <CheckCircle className="w-3 h-3" /> Auto-Recognized
+              </p>
+              <p className="text-sm font-black text-foreground">{device.device_name}</p>
+              <p className="text-[10px] text-muted-foreground">{shopName}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {selectedDevice?.device_type && (
+            {device.device_type && (
               <span className="px-2 py-1 rounded-lg bg-muted text-[10px] font-bold text-muted-foreground capitalize">
-                {selectedDevice.device_type}
+                {device.device_type}
               </span>
             )}
-            {selectedDevice?.location_note && (
+            {device.location_note && (
               <span className="px-2 py-1 rounded-lg bg-muted text-[10px] font-bold text-muted-foreground flex items-center gap-0.5">
-                <MapPin className="w-2.5 h-2.5" /> {selectedDevice.location_note}
+                <MapPin className="w-2.5 h-2.5" /> {device.location_note}
               </span>
             )}
           </div>
@@ -294,34 +344,8 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
               className="hidden"
               onChange={async (e) => {
                 const file = e.target.files?.[0];
-                if (!file || !selectedDevice) return;
-                setUploadStatus("uploading");
-                setLastError(null);
-                const result = await uploadCameraCapture(
-                  file, shopId, selectedDevice.id, selectedDevice.device_name
-                );
-                if (result.error) {
-                  setUploadStatus("failed");
-                  setLastError(result.error);
-                  return;
-                }
-                try {
-                  await insertCapture.mutateAsync({
-                    shop_id: shopId,
-                    device_id: selectedDevice.id,
-                    file_path: result.filePath,
-                    image_url: result.imageUrl,
-                    captured_at: new Date().toISOString(),
-                    source_type: "manual_test",
-                    status: "uploaded",
-                  });
-                  setUploadStatus("success");
-                  setLastThumbUrl(result.imageUrl);
-                  toast({ title: "Test upload successful" });
-                } catch (err: any) {
-                  setUploadStatus("failed");
-                  setLastError(err.message);
-                }
+                if (!file) return;
+                await handleFileUpload(file);
                 e.target.value = "";
               }}
             />
@@ -384,11 +408,11 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
       </div>
 
       {/* Device info */}
-      {selectedDevice?.last_seen_at && (
+      {device.last_seen_at && (
         <div className="bg-muted/50 rounded-xl p-3">
           <p className="text-[10px] text-muted-foreground">
             <Clock className="w-3 h-3 inline mr-1" />
-            Last seen: {new Date(selectedDevice.last_seen_at).toLocaleString("ja-JP")}
+            Last seen: {new Date(device.last_seen_at).toLocaleString("ja-JP")}
           </p>
         </div>
       )}

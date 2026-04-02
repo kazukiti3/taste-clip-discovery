@@ -192,9 +192,34 @@ const CameraDeviceManager = ({ shopId }: Props) => {
                       <Clock className="w-2.5 h-2.5" /> {new Date(d.last_seen_at).toLocaleString("ja-JP")}
                     </span>
                   )}
+                  {(d as any).platform_label && (
+                    <span className="text-[10px] text-muted-foreground">{(d as any).platform_label}</span>
+                  )}
                 </div>
               </div>
+              {(d as any).installation_id && (
+                <span className="px-2 py-1 rounded-lg bg-green-50 border border-green-200 text-[10px] font-bold text-green-700 flex items-center gap-1">
+                  <CheckCircle className="w-3 h-3" /> Bound
+                </span>
+              )}
               <div className="flex items-center gap-1.5">
+                {(d as any).installation_id && (
+                  <button
+                    onClick={async () => {
+                      if (!confirm(`Clear device binding for "${d.device_name}"? The physical device will need to re-register.`)) return;
+                      try {
+                        await updateDevice.mutateAsync({ id: d.id, installation_id: null, user_agent: null, platform_label: null, last_known_media_device_id: null } as any);
+                        toast({ title: "Binding cleared", description: `${d.device_name} can now be re-registered.` });
+                      } catch (err: any) {
+                        toast({ title: "Failed to clear binding", description: err.message, variant: "destructive" });
+                      }
+                    }}
+                    className="p-2 rounded-lg hover:bg-yellow-50 transition-colors"
+                    title="Clear device binding"
+                  >
+                    <XCircle className="w-4 h-4 text-yellow-500" />
+                  </button>
+                )}
                 <button
                   onClick={() => toggleActive(d.id, d.is_active)}
                   className="p-2 rounded-lg hover:bg-muted transition-colors"
