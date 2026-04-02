@@ -68,6 +68,14 @@ const areaTree: AreaNode[] = [
     ],
   },
   {
+    id: "benthanh", label: "Bến Thành",
+    children: [
+      { id: "bt-vietnamese", label: "Vietnamese" },
+      { id: "bt-international", label: "International" },
+      { id: "bt-dining-bar", label: "Dining Bar" },
+    ],
+  },
+  {
     id: "phamvietchanh", label: "Phạm Viết Chánh",
     children: [
       { id: "pvc-street", label: "Street Food" },
