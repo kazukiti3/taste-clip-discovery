@@ -29,18 +29,24 @@ const CameraDeviceManager = ({ shopId }: Props) => {
   });
 
   const handleAdd = async () => {
+    if (!shopId || shopId.trim() === "") {
+      toast({ title: "No shop is selected", description: "Please select a shop before adding a camera.", variant: "destructive" });
+      return;
+    }
     if (!form.device_name.trim()) {
       toast({ title: "Device name is required", variant: "destructive" });
       return;
     }
+    const payload = {
+      shop_id: shopId,
+      device_name: form.device_name.trim(),
+      device_type: form.device_type || undefined,
+      location_note: form.location_note || undefined,
+      capture_interval_sec: form.capture_interval_sec ? parseInt(form.capture_interval_sec) : undefined,
+    };
+    console.log("[camera-device] Creating device, payload:", payload);
     try {
-      await addDevice.mutateAsync({
-        shop_id: shopId,
-        device_name: form.device_name.trim(),
-        device_type: form.device_type || undefined,
-        location_note: form.location_note || undefined,
-        capture_interval_sec: form.capture_interval_sec ? parseInt(form.capture_interval_sec) : undefined,
-      });
+      await addDevice.mutateAsync(payload);
       toast({ title: "Device added" });
       setForm({ device_name: "", device_type: "", location_note: "", capture_interval_sec: "" });
       setShowForm(false);
