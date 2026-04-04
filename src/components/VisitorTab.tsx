@@ -807,6 +807,12 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         </DialogContent>
       </Dialog>
       <QuickReservationModal open={quickReserveOpen} onOpenChange={setQuickReserveOpen} />
+      <LocationStoriesModal
+        open={!!storyLocation}
+        onOpenChange={(open) => { if (!open) setStoryLocation(null); }}
+        locationId={storyLocation?.id || "lethanhtôn"}
+        locationLabel={storyLocation?.label || ""}
+      />
     </div>
   );
 };
