@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon } from "lucide-react";
 import QuickReservationModal from "@/components/QuickReservationModal";
+import LocationStoriesModal from "@/components/LocationStoriesModal";
 import { useLikes } from "@/hooks/useLikes";
 import { useViewHistory } from "@/hooks/useViewHistory";
 import type { Restaurant } from "@/components/RankingStack";
@@ -262,6 +263,9 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [favHistoryTab, setFavHistoryTab] = useState<"likes" | "history">("likes");
   const [quickReserveOpen, setQuickReserveOpen] = useState(false);
   const [mealMode, setMealMode] = useState<"lunch" | "dinner" | null>(null);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [storyLocation, setStoryLocation] = useState<{ id: string; label: string } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -475,96 +479,74 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         <div className="max-w-[500px] mx-auto">
         {/* Mobile filter buttons moved below primary rankings */}
 
-          {/* ===== AREA BUTTONS (row 1) ===== */}
-          <div className="flex items-center gap-2 px-3 mt-2">
-            {areaTree.map(area => {
-              const isActive = selectedParent === area.id;
-              return (
-                <button
-                  key={area.id}
-                  onClick={() => handleParentClick(area.id)}
-                  className="flex-1 px-4 py-2.5 rounded-full text-xs font-black transition-all text-center"
-                  style={{
-                    background: isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
-                    color: isActive ? "hsl(0, 0%, 7%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
-                    border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
-                  }}
-                >
-                  {area.label}
-                </button>
-              );
-            })}
+          {/* ===== 今すぐ予約 SECTION ===== */}
+          <div className="px-3 mt-3">
+            <h2 className="text-base font-black" style={{ color: isLunchMode ? "hsl(0, 0%, 15%)" : "hsl(0, 0%, 100%)" }}>今すぐ予約</h2>
+            <div className="flex items-center gap-2 mt-2">
+              <button onClick={() => setLocationPickerOpen(true)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-black transition-all" style={{ background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)", border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}` }}>
+                <MapPin className="w-3.5 h-3.5" />
+                場所
+              </button>
+              <button onClick={() => setQuickReserveOpen(true)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-black transition-all" style={{ background: isLunchMode ? "hsla(40, 100%, 50%, 0.15)" : "hsla(45, 100%, 50%, 0.15)", color: isLunchMode ? "hsl(40, 80%, 40%)" : "hsl(45, 100%, 50%)", border: `1px solid ${isLunchMode ? "hsla(40, 80%, 40%, 0.3)" : "hsla(45, 100%, 50%, 0.3)"}` }}>
+                <CalendarCheck className="w-3.5 h-3.5" />
+                日時・人数
+              </button>
+            </div>
           </div>
 
-          {/* ===== HISTORY & FAVORITES BUTTONS (row 2) ===== */}
-          <div className="flex items-center gap-1.5 px-3 mt-1.5">
-            <button
-              onClick={() => setHistoryModal("everyone")}
-              className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
-              style={{
-                flex: "1 1 0",
-                background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
-                color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)",
-                border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
-              }}
-            >
+          {/* ===== LOCATION PICKER BOTTOM SHEET ===== */}
+          {locationPickerOpen && (
+            <div className="fixed inset-0 z-50 flex items-end justify-center" onClick={() => setLocationPickerOpen(false)}>
+              <div className="absolute inset-0" style={{ background: "hsla(0, 0%, 0%, 0.5)" }} />
+              <div className="relative w-full max-w-[500px] rounded-t-2xl p-5 pb-8 animate-in slide-in-from-bottom" style={{ background: "hsl(0, 0%, 10%)" }} onClick={e => e.stopPropagation()}>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-base font-black text-white">場所を選択</h3>
+                  <button onClick={() => setLocationPickerOpen(false)} className="text-white/50 text-sm font-bold">✕</button>
+                </div>
+                <div className="flex flex-col gap-2">
+                  {areaTree.map(area => {
+                    const isActive = selectedParent === area.id;
+                    return (
+                      <button key={area.id} onClick={() => { handleParentClick(area.id); setLocationPickerOpen(false); }} className="w-full text-left px-4 py-3 rounded-xl text-sm font-bold transition-all" style={{ background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)", color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.8)" }}>
+                        {area.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ===== RECOMMENDATION CIRCLES ===== */}
+          <div className="px-3 mt-3">
+            <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
+              {areaTree.map(area => (
+                <button key={area.id} onClick={() => setStoryLocation({ id: area.id, label: area.label })} className="flex flex-col items-center gap-1.5 shrink-0">
+                  <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(330, 80%, 55%), hsl(45, 100%, 50%), hsl(280, 80%, 55%))", padding: "2.5px" }}>
+                    <div className="w-full h-full rounded-full flex items-center justify-center" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
+                      <MapPin className="w-5 h-5" style={{ color: isLunchMode ? "hsl(0, 0%, 30%)" : "hsla(0, 0%, 100%, 0.7)" }} />
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>{area.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* ===== HISTORY & FAVORITES BUTTONS ===== */}
+          <div className="flex items-center gap-1.5 px-3 mt-2">
+            <button onClick={() => setHistoryModal("everyone")} className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap" style={{ flex: "1 1 0", background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)", border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}` }}>
               <UsersIcon className="w-3 h-3" />
               みんなの履歴
             </button>
-            <button
-              onClick={() => { setFavHistoryTab("likes"); setHistoryModal("favorites_history"); }}
-              className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
-              style={{
-                flex: "1 1 0",
-                background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
-                color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)",
-                border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
-              }}
-            >
+            <button onClick={() => { setFavHistoryTab("likes"); setHistoryModal("favorites_history"); }} className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap" style={{ flex: "1 1 0", background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)", border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}` }}>
               <Heart className="w-3 h-3" />
               関心・履歴
             </button>
-            <button
-              onClick={() => setQuickReserveOpen(true)}
-              className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap"
-              style={{
-                flex: "1 1 0",
-                background: isLunchMode ? "hsla(40, 100%, 50%, 0.15)" : "hsla(45, 100%, 50%, 0.15)",
-                color: isLunchMode ? "hsl(40, 80%, 40%)" : "hsl(45, 100%, 50%)",
-                border: `1px solid ${isLunchMode ? "hsla(40, 80%, 40%, 0.3)" : "hsla(45, 100%, 50%, 0.3)"}`,
-              }}
-            >
-              <CalendarCheck className="w-3 h-3" />
-              今すぐ予約
-            </button>
-
-            {/* Lunch / Dinner toggle buttons */}
-            <button
-              onClick={() => setMealMode(mealMode === "lunch" ? null : "lunch")}
-              className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition-all"
-              style={{
-                background: mealMode === "lunch"
-                  ? "hsl(45, 100%, 85%)"
-                  : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
-                border: `1.5px solid ${mealMode === "lunch" ? "hsl(40, 90%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
-                color: mealMode === "lunch" ? "hsl(35, 90%, 40%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.5)" : "hsla(0, 0%, 100%, 0.5)",
-              }}
-              title="Lunch"
-            >
+            <button onClick={() => setMealMode(mealMode === "lunch" ? null : "lunch")} className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition-all" style={{ background: mealMode === "lunch" ? "hsl(45, 100%, 85%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", border: `1.5px solid ${mealMode === "lunch" ? "hsl(40, 90%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`, color: mealMode === "lunch" ? "hsl(35, 90%, 40%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.5)" : "hsla(0, 0%, 100%, 0.5)" }} title="Lunch">
               <Sun className="w-4 h-4" />
             </button>
-            <button
-              onClick={() => setMealMode(mealMode === "dinner" ? null : "dinner")}
-              className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition-all"
-              style={{
-                background: mealMode === "dinner"
-                  ? "hsla(230, 60%, 30%, 0.3)"
-                  : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
-                border: `1.5px solid ${mealMode === "dinner" ? "hsl(230, 60%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`,
-                color: mealMode === "dinner" ? "hsl(230, 80%, 70%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.5)" : "hsla(0, 0%, 100%, 0.5)",
-              }}
-              title="Dinner"
-            >
+            <button onClick={() => setMealMode(mealMode === "dinner" ? null : "dinner")} className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center transition-all" style={{ background: mealMode === "dinner" ? "hsla(230, 60%, 30%, 0.3)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", border: `1.5px solid ${mealMode === "dinner" ? "hsl(230, 60%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}`, color: mealMode === "dinner" ? "hsl(230, 80%, 70%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.5)" : "hsla(0, 0%, 100%, 0.5)" }} title="Dinner">
               <Moon className="w-4 h-4" />
             </button>
           </div>
@@ -825,6 +807,12 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         </DialogContent>
       </Dialog>
       <QuickReservationModal open={quickReserveOpen} onOpenChange={setQuickReserveOpen} />
+      <LocationStoriesModal
+        open={!!storyLocation}
+        onOpenChange={(open) => { if (!open) setStoryLocation(null); }}
+        locationId={storyLocation?.id || "lethanhtôn"}
+        locationLabel={storyLocation?.label || ""}
+      />
     </div>
   );
 };

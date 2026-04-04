@@ -65,27 +65,9 @@ const Index = () => {
           )}
 
           <div className="flex items-center gap-2">
-            {/* User login button */}
-            {user ? (
-              <button
-                onClick={() => setBottomTab("mypage")}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-bold transition-all bg-accent/10 text-accent border border-accent/20"
-              >
-                <User className="w-4 h-4" />
-                <span className="hidden sm:inline">マイページ</span>
-              </button>
-            ) : (
-              <button
-                onClick={() => setAuthOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-bold transition-all bg-secondary text-secondary-foreground hover:opacity-90"
-              >
-                <User className="w-4 h-4" />
-                <span className="hidden sm:inline">ログイン</span>
-              </button>
-            )}
             <a
               href="/admin/login"
-              className="bg-accent text-accent-foreground px-4 py-2 rounded-full text-sm font-bold hover:opacity-90 transition-opacity hidden sm:flex items-center gap-1.5"
+              className="bg-accent text-accent-foreground px-4 py-2 rounded-full text-sm font-bold hover:opacity-90 transition-opacity flex items-center gap-1.5"
             >
               店舗ログイン
             </a>
