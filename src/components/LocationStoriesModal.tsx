@@ -60,6 +60,11 @@ const storiesByLocation: Record<string, StorySlide[]> = {
     { image: foodThumb5, restaurantName: "Cafe Apartment", description: "おしゃれな隠れ家カフェ", rating: 4.3, price: "¥600〜" },
     { image: foodThumb1, restaurantName: "Drip & Brew", description: "スペシャルティコーヒー専門", rating: 4.6, price: "¥500〜" },
   ],
+  "koshitsu": [
+    { image: foodThumb2, restaurantName: "個室ダイニング 雅", description: "完全個室でプライベートな食事を", rating: 4.7, price: "¥3,000〜" },
+    { image: foodThumb5, restaurantName: "隠れ家 和", description: "落ち着いた個室空間で和食を堪能", rating: 4.5, price: "¥4,000〜" },
+    { image: foodThumb3, restaurantName: "Private Room Bar", description: "個室完備のダイニングバー", rating: 4.4, price: "¥2,500〜" },
+  ],
   // Fallback for legacy location IDs
   "lethanhtôn": [
     { image: foodThumb1, restaurantName: "Goroichi", description: "本格炭火焼き鳥と日本酒が楽しめる人気店", rating: 4.8, price: "¥2,000〜" },
