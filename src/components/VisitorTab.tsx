@@ -522,16 +522,20 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           {/* ===== GENRE RECOMMENDATION CIRCLES ===== */}
           <div className="px-3 mt-3">
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
-              {[
-                { id: "yakitori", label: "焼き鳥", emoji: "🍗" },
-                { id: "pho", label: "Pho", emoji: "🍜" },
-                { id: "comtam", label: "Com tam", emoji: "🍚" },
-                { id: "bar", label: "Bar", emoji: "🍸" },
-                { id: "american", label: "American", emoji: "🍔" },
-                { id: "sushi", label: "寿司", emoji: "🍣" },
-                { id: "ramen", label: "ラーメン", emoji: "🍜" },
-                { id: "cafe", label: "カフェ", emoji: "☕" },
-              ].map(genre => (
+              {/* 個室 (private room) button */}
+              <button
+                onClick={() => setStoryLocation({ id: "koshitsu", label: "個室" })}
+                className="flex flex-col items-center gap-1.5 shrink-0"
+              >
+                <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(330, 80%, 55%), hsl(45, 100%, 50%), hsl(280, 80%, 55%))", padding: "2.5px" }}>
+                  <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
+                    🚪
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>個室</span>
+              </button>
+              {/* Genre circles from DB */}
+              {genreCircles.map(genre => (
                 <button key={genre.id} onClick={() => setStoryLocation({ id: genre.id, label: genre.label })} className="flex flex-col items-center gap-1.5 shrink-0">
                   <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(330, 80%, 55%), hsl(45, 100%, 50%), hsl(280, 80%, 55%))", padding: "2.5px" }}>
                     <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
