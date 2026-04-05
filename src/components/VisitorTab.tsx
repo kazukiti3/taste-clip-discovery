@@ -405,17 +405,14 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         genreSet.set(s.genre, emojiMap[s.genre] || "🍽️");
       }
     });
-    if (genreSet.size === 0) {
-      return [
-        { id: "yakitori", label: "焼き鳥", emoji: "🍗" },
-        { id: "pho", label: "Pho", emoji: "🍜" },
-        { id: "comtam", label: "Com tam", emoji: "🍚" },
-        { id: "bar", label: "Bar", emoji: "🍸" },
-        { id: "american", label: "American", emoji: "🍔" },
-        { id: "sushi", label: "寿司", emoji: "🍣" },
-        { id: "ramen", label: "ラーメン", emoji: "🍜" },
-        { id: "cafe", label: "カフェ", emoji: "☕" },
-      ];
+    // Always include these default genres even if not in DB
+    const defaultGenres: [string, string][] = [
+      ["焼き鳥", "🍗"], ["Pho", "🍜"], ["Com Tam", "🍚"], ["Bún Bò", "🍜"],
+      ["Bánh Mì", "🥖"], ["Bar", "🍸"], ["寿司", "🍣"], ["ラーメン", "🍜"],
+      ["カフェ", "☕"], ["焼肉", "🥩"], ["居酒屋", "🍶"],
+    ];
+    for (const [name, emoji] of defaultGenres) {
+      if (!genreSet.has(name)) genreSet.set(name, emoji);
     }
     return Array.from(genreSet.entries()).map(([genre, emoji]) => ({
       id: genre.toLowerCase().replace(/\s+/g, ""),
