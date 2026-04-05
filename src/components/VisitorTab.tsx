@@ -551,8 +551,39 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </div>
           )}
 
-          {/* ===== GENRE RECOMMENDATION CIRCLES ===== */}
+          {/* ===== AREA SELECTOR + GENRE RECOMMENDATION CIRCLES ===== */}
           <div className="px-3 mt-3">
+            {/* Area selector */}
+            <div className="flex items-center gap-1.5 mb-2 overflow-x-auto no-scrollbar">
+              <button
+                onClick={() => setSelectedParent("")}
+                className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold transition-all"
+                style={{
+                  background: !selectedParent ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                  color: !selectedParent ? "hsl(0, 0%, 7%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
+                  border: `1px solid ${!selectedParent ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                }}
+              >
+                All Areas
+              </button>
+              {areaTree.map(area => {
+                const isActive = selectedParent === area.id;
+                return (
+                  <button
+                    key={area.id}
+                    onClick={() => handleParentClick(area.id)}
+                    className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold transition-all"
+                    style={{
+                      background: isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                      color: isActive ? "hsl(0, 0%, 7%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
+                      border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                    }}
+                  >
+                    {area.label}
+                  </button>
+                );
+              })}
+            </div>
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
               {/* 個室 (private room) button */}
               <button
