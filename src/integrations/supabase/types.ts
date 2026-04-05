@@ -27,6 +27,12 @@ export type Database = {
           source_type: string | null
           status: string | null
           uploaded_at: string | null
+          vision_analyzed_at: string | null
+          vision_error_message: string | null
+          vision_has_person: boolean | null
+          vision_person_count: number | null
+          vision_result_json: Json | null
+          vision_status: string | null
         }
         Insert: {
           captured_at: string
@@ -40,6 +46,12 @@ export type Database = {
           source_type?: string | null
           status?: string | null
           uploaded_at?: string | null
+          vision_analyzed_at?: string | null
+          vision_error_message?: string | null
+          vision_has_person?: boolean | null
+          vision_person_count?: number | null
+          vision_result_json?: Json | null
+          vision_status?: string | null
         }
         Update: {
           captured_at?: string
@@ -53,6 +65,12 @@ export type Database = {
           source_type?: string | null
           status?: string | null
           uploaded_at?: string | null
+          vision_analyzed_at?: string | null
+          vision_error_message?: string | null
+          vision_has_person?: boolean | null
+          vision_person_count?: number | null
+          vision_result_json?: Json | null
+          vision_status?: string | null
         }
         Relationships: [
           {
