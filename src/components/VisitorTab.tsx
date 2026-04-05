@@ -405,17 +405,14 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         genreSet.set(s.genre, emojiMap[s.genre] || "🍽️");
       }
     });
-    if (genreSet.size === 0) {
-      return [
-        { id: "yakitori", label: "焼き鳥", emoji: "🍗" },
-        { id: "pho", label: "Pho", emoji: "🍜" },
-        { id: "comtam", label: "Com tam", emoji: "🍚" },
-        { id: "bar", label: "Bar", emoji: "🍸" },
-        { id: "american", label: "American", emoji: "🍔" },
-        { id: "sushi", label: "寿司", emoji: "🍣" },
-        { id: "ramen", label: "ラーメン", emoji: "🍜" },
-        { id: "cafe", label: "カフェ", emoji: "☕" },
-      ];
+    // Always include these default genres even if not in DB
+    const defaultGenres: [string, string][] = [
+      ["焼き鳥", "🍗"], ["Pho", "🍜"], ["Com Tam", "🍚"], ["Bún Bò", "🍜"],
+      ["Bánh Mì", "🥖"], ["Bar", "🍸"], ["寿司", "🍣"], ["ラーメン", "🍜"],
+      ["カフェ", "☕"], ["焼肉", "🥩"], ["居酒屋", "🍶"],
+    ];
+    for (const [name, emoji] of defaultGenres) {
+      if (!genreSet.has(name)) genreSet.set(name, emoji);
     }
     return Array.from(genreSet.entries()).map(([genre, emoji]) => ({
       id: genre.toLowerCase().replace(/\s+/g, ""),
@@ -554,8 +551,39 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </div>
           )}
 
-          {/* ===== GENRE RECOMMENDATION CIRCLES ===== */}
+          {/* ===== AREA SELECTOR + GENRE RECOMMENDATION CIRCLES ===== */}
           <div className="px-3 mt-3">
+            {/* Area selector */}
+            <div className="flex items-center gap-1.5 mb-2 overflow-x-auto no-scrollbar">
+              <button
+                onClick={() => setSelectedParent("")}
+                className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold transition-all"
+                style={{
+                  background: !selectedParent ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                  color: !selectedParent ? "hsl(0, 0%, 7%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
+                  border: `1px solid ${!selectedParent ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                }}
+              >
+                All Areas
+              </button>
+              {areaTree.map(area => {
+                const isActive = selectedParent === area.id;
+                return (
+                  <button
+                    key={area.id}
+                    onClick={() => handleParentClick(area.id)}
+                    className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold transition-all"
+                    style={{
+                      background: isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                      color: isActive ? "hsl(0, 0%, 7%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
+                      border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                    }}
+                  >
+                    {area.label}
+                  </button>
+                );
+              })}
+            </div>
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
               {/* 個室 (private room) button */}
               <button
@@ -872,14 +900,14 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               <h3 className="text-base font-black text-white">レストランを検索</h3>
               <button onClick={() => setSearchOpen(false)} className="text-white/50 text-sm font-bold">✕</button>
             </div>
-            <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={{ background: "hsla(0, 0%, 100%, 0.08)", border: "1px solid hsla(0, 0%, 100%, 0.12)" }}>
-              <Search className="w-4 h-4" style={{ color: "hsla(0, 0%, 100%, 0.4)" }} />
+            <div className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "hsla(0, 0%, 100%, 0.08)", border: "1px solid hsla(0, 0%, 100%, 0.12)" }}>
+              <Search className="w-3.5 h-3.5 shrink-0" style={{ color: "hsla(0, 0%, 100%, 0.4)" }} />
               <input
                 type="text"
                 placeholder="店名、ジャンル、キーワード..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+                className="flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/40"
                 autoFocus
               />
             </div>
