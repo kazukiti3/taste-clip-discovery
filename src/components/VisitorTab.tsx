@@ -880,6 +880,8 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         onOpenChange={(open) => { if (!open) setStoryLocation(null); }}
         locationId={storyLocation?.id || "yakitori"}
         locationLabel={storyLocation?.label || ""}
+        shops={shops || []}
+        selectedArea={selectedParent || ""}
         onRestaurantClick={(name) => {
           const match = allShops.find(s => s.name === name);
           if (match) handleThumbnailClick(match);
