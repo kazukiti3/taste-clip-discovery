@@ -46,6 +46,7 @@ const AutoCapturePanel = ({ storeId, storeName }: AutoCapturePanelProps) => {
     onCapture: doCapture,
     isCameraOn: cameraStatus === "on",
   });
+  const currentIntervalMs = 600 * 1000;
 
   // Request wake lock when auto capture starts
   useEffect(() => {
