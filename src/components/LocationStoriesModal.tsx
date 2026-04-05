@@ -73,7 +73,7 @@ const storiesByLocation: Record<string, StorySlide[]> = {
   ],
 };
 
-const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel }: LocationStoriesModalProps) => {
+const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, onRestaurantClick }: LocationStoriesModalProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
