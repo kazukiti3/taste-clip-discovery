@@ -900,14 +900,14 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               <h3 className="text-base font-black text-white">レストランを検索</h3>
               <button onClick={() => setSearchOpen(false)} className="text-white/50 text-sm font-bold">✕</button>
             </div>
-            <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={{ background: "hsla(0, 0%, 100%, 0.08)", border: "1px solid hsla(0, 0%, 100%, 0.12)" }}>
-              <Search className="w-4 h-4" style={{ color: "hsla(0, 0%, 100%, 0.4)" }} />
+            <div className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "hsla(0, 0%, 100%, 0.08)", border: "1px solid hsla(0, 0%, 100%, 0.12)" }}>
+              <Search className="w-3.5 h-3.5 shrink-0" style={{ color: "hsla(0, 0%, 100%, 0.4)" }} />
               <input
                 type="text"
                 placeholder="店名、ジャンル、キーワード..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+                className="flex-1 bg-transparent text-xs text-white outline-none placeholder:text-white/40"
                 autoFocus
               />
             </div>
