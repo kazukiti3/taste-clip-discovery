@@ -31,7 +31,7 @@ export function useReviews(shopId: string | undefined) {
 export function useAddReview() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (review: { shop_id: string; reviewer_name: string; rating: number; comment: string }) => {
+    mutationFn: async (review: { shop_id: string; reviewer_name: string; rating: number; comment: string; photo_url?: string | null }) => {
       const { data, error } = await supabase
         .from("reviews" as any)
         .insert(review as any)
@@ -39,6 +39,23 @@ export function useAddReview() {
         .single();
       if (error) throw error;
       return data;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["reviews", variables.shop_id] });
+    },
+  });
+}
+
+export function useDeleteReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, shop_id }: { id: string; shop_id: string }) => {
+      const { error } = await supabase
+        .from("reviews" as any)
+        .delete()
+        .eq("id", id);
+      if (error) throw error;
+      return { id, shop_id };
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["reviews", variables.shop_id] });
