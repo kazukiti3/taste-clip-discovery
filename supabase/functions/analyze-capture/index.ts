@@ -39,8 +39,8 @@ Deno.serve(async (req) => {
             {
               image: { source: { imageUri: imageUrl } },
               features: [
-                { type: "PERSON_DETECTION", maxResults: 20 },
                 { type: "OBJECT_LOCALIZATION", maxResults: 20 },
+                { type: "FACE_DETECTION", maxResults: 20 },
               ],
             },
           ],
@@ -56,12 +56,13 @@ Deno.serve(async (req) => {
     const visionData = await visionRes.json();
     const response = visionData.responses?.[0] || {};
 
-    // Count persons from localizedObjectAnnotations
+    // Count persons from object localization and face detection
     const objects = response.localizedObjectAnnotations || [];
     const personObjects = objects.filter(
       (o: any) => o.name === "Person" || o.name === "人"
     );
-    const personCount = personObjects.length;
+    const faceCount = (response.faceAnnotations || []).length;
+    const personCount = Math.max(personObjects.length, faceCount);
     const hasPerson = personCount > 0;
 
     // Update capture row
