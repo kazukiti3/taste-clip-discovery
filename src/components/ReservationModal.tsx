@@ -218,6 +218,30 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     }
   }, [open, shopId, fetchData]);
 
+  // Real-time subscription for reservation changes (e.g. restaurant-side bookings)
+  useEffect(() => {
+    if (!open || !shopId) return;
+    const channel = supabase
+      .channel(`reservations-${shopId}-${reservationDate}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "reservations",
+          filter: `shop_id=eq.${shopId}`,
+        },
+        () => {
+          fetchData();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [open, shopId, reservationDate, fetchData]);
+
   // Build layout from DB seats + reservations
   const layout = useMemo((): TableData[] => {
     if (dbSeats.length === 0) return [];
