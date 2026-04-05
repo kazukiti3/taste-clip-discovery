@@ -896,13 +896,14 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       />
 
       {/* ===== SEARCH MODAL ===== */}
-      {searchOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center" onClick={() => setSearchOpen(false)}>
-          <div className="absolute inset-0" style={{ background: "hsla(0, 0%, 0%, 0.5)" }} />
-          <div className="relative w-full max-w-[500px] rounded-t-2xl p-5 pb-8 animate-in slide-in-from-bottom" style={{ background: "hsl(0, 0%, 10%)", maxHeight: "80vh", overflowY: "auto" }} onClick={e => e.stopPropagation()}>
+      <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+        <DialogContent className="max-w-md p-0 gap-0 rounded-2xl border-none overflow-hidden [&>button]:hidden" style={{ background: "hsl(0, 0%, 7%)" }}>
+          <div className="flex flex-col p-5 pb-8" style={{ maxHeight: "85vh", overflowY: "auto" }}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-black text-white">レストランを検索</h3>
-              <button onClick={() => setSearchOpen(false)} className="text-white/50 text-sm font-bold">✕</button>
+              <button onClick={() => setSearchOpen(false)} className="w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "hsla(0, 0%, 100%, 0.1)" }}>
+                <span className="text-white/60 text-xs font-bold">✕</span>
+              </button>
             </div>
             <div className="flex items-center gap-2 rounded-xl px-3 py-2" style={{ background: "hsla(0, 0%, 100%, 0.08)", border: "1px solid hsla(0, 0%, 100%, 0.12)" }}>
               <Search className="w-3.5 h-3.5 shrink-0" style={{ color: "hsla(0, 0%, 100%, 0.4)" }} />
@@ -982,8 +983,8 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               </div>
             )}
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
