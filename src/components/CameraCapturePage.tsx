@@ -2,12 +2,16 @@ import { useState, useEffect, useCallback } from "react";
 import { useCameraCaptures } from "@/hooks/useCameraDevices";
 import { useCameraCapture } from "@/hooks/useCameraCapture";
 import { useDeviceIdentity } from "@/hooks/useDeviceIdentity";
+import { useRemoteDeviceConfig } from "@/hooks/useRemoteDeviceConfig";
+import { useAutoCapture } from "@/hooks/useAutoCapture";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import { uploadCameraCapture } from "@/lib/cameraUpload";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
   Camera, CameraOff, Smartphone, Tablet, MapPin, Clock, Image,
   Loader2, CheckCircle, RefreshCw, ChevronLeft, Circle, AlertTriangle, Link2,
+  Play, Square, Radio,
 } from "lucide-react";
 
 interface Props {
@@ -36,6 +40,13 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
 
   const { captures, insertCapture, refetch: refetchCaptures } = useCameraCaptures(shopId, matchedDevice?.id || null);
   const { videoRef, cameraStatus, errorMessage, startCamera, stopCamera, captureFrame } = useCameraCapture();
+  const { wakeLockStatus, requestWakeLock, releaseWakeLock } = useWakeLock();
+
+  // Remote config polling
+  const { config: remoteConfig, lastSyncAt, syncError, syncNow } = useRemoteDeviceConfig({
+    deviceId: matchedDevice?.id || null,
+    enabled: identityStatus === "recognized",
+  });
 
   const [uploadStatus, setUploadStatus] = useState<"idle" | "uploading" | "success" | "failed">("idle");
   const [lastThumbUrl, setLastThumbUrl] = useState<string | null>(null);
@@ -50,6 +61,58 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
   }, [cameraStatus, matchedDevice, captureMediaDeviceInfo]);
 
   const handleCapture = useCallback(async () => {
+    if (!matchedDevice) return;
+    const blob = captureFrame();
+    if (!blob) {
+      setLastError("Failed to capture frame");
+      return;
+    }
+    setUploadStatus("uploading");
+    setLastError(null);
+
+    const result = await uploadCameraCapture(blob, shopId, matchedDevice.id, matchedDevice.device_name);
+    if (result.error) {
+      setUploadStatus("failed");
+      setLastError(result.error);
+      return;
+    }
+
+    try {
+      await insertCapture.mutateAsync({
+        shop_id: shopId,
+        device_id: matchedDevice.id,
+        file_path: result.filePath,
+        image_url: result.imageUrl,
+        captured_at: new Date().toISOString(),
+        source_type: "auto",
+        status: "uploaded",
+      });
+      setUploadStatus("success");
+      setLastThumbUrl(result.imageUrl);
+    } catch (err: any) {
+      setUploadStatus("failed");
+      setLastError(err.message);
+    }
+  }, [matchedDevice, captureFrame, shopId, insertCapture]);
+
+  // Auto-capture with remote config
+  const { isAutoActive, nextCaptureTime, startAuto, stopAuto, currentIntervalMs } = useAutoCapture({
+    onCapture: handleCapture,
+    isCameraOn: cameraStatus === "on",
+    intervalSec: remoteConfig.captureIntervalSec,
+    remoteActive: remoteConfig.isActive,
+  });
+
+  // Wake lock management
+  useEffect(() => {
+    if (isAutoActive) {
+      requestWakeLock();
+    } else {
+      releaseWakeLock();
+    }
+  }, [isAutoActive, requestWakeLock, releaseWakeLock]);
+
+  const handleManualCapture = useCallback(async () => {
     if (!matchedDevice) return;
     const blob = captureFrame();
     if (!blob) {
@@ -240,6 +303,7 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
               <button
                 onClick={() => {
                   if (cameraStatus === "on") stopCamera();
+                  if (isAutoActive) stopAuto();
                   onBack();
                 }}
                 className="p-2 -ml-2 rounded-lg hover:bg-muted transition-colors"
@@ -312,13 +376,16 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
           <>
             <Button
               variant="destructive"
-              onClick={() => stopCamera()}
+              onClick={() => {
+                if (isAutoActive) stopAuto();
+                stopCamera();
+              }}
               className="h-16 text-base font-bold gap-2"
             >
               <CameraOff className="w-5 h-5" /> Stop
             </Button>
             <Button
-              onClick={handleCapture}
+              onClick={handleManualCapture}
               disabled={uploadStatus === "uploading"}
               className="h-16 text-base font-bold gap-2 bg-blue-600 hover:bg-blue-700 text-white"
             >
@@ -332,6 +399,30 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
           </>
         )}
       </div>
+
+      {/* Auto capture controls */}
+      {cameraStatus === "on" && (
+        <div className="grid grid-cols-2 gap-2">
+          {!isAutoActive ? (
+            <Button
+              onClick={startAuto}
+              disabled={!remoteConfig.isActive}
+              className="h-14 text-base font-bold gap-2 bg-green-600 hover:bg-green-700 text-white col-span-2"
+            >
+              <Play className="w-5 h-5" /> Auto Capture Start
+            </Button>
+          ) : (
+            <Button variant="destructive" onClick={stopAuto} className="h-14 text-base font-bold gap-2 col-span-2">
+              <Square className="w-5 h-5" /> Auto Capture Stop
+            </Button>
+          )}
+          {!remoteConfig.isActive && !isAutoActive && (
+            <p className="col-span-2 text-center text-xs text-yellow-600 font-bold">
+              ⚠ Device is remotely deactivated (is_active=false)
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Test upload button when camera is off */}
       {cameraStatus !== "on" && (
@@ -379,6 +470,56 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
         </div>
       )}
 
+      {/* ===== Remote Config Debug Panel ===== */}
+      <div className="bg-card rounded-xl border border-border p-3 space-y-1.5">
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+            <Radio className="w-3 h-3" /> Remote Config
+          </p>
+          <Button variant="ghost" size="sm" onClick={syncNow} className="h-6 px-2 text-[10px] gap-1">
+            <RefreshCw className="w-3 h-3" /> Sync Now
+          </Button>
+        </div>
+        <StatusRow label="Device" value={device.device_name} color="text-foreground" />
+        <StatusRow
+          label="Remote Active"
+          value={remoteConfig.isActive ? "ON" : "OFF"}
+          color={remoteConfig.isActive ? "text-green-600" : "text-red-500"}
+        />
+        <StatusRow
+          label="Capture Interval"
+          value={`${remoteConfig.captureIntervalSec}s`}
+          color="text-foreground"
+        />
+        <StatusRow
+          label="Timer"
+          value={isAutoActive ? `Running (${Math.round(currentIntervalMs / 1000)}s)` : "Stopped"}
+          color={isAutoActive ? "text-green-600" : "text-muted-foreground"}
+        />
+        <StatusRow
+          label="Wake Lock"
+          value={wakeLockStatus === "on" ? "ON" : wakeLockStatus === "unsupported" ? "N/A" : "OFF"}
+          color={wakeLockStatus === "on" ? "text-green-600" : "text-muted-foreground"}
+        />
+        <StatusRow
+          label="Last Sync"
+          value={lastSyncAt ? lastSyncAt.toLocaleTimeString("ja-JP") : "—"}
+          color="text-foreground"
+        />
+        {nextCaptureTime && (
+          <StatusRow
+            label="Next Capture"
+            value={nextCaptureTime.toLocaleTimeString("ja-JP")}
+            color="text-foreground"
+          />
+        )}
+        {syncError && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-2 mt-1">
+            <p className="text-[10px] text-yellow-700">Sync error: {syncError}</p>
+          </div>
+        )}
+      </div>
+
       {/* Recent uploads for this device */}
       <div className="bg-card rounded-xl border border-border p-3">
         <div className="flex items-center justify-between mb-3">
@@ -419,5 +560,12 @@ const CameraCapturePage = ({ shopId, shopName, onBack }: Props) => {
     </div>
   );
 };
+
+const StatusRow = ({ label, value, color }: { label: string; value: string; color: string }) => (
+  <div className="flex items-center justify-between py-1.5 px-3 bg-muted/50 rounded-lg">
+    <span className="text-xs font-bold text-muted-foreground">{label}</span>
+    <span className={`text-xs font-black ${color}`}>{value}</span>
+  </div>
+);
 
 export default CameraCapturePage;
