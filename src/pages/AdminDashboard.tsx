@@ -751,6 +751,11 @@ const AdminDashboard = () => {
         <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
           <CaptureGallery shopId={shopId || ""} />
         </div>
+      ) : activeTab === "submissions" ? (
+        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
+          <h2 className="text-lg font-black text-foreground mb-4">コントリビューター投稿審査</h2>
+          <AdminSubmissionReview adminUserId={userId || ""} />
+        </div>
       ) : (
       <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 ${selectedSeatId && isMobile ? "pb-48" : ""}`}>
 
