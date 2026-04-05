@@ -389,7 +389,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
     return shuffled.slice(0, 10);
   }, [allShops]);
 
-  // Build genre circles from DB genre field
+  // Build genre circles from DB genre field - only genres that have restaurants
   const genreCircles = useMemo(() => {
     if (!shops) return [];
     const emojiMap: Record<string, string> = {
@@ -405,15 +405,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         genreSet.set(s.genre, emojiMap[s.genre] || "🍽️");
       }
     });
-    // Always include these default genres even if not in DB
-    const defaultGenres: [string, string][] = [
-      ["焼き鳥", "🍗"], ["Pho", "🍜"], ["Com Tam", "🍚"], ["Bún Bò", "🍜"],
-      ["Bánh Mì", "🥖"], ["Bar", "🍸"], ["寿司", "🍣"], ["ラーメン", "🍜"],
-      ["カフェ", "☕"], ["焼肉", "🥩"], ["居酒屋", "🍶"],
-    ];
-    for (const [name, emoji] of defaultGenres) {
-      if (!genreSet.has(name)) genreSet.set(name, emoji);
-    }
     return Array.from(genreSet.entries()).map(([genre, emoji]) => ({
       id: genre.toLowerCase().replace(/\s+/g, ""),
       label: genre,
