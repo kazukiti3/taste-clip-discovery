@@ -149,6 +149,24 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
     s.name === restaurant?.name
   );
 
+  const effectiveShopId = shopData?.id || restaurant?.shopId;
+  const { data: shopPhotos } = useShopPhotos(effectiveShopId);
+  const addPhoto = useAddShopPhoto();
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !effectiveShopId) return;
+    setUploading(true);
+    try {
+      await addPhoto.mutateAsync({ shopId: effectiveShopId, file });
+    } catch {
+      // silent fail
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
+
   // Derive display values from DB or fallback
   const description = shopData?.description || "";
   const hours = shopData?.open_time && shopData?.close_time
