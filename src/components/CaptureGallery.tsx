@@ -1,17 +1,108 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useCameraDevices, useCameraCaptures } from "@/hooks/useCameraDevices";
-import { Loader2, RefreshCw, Image, Camera } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Loader2, RefreshCw, Image, Camera, ScanSearch } from "lucide-react";
+import { toast } from "sonner";
 
 interface Props {
   shopId: string;
+}
+
+interface VisionState {
+  vision_status?: string;
+  vision_has_person?: boolean;
+  vision_person_count?: number;
+  vision_error_message?: string;
 }
 
 const CaptureGallery = ({ shopId }: Props) => {
   const { devices } = useCameraDevices(shopId);
   const [filterDeviceId, setFilterDeviceId] = useState<string | null>(null);
   const { captures, isLoading, refetch } = useCameraCaptures(shopId, filterDeviceId);
+  const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
+  const [localVision, setLocalVision] = useState<Record<string, VisionState>>({});
 
   const activeDevices = devices.filter((d) => d.is_active);
+
+  const analyzeCapture = useCallback(async (captureId: string, imageUrl: string) => {
+    setProcessingIds((prev) => new Set(prev).add(captureId));
+    setLocalVision((prev) => ({
+      ...prev,
+      [captureId]: { vision_status: "processing" },
+    }));
+
+    try {
+      // Set processing status in DB
+      await supabase
+        .from("camera_captures" as any)
+        .update({ vision_status: "processing", vision_error_message: null } as any)
+        .eq("id", captureId);
+
+      const { data, error } = await supabase.functions.invoke("analyze-capture", {
+        body: { captureId, imageUrl },
+      });
+
+      if (error) throw new Error(error.message);
+
+      setLocalVision((prev) => ({
+        ...prev,
+        [captureId]: {
+          vision_status: "done",
+          vision_has_person: data.hasPerson,
+          vision_person_count: data.personCount,
+        },
+      }));
+      toast.success("解析完了");
+    } catch (err: any) {
+      setLocalVision((prev) => ({
+        ...prev,
+        [captureId]: {
+          vision_status: "error",
+          vision_error_message: err.message,
+        },
+      }));
+      toast.error("解析エラー: " + err.message);
+    } finally {
+      setProcessingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(captureId);
+        return next;
+      });
+    }
+  }, []);
+
+  const getVisionDisplay = (capture: any) => {
+    const local = localVision[capture.id];
+    const status = local?.vision_status || capture.vision_status || "pending";
+    const count = local?.vision_person_count ?? capture.vision_person_count;
+    const errorMsg = local?.vision_error_message || capture.vision_error_message;
+
+    switch (status) {
+      case "processing":
+        return <span className="text-[9px] text-yellow-500 font-bold">解析中...</span>;
+      case "done":
+        return (
+          <span className={`text-[9px] font-bold ${count > 0 ? "text-green-500" : "text-muted-foreground"}`}>
+            人: {count}名
+          </span>
+        );
+      case "error":
+        return (
+          <span className="text-[9px] text-red-500 font-bold" title={errorMsg}>
+            解析エラー
+          </span>
+        );
+      default:
+        return <span className="text-[9px] text-muted-foreground">未解析</span>;
+    }
+  };
+
+  const getButtonLabel = (capture: any) => {
+    const local = localVision[capture.id];
+    const status = local?.vision_status || capture.vision_status || "pending";
+    if (status === "done" || status === "error") return "再解析";
+    return "解析";
+  };
 
   return (
     <div className="space-y-4">
@@ -62,8 +153,9 @@ const CaptureGallery = ({ shopId }: Props) => {
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {captures.map((c) => {
+          {captures.map((c: any) => {
             const device = devices.find((d) => d.id === c.device_id);
+            const isProcessing = processingIds.has(c.id);
             return (
               <div key={c.id} className="bg-card rounded-xl border border-border overflow-hidden">
                 <div className="aspect-video bg-muted relative">
@@ -74,7 +166,7 @@ const CaptureGallery = ({ shopId }: Props) => {
                     {c.status}
                   </span>
                 </div>
-                <div className="p-2">
+                <div className="p-2 space-y-1">
                   <p className="text-[10px] font-bold text-foreground truncate">
                     {device?.device_name || "Unknown"}
                   </p>
@@ -82,6 +174,30 @@ const CaptureGallery = ({ shopId }: Props) => {
                     {new Date(c.captured_at).toLocaleString("ja-JP")}
                   </p>
                   <p className="text-[9px] text-muted-foreground capitalize">{c.source_type}</p>
+                  
+                  {/* Vision result */}
+                  <div className="pt-0.5">
+                    {getVisionDisplay(c)}
+                  </div>
+
+                  {/* Analyze button */}
+                  <button
+                    onClick={() => analyzeCapture(c.id, c.image_url)}
+                    disabled={isProcessing}
+                    className="w-full mt-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[10px] font-bold bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 transition-all"
+                  >
+                    {isProcessing ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        解析中...
+                      </>
+                    ) : (
+                      <>
+                        <ScanSearch className="w-3 h-3" />
+                        {getButtonLabel(c)}
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             );
