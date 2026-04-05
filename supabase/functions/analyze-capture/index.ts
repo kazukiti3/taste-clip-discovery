@@ -39,8 +39,8 @@ Deno.serve(async (req) => {
             {
               image: { source: { imageUri: imageUrl } },
               features: [
-                { type: "PERSON_DETECTION", maxResults: 20 },
                 { type: "OBJECT_LOCALIZATION", maxResults: 20 },
+                { type: "FACE_DETECTION", maxResults: 20 },
               ],
             },
           ],
