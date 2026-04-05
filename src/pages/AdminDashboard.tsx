@@ -142,7 +142,7 @@ const AdminDashboard = () => {
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getJSTMinutes);
-  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "gallery">("seats");
+  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "gallery" | "submissions">("seats");
   const [availableShops, setAvailableShops] = useState<{ id: string; name: string }[]>([]);
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
