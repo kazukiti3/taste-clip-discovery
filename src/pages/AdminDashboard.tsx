@@ -688,6 +688,7 @@ const AdminDashboard = () => {
             { id: "capture" as const, label: "Camera", icon: Camera },
             { id: "devices" as const, label: "Devices", icon: Smartphone },
             { id: "gallery" as const, label: "Gallery", icon: Image },
+            { id: "submissions" as const, label: "投稿審査", icon: FileText },
           ]).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
