@@ -268,6 +268,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [storyLocation, setStoryLocation] = useState<{ id: string; label: string } | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeOptions, setActiveOptions] = useState<Set<string>>(new Set());
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -326,11 +327,31 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
     );
 
     const filterIds = mealMode === "lunch" ? lunchShopIds : dinnerShopIds;
-    return base.map(ranking => ({
+    let filtered = base.map(ranking => ({
       ...ranking,
       restaurants: ranking.restaurants.filter(r => !r.shopId || filterIds.has(r.shopId)),
     }));
-  }, [rankingGroups, selectedChild, mealMode, shops]);
+
+    // Apply options filter
+    if (activeOptions.size > 0 && shops) {
+      const shopMap = new Map(shops.map(s => [s.id, s]));
+      filtered = filtered.map(ranking => ({
+        ...ranking,
+        restaurants: ranking.restaurants.filter(r => {
+          if (!r.shopId) return true;
+          const s = shopMap.get(r.shopId);
+          if (!s) return true;
+          if (activeOptions.has("個室") && !s.has_private_room) return false;
+          if (activeOptions.has("1人") && s.total_seats != null && s.total_seats > 20) return false;
+          if (activeOptions.has("会食") && !s.has_private_room && (s.total_seats == null || s.total_seats < 10)) return false;
+          if (activeOptions.has("家族") && !s.is_family_friendly) return false;
+          return true;
+        }),
+      }));
+    }
+
+    return filtered;
+  }, [rankingGroups, selectedChild, mealMode, shops, activeOptions]);
 
   const isLunchMode = mealMode === "lunch";
 
@@ -390,17 +411,33 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   }, [allShops]);
 
   // Build genre circles from DB genre field - only genres that have restaurants
+  // Also apply activeOptions filter
   const genreCircles = useMemo(() => {
     if (!shops) return [];
     const emojiMap: Record<string, string> = {
       "焼き鳥": "🍗", "焼肉": "🥩", "寿司": "🍣", "居酒屋": "🍶",
       "ベトナム料理": "🇻🇳", "ラーメン": "🍜", "うどん": "🍜", "カレー": "🍛",
       "カフェ": "☕", "バー": "🍸", "海鮮": "🐟", "鉄板焼き": "🔥",
-      "フォー": "🍜", "バインミー": "🥖", "Pho": "🍜", "Com tam": "🍚",
+      "フォー": "🍜", "バインミー": "🥖", "Pho": "🍜", "Phở": "🍜",
+      "Cơm Tấm": "🍚", "Com tam": "🍚", "Cafe": "☕", "Bánh Mì": "🥖",
+      "Bánh Xèo": "🥞", "BBQ": "🔥", "和食": "🇯🇵",
       "Bar": "🍸", "American": "🍔",
     };
+
+    // Filter shops by active options
+    let filteredShops = shops;
+    if (activeOptions.size > 0) {
+      filteredShops = shops.filter(s => {
+        if (activeOptions.has("個室") && !s.has_private_room) return false;
+        if (activeOptions.has("1人") && s.total_seats != null && s.total_seats > 20) return false; // small / solo-friendly
+        if (activeOptions.has("会食") && !s.has_private_room && (s.total_seats == null || s.total_seats < 10)) return false;
+        if (activeOptions.has("家族") && !s.is_family_friendly) return false;
+        return true;
+      });
+    }
+
     const genreSet = new Map<string, string>();
-    shops.forEach(s => {
+    filteredShops.forEach(s => {
       if (s.genre && !genreSet.has(s.genre)) {
         genreSet.set(s.genre, emojiMap[s.genre] || "🍽️");
       }
@@ -410,7 +447,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       label: genre,
       emoji,
     }));
-  }, [shops]);
+  }, [shops, activeOptions]);
 
   if (isLoading) {
     return (
@@ -571,6 +608,40 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                     }}
                   >
                     {area.label}
+                  </button>
+                );
+              })}
+            </div>
+            {/* Options filter row */}
+            <div className="flex items-center gap-1.5 mb-2 overflow-x-auto no-scrollbar">
+              <span className="text-[10px] font-bold shrink-0" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.4)" : "hsla(0, 0%, 100%, 0.4)" }}>Options</span>
+              {[
+                { key: "個室", emoji: "🚪" },
+                { key: "1人", emoji: "🧑" },
+                { key: "会食", emoji: "🍻" },
+                { key: "家族", emoji: "👨‍👩‍👧‍👦" },
+              ].map(opt => {
+                const isActive = activeOptions.has(opt.key);
+                return (
+                  <button
+                    key={opt.key}
+                    onClick={() => {
+                      setActiveOptions(prev => {
+                        const next = new Set(prev);
+                        if (next.has(opt.key)) next.delete(opt.key);
+                        else next.add(opt.key);
+                        return next;
+                      });
+                    }}
+                    className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold transition-all flex items-center gap-1"
+                    style={{
+                      background: isActive ? "hsla(45, 100%, 50%, 0.2)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
+                      color: isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
+                      border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                    }}
+                  >
+                    <span>{opt.emoji}</span>
+                    {opt.key}
                   </button>
                 );
               })}
