@@ -391,17 +391,33 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   }, [allShops]);
 
   // Build genre circles from DB genre field - only genres that have restaurants
+  // Also apply activeOptions filter
   const genreCircles = useMemo(() => {
     if (!shops) return [];
     const emojiMap: Record<string, string> = {
       "焼き鳥": "🍗", "焼肉": "🥩", "寿司": "🍣", "居酒屋": "🍶",
       "ベトナム料理": "🇻🇳", "ラーメン": "🍜", "うどん": "🍜", "カレー": "🍛",
       "カフェ": "☕", "バー": "🍸", "海鮮": "🐟", "鉄板焼き": "🔥",
-      "フォー": "🍜", "バインミー": "🥖", "Pho": "🍜", "Com tam": "🍚",
+      "フォー": "🍜", "バインミー": "🥖", "Pho": "🍜", "Phở": "🍜",
+      "Cơm Tấm": "🍚", "Com tam": "🍚", "Cafe": "☕", "Bánh Mì": "🥖",
+      "Bánh Xèo": "🥞", "BBQ": "🔥", "和食": "🇯🇵",
       "Bar": "🍸", "American": "🍔",
     };
+
+    // Filter shops by active options
+    let filteredShops = shops;
+    if (activeOptions.size > 0) {
+      filteredShops = shops.filter(s => {
+        if (activeOptions.has("個室") && !s.has_private_room) return false;
+        if (activeOptions.has("1人") && s.total_seats != null && s.total_seats > 20) return false; // small / solo-friendly
+        if (activeOptions.has("会食") && !s.has_private_room && (s.total_seats == null || s.total_seats < 10)) return false;
+        if (activeOptions.has("家族") && !s.is_family_friendly) return false;
+        return true;
+      });
+    }
+
     const genreSet = new Map<string, string>();
-    shops.forEach(s => {
+    filteredShops.forEach(s => {
       if (s.genre && !genreSet.has(s.genre)) {
         genreSet.set(s.genre, emojiMap[s.genre] || "🍽️");
       }
@@ -411,7 +427,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       label: genre,
       emoji,
     }));
-  }, [shops]);
+  }, [shops, activeOptions]);
 
   if (isLoading) {
     return (
