@@ -13,6 +13,7 @@ interface QuickReservationModalProps {
 const LOCATIONS = [
   { id: "letanton", label: "Lê Thánh Tôn", description: "Japanese Town エリア", area: "Lê Thánh Tôn" },
   { id: "phamvietchanh", label: "Phạm Viết Chánh", description: "Street Food エリア", area: "Phạm Viết Chánh" },
+  { id: "benthanh", label: "Bến Thành", description: "Market エリア", area: "Bến Thành" },
 ];
 
 const PARTY_SIZES = [1, 2, 3, 4];
@@ -119,7 +120,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                   <MapPin className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
                   <span className="text-sm font-bold text-white">ロケーション</span>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {LOCATIONS.map(loc => {
                     const isActive = selectedLocation === loc.id;
                     return (
@@ -132,10 +133,10 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                           border: `1.5px solid ${isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.1)"}`,
                         }}
                       >
-                        <span className="text-xs font-bold" style={{ color: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.8)" }}>
+                        <span className="text-[10px] font-bold leading-tight" style={{ color: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.8)" }}>
                           {loc.label}
                         </span>
-                        <span className="text-[10px] mt-0.5" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>
+                        <span className="text-[9px] mt-0.5" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>
                           {loc.description}
                         </span>
                       </button>
@@ -144,116 +145,112 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                 </div>
               </div>
 
-              {/* Calendar + Right panel side by side */}
+              {/* Calendar */}
               <div>
                 <div className="flex items-center gap-1.5 mb-2">
                   <Clock className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
-                  <span className="text-sm font-bold text-white">日付・時間帯・人数</span>
+                  <span className="text-sm font-bold text-white">日付</span>
                 </div>
-                <div className="flex gap-2 items-start">
-                  {/* Calendar - left side */}
-                  <div
-                    ref={calendarScrollRef}
-                    className="rounded-xl overflow-hidden flex-shrink-0"
-                    style={{
-                      background: "hsl(0, 0%, 100%)",
-                      border: "1px solid hsla(0, 0%, 0%, 0.1)",
-                      maxHeight: "220px",
-                      overflowY: "auto",
-                      width: "64%",
-                    }}
-                  >
-                    <CalendarComponent
-                      mode="single"
-                      selected={selectedDate}
-                      onSelect={(date) => setSelectedDate(date)}
-                      disabled={(date) => date < today}
-                      numberOfMonths={4}
-                      className="p-0.5 pointer-events-auto origin-top-left scale-[0.85] [&_.rdp-months]:flex-col [&_.rdp-months]:space-x-0 [&_.rdp-months]:space-y-0.5 [&_.rdp-day]:text-gray-800 [&_.rdp-day]:h-6 [&_.rdp-day]:w-6 [&_.rdp-day]:text-[9px] [&_.rdp-head_cell]:text-gray-500 [&_.rdp-head_cell]:w-6 [&_.rdp-head_cell]:text-[8px] [&_.rdp-caption_label]:text-gray-900 [&_.rdp-caption_label]:font-bold [&_.rdp-caption_label]:text-[10px] [&_.rdp-nav_button]:text-gray-700 [&_.rdp-nav_button]:border-gray-300 [&_.rdp-nav_button]:h-5 [&_.rdp-nav_button]:w-5 [&_.rdp-day_selected]:!bg-amber-500 [&_.rdp-day_selected]:!text-white [&_.rdp-day_today]:bg-amber-100 [&_.rdp-day_today]:text-amber-800 [&_.rdp-row]:mt-0 [&_.rdp-cell]:h-6 [&_.rdp-cell]:w-6 [&_.rdp-table]:space-y-0 [&_.rdp-caption]:pt-0.5 [&_.rdp-month]:space-y-0.5"
-                    />
+                <div
+                  ref={calendarScrollRef}
+                  className="rounded-xl overflow-hidden"
+                  style={{
+                    background: "hsl(0, 0%, 100%)",
+                    border: "1px solid hsla(0, 0%, 0%, 0.1)",
+                    maxHeight: "220px",
+                    overflowY: "auto",
+                  }}
+                >
+                  <CalendarComponent
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => setSelectedDate(date)}
+                    disabled={(date) => date < today}
+                    numberOfMonths={4}
+                    className="p-0.5 pointer-events-auto origin-top-left scale-[0.85] [&_.rdp-months]:flex-col [&_.rdp-months]:space-x-0 [&_.rdp-months]:space-y-0.5 [&_.rdp-day]:text-gray-800 [&_.rdp-day]:h-6 [&_.rdp-day]:w-6 [&_.rdp-day]:text-[9px] [&_.rdp-head_cell]:text-gray-500 [&_.rdp-head_cell]:w-6 [&_.rdp-head_cell]:text-[8px] [&_.rdp-caption_label]:text-gray-900 [&_.rdp-caption_label]:font-bold [&_.rdp-caption_label]:text-[10px] [&_.rdp-nav_button]:text-gray-700 [&_.rdp-nav_button]:border-gray-300 [&_.rdp-nav_button]:h-5 [&_.rdp-nav_button]:w-5 [&_.rdp-day_selected]:!bg-amber-500 [&_.rdp-day_selected]:!text-white [&_.rdp-day_today]:bg-amber-100 [&_.rdp-day_today]:text-amber-800 [&_.rdp-row]:mt-0 [&_.rdp-cell]:h-6 [&_.rdp-cell]:w-6 [&_.rdp-table]:space-y-0 [&_.rdp-caption]:pt-0.5 [&_.rdp-month]:space-y-0.5"
+                  />
+                </div>
+              </div>
+
+              {/* Meal type + Party size side by side */}
+              <div className="flex gap-3">
+                {/* Meal type */}
+                <div className="flex-1">
+                  <div className="flex items-center gap-1 mb-1.5">
+                    <UtensilsCrossed className="w-3 h-3" style={{ color: "hsl(45, 100%, 50%)" }} />
+                    <span className="text-[11px] font-bold text-white">時間帯</span>
                   </div>
+                  <div className="flex flex-col gap-1.5">
+                    {([
+                      { key: "lunch" as const, label: "ランチ", Icon: Sun },
+                      { key: "dinner" as const, label: "ディナー", Icon: Moon },
+                    ]).map(({ key, label, Icon }) => {
+                      const isActive = mealType === key;
+                      return (
+                        <button
+                          key={key}
+                          onClick={() => handleMealTypeClick(key)}
+                          className="flex items-center justify-center gap-1.5 p-2 rounded-lg transition-all"
+                          style={{
+                            background: isActive ? "hsla(45, 100%, 50%, 0.15)" : "hsla(0, 0%, 100%, 0.06)",
+                            border: `1.5px solid ${isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                          }}
+                        >
+                          <Icon className="w-3.5 h-3.5" style={{ color: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.6)" }} />
+                          <span className="text-[11px] font-bold" style={{ color: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.8)" }}>
+                            {label}
+                          </span>
+                          {isActive && selectedTime && (
+                            <span className="text-[9px] ml-0.5" style={{ color: "hsl(45, 100%, 50%)" }}>
+                              {selectedTime}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                  {/* Right panel - meal type + party size + reserve button */}
-                  <div className="flex flex-col gap-2 flex-1 min-w-0">
-                    {/* Meal type */}
-                    <div>
-                      <div className="flex items-center gap-1 mb-1.5">
-                        <UtensilsCrossed className="w-3 h-3" style={{ color: "hsl(45, 100%, 50%)" }} />
-                        <span className="text-[11px] font-bold text-white">時間帯</span>
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        {([
-                          { key: "lunch" as const, label: "ランチ", Icon: Sun },
-                          { key: "dinner" as const, label: "ディナー", Icon: Moon },
-                        ]).map(({ key, label, Icon }) => {
-                          const isActive = mealType === key;
-                          return (
-                            <button
-                              key={key}
-                              onClick={() => handleMealTypeClick(key)}
-                              className="flex items-center justify-center gap-1.5 p-2 rounded-lg transition-all"
-                              style={{
-                                background: isActive ? "hsla(45, 100%, 50%, 0.15)" : "hsla(0, 0%, 100%, 0.06)",
-                                border: `1.5px solid ${isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.1)"}`,
-                              }}
-                            >
-                              <Icon className="w-3.5 h-3.5" style={{ color: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.6)" }} />
-                              <span className="text-[11px] font-bold" style={{ color: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.8)" }}>
-                                {label}
-                              </span>
-                              {isActive && selectedTime && (
-                                <span className="text-[9px] ml-0.5" style={{ color: "hsl(45, 100%, 50%)" }}>
-                                  {selectedTime}
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Party size */}
-                    <div>
-                      <div className="flex items-center gap-1 mb-1.5">
-                        <Users className="w-3 h-3" style={{ color: "hsl(45, 100%, 50%)" }} />
-                        <span className="text-[11px] font-bold text-white">人数</span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {PARTY_SIZES.map(size => {
-                          const isActive = partySize === size;
-                          return (
-                            <button
-                              key={size}
-                              onClick={() => setPartySize(size)}
-                              className="py-1.5 rounded-lg text-[11px] font-bold transition-all"
-                              style={{
-                                background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.06)",
-                                color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.7)",
-                                border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)"}`,
-                              }}
-                            >
-                              {size}名
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Reserve button */}
-                    <button
-                      onClick={handleReserveClick}
-                      className="mt-1 py-2.5 rounded-xl text-sm font-black transition-all w-full flex items-center justify-center gap-1.5"
-                      style={{
-                        background: "hsl(45, 100%, 50%)",
-                        color: "hsl(0, 0%, 7%)",
-                      }}
-                    >
-                      <CalendarDays className="w-4 h-4" />
-                      予約
-                    </button>
+                {/* Party size */}
+                <div className="flex-1">
+                  <div className="flex items-center gap-1 mb-1.5">
+                    <Users className="w-3 h-3" style={{ color: "hsl(45, 100%, 50%)" }} />
+                    <span className="text-[11px] font-bold text-white">人数</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {PARTY_SIZES.map(size => {
+                      const isActive = partySize === size;
+                      return (
+                        <button
+                          key={size}
+                          onClick={() => setPartySize(size)}
+                          className="py-1.5 rounded-lg text-[11px] font-bold transition-all"
+                          style={{
+                            background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.06)",
+                            color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.7)",
+                            border: `1px solid ${isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)"}`,
+                          }}
+                        >
+                          {size}名
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
+
+              {/* Reserve button */}
+              <button
+                onClick={handleReserveClick}
+                className="py-2.5 rounded-xl text-sm font-black transition-all w-full flex items-center justify-center gap-1.5"
+                style={{
+                  background: "hsl(45, 100%, 50%)",
+                  color: "hsl(0, 0%, 7%)",
+                }}
+              >
+                <CalendarDays className="w-4 h-4" />
+                予約
+              </button>
             </div>
           </div>
         </DialogContent>

@@ -1,0 +1,1 @@
+UPDATE public.shops SET genre = '焼き鳥', has_private_room = true WHERE id = 'b0a31bcb-9812-41ac-a742-df488811e890';
