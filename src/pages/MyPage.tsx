@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, LogOut, Diamond, Clock, Eye, Plus, MapPin, Star } from "lucide-react";
+import { Heart, LogOut, Diamond, Clock, Eye, Plus, MapPin, Star, Sparkles, Send, FileText } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -9,6 +9,7 @@ import { ShopRow } from "@/hooks/useShops";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
 import ContributorSubmissionForm from "@/components/ContributorSubmissionForm";
 import SubmissionHistory from "@/components/SubmissionHistory";
+import InviteCodeUpgrade from "@/components/InviteCodeUpgrade";
 import type { Restaurant } from "@/components/RankingStack";
 import { Button } from "@/components/ui/button";
 
@@ -37,7 +38,7 @@ function shopToRestaurant(shop: ShopRow, index: number): Restaurant {
 const MyPage = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
-  const { profile, isContributor, isAdmin, isLoading: profileLoading } = useProfile(user?.id);
+  const { profile, isContributor, isAdmin, isLoading: profileLoading, upgradeWithCode } = useProfile(user?.id);
   const { favoriteShops } = useFavorites(user?.id);
   const { history: browsingHistory, isLoading: historyLoading } = useBrowsingHistory(user?.id);
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
@@ -63,10 +64,20 @@ const MyPage = () => {
     );
   }
 
+  if (profileLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-[60vh]">
+        <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
   };
+
+  const isNormalUser = profile?.role === "normal_user";
 
   return (
     <div className="max-w-[500px] mx-auto px-3 pt-4 pb-20">
@@ -83,17 +94,18 @@ const MyPage = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-black text-white">{profile?.display_name || "ユーザー"}</h2>
-                {isContributor && (
+                {isContributor && !isAdmin && (
                   <span
                     className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
                     style={{ background: "hsla(45, 100%, 50%, 0.15)", color: "hsl(45, 100%, 50%)", border: "1px solid hsla(45, 100%, 50%, 0.3)" }}
                   >
                     <Diamond className="w-3 h-3" />
-                    Diamond Member
+                    DIAMOND
                   </span>
                 )}
                 {isAdmin && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/20 text-accent border border-accent/30">
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold" style={{ background: "hsla(280, 80%, 60%, 0.15)", color: "hsl(280, 80%, 60%)", border: "1px solid hsla(280, 80%, 60%, 0.3)" }}>
+                    <Sparkles className="w-3 h-3" />
                     Admin
                   </span>
                 )}
@@ -101,6 +113,11 @@ const MyPage = () => {
               <p className="text-[11px] mt-0.5" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>
                 {user.email}
               </p>
+              {isContributor && (
+                <p className="text-[10px] mt-0.5 font-semibold" style={{ color: "hsl(45, 100%, 50%)" }}>
+                  Diamond Member · Contributor
+                </p>
+              )}
             </div>
           </div>
           <button
@@ -117,14 +134,14 @@ const MyPage = () => {
           </button>
         </div>
 
-        {/* Contributor benefit card */}
+        {/* Diamond Member benefit card */}
         {isContributor && (
           <div
             className="rounded-xl p-3 mt-2"
             style={{ background: "hsla(45, 100%, 50%, 0.08)", border: "1px solid hsla(45, 100%, 50%, 0.15)" }}
           >
             <p className="text-[11px] font-bold" style={{ color: "hsl(45, 100%, 50%)" }}>
-              🌟 コントリビューター特典
+              💎 Diamond Member 特典
             </p>
             <p className="text-[10px] mt-1" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
               地域のレストラン情報を共有して、みんなの食体験をもっと豊かにしましょう。
@@ -132,6 +149,51 @@ const MyPage = () => {
           </div>
         )}
       </div>
+
+      {/* Diamond Member Menu - contributor only */}
+      {isContributor && (
+        <div
+          className="rounded-2xl p-4 mb-4"
+          style={{
+            background: "linear-gradient(135deg, hsla(45, 100%, 50%, 0.08) 0%, hsla(45, 80%, 40%, 0.04) 100%)",
+            border: "1px solid hsla(45, 100%, 50%, 0.2)",
+          }}
+        >
+          <h3 className="text-sm font-black flex items-center gap-2 mb-1" style={{ color: "hsl(45, 100%, 50%)" }}>
+            <Diamond className="w-4 h-4" />
+            Diamond Member Menu
+          </h3>
+          <p className="text-[10px] mb-3" style={{ color: "hsla(0, 0%, 100%, 0.45)" }}>
+            ローカルの知見でお店情報を充実させましょう
+          </p>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              onClick={() => setSubmissionFormOpen(true)}
+              className="flex-1 rounded-xl text-[11px] font-bold gap-1.5 h-10"
+              style={{ background: "hsl(45, 100%, 50%)", color: "hsl(0, 0%, 10%)" }}
+            >
+              <Send className="w-3.5 h-3.5" />
+              店舗情報を投稿する
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setActiveTab("contributor")}
+              className="flex-1 rounded-xl text-[11px] font-bold gap-1.5 h-10"
+              style={{ borderColor: "hsla(45, 100%, 50%, 0.3)", color: "hsl(45, 100%, 50%)" }}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              投稿履歴を見る
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Invite code upgrade for normal users */}
+      {isNormalUser && (
+        <InviteCodeUpgrade upgradeWithCode={upgradeWithCode} />
+      )}
 
       {/* Tab switcher */}
       <div className="flex gap-1 mb-4 p-1 rounded-xl" style={{ background: "hsla(0, 0%, 100%, 0.06)" }}>
@@ -268,13 +330,14 @@ const MyPage = () => {
         <>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-black text-white flex items-center gap-1.5">
-              <Diamond className="w-4 h-4 text-primary" />
+              <Diamond className="w-4 h-4" style={{ color: "hsl(45, 100%, 50%)" }} />
               投稿履歴
             </h3>
             <Button
               size="sm"
               onClick={() => setSubmissionFormOpen(true)}
               className="rounded-full text-[11px] font-bold gap-1.5 px-4"
+              style={{ background: "hsl(45, 100%, 50%)", color: "hsl(0, 0%, 10%)" }}
             >
               <Plus className="w-3.5 h-3.5" />
               情報を投稿

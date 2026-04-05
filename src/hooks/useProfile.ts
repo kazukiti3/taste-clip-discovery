@@ -17,24 +17,52 @@ export function useProfile(userId: string | undefined) {
   const { data: profile, isLoading, error } = useQuery({
     queryKey: ["profile", userId],
     enabled: !!userId,
+    retry: 2,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("profiles" as any)
+        .from("profiles")
         .select("*")
         .eq("id", userId!)
         .single();
-      if (error) throw error;
-      return data as unknown as Profile;
+      if (error) {
+        console.error("Profile fetch error:", error);
+        throw error;
+      }
+      return data as Profile;
     },
   });
 
   const updateProfile = useMutation({
     mutationFn: async (updates: { display_name?: string }) => {
       const { error } = await supabase
-        .from("profiles" as any)
-        .update({ ...updates, updated_at: new Date().toISOString() } as any)
+        .from("profiles")
+        .update({ ...updates, updated_at: new Date().toISOString() })
         .eq("id", userId!);
       if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["profile", userId] });
+    },
+  });
+
+  const upgradeWithCode = useMutation({
+    mutationFn: async (code: string) => {
+      const { data, error } = await supabase.rpc("upgrade_with_invite_code", {
+        _user_id: userId!,
+        _code: code.trim().toUpperCase(),
+      });
+      if (error) throw error;
+      const result = data as string;
+      if (result.startsWith("error:")) {
+        const errorType = result.replace("error:", "");
+        const messages: Record<string, string> = {
+          profile_not_found: "プロフィールが見つかりません",
+          already_contributor: "すでにコントリビューターです",
+          invalid_code: "招待コードが無効です。コードを確認してください。",
+        };
+        throw new Error(messages[errorType] || "不明なエラーが発生しました");
+      }
+      return result;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profile", userId] });
@@ -44,5 +72,5 @@ export function useProfile(userId: string | undefined) {
   const isContributor = profile?.role === "contributor" || profile?.role === "admin";
   const isAdmin = profile?.role === "admin";
 
-  return { profile, isLoading, error, updateProfile, isContributor, isAdmin };
+  return { profile, isLoading, error, updateProfile, upgradeWithCode, isContributor, isAdmin };
 }

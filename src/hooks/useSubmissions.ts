@@ -29,7 +29,7 @@ export function useMySubmissions(userId: string | undefined) {
     enabled: !!userId,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("shop_edit_submissions" as any)
+        .from("shop_edit_submissions")
         .select("*")
         .eq("submitted_by", userId!)
         .order("created_at", { ascending: false });
@@ -45,7 +45,7 @@ export function useAllSubmissions(isAdmin: boolean) {
     enabled: isAdmin,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("shop_edit_submissions" as any)
+        .from("shop_edit_submissions")
         .select("*")
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -59,7 +59,7 @@ export function useCreateSubmission() {
   return useMutation({
     mutationFn: async (submission: Omit<ShopEditSubmission, "id" | "status" | "created_at" | "reviewed_at" | "reviewed_by">) => {
       const { data, error } = await supabase
-        .from("shop_edit_submissions" as any)
+        .from("shop_edit_submissions")
         .insert(submission as any)
         .select()
         .single();
@@ -78,7 +78,7 @@ export function useUpdateSubmissionStatus() {
   return useMutation({
     mutationFn: async ({ id, status, reviewerId }: { id: string; status: string; reviewerId: string }) => {
       const { error } = await supabase
-        .from("shop_edit_submissions" as any)
+        .from("shop_edit_submissions")
         .update({
           status,
           reviewed_at: new Date().toISOString(),
