@@ -14,6 +14,7 @@ interface LocationStoriesModalProps {
   onOpenChange: (open: boolean) => void;
   locationId: string;
   locationLabel: string;
+  onRestaurantClick?: (restaurantName: string) => void;
 }
 
 interface StorySlide {
@@ -72,7 +73,7 @@ const storiesByLocation: Record<string, StorySlide[]> = {
   ],
 };
 
-const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel }: LocationStoriesModalProps) => {
+const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, onRestaurantClick }: LocationStoriesModalProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -186,8 +187,19 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel }:
           </div>
 
           {/* Restaurant info overlay */}
-          <div className="absolute bottom-0 left-0 right-0 z-20 px-5 pb-8">
-            <h3 className="text-xl font-black text-white">{current.restaurantName}</h3>
+          <div className="absolute bottom-0 left-0 right-0 z-30 px-5 pb-8">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onRestaurantClick) {
+                  onOpenChange(false);
+                  onRestaurantClick(current.restaurantName);
+                }
+              }}
+              className="text-xl font-black text-white underline underline-offset-2 decoration-white/40 hover:decoration-white transition-all text-left"
+            >
+              {current.restaurantName}
+            </button>
             <p className="text-sm mt-1" style={{ color: "hsla(0, 0%, 100%, 0.8)" }}>{current.description}</p>
             <div className="flex items-center gap-3 mt-3">
               <div className="flex items-center gap-1">
