@@ -327,11 +327,31 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
     );
 
     const filterIds = mealMode === "lunch" ? lunchShopIds : dinnerShopIds;
-    return base.map(ranking => ({
+    let filtered = base.map(ranking => ({
       ...ranking,
       restaurants: ranking.restaurants.filter(r => !r.shopId || filterIds.has(r.shopId)),
     }));
-  }, [rankingGroups, selectedChild, mealMode, shops]);
+
+    // Apply options filter
+    if (activeOptions.size > 0 && shops) {
+      const shopMap = new Map(shops.map(s => [s.id, s]));
+      filtered = filtered.map(ranking => ({
+        ...ranking,
+        restaurants: ranking.restaurants.filter(r => {
+          if (!r.shopId) return true;
+          const s = shopMap.get(r.shopId);
+          if (!s) return true;
+          if (activeOptions.has("個室") && !s.has_private_room) return false;
+          if (activeOptions.has("1人") && s.total_seats != null && s.total_seats > 20) return false;
+          if (activeOptions.has("会食") && !s.has_private_room && (s.total_seats == null || s.total_seats < 10)) return false;
+          if (activeOptions.has("家族") && !s.is_family_friendly) return false;
+          return true;
+        }),
+      }));
+    }
+
+    return filtered;
+  }, [rankingGroups, selectedChild, mealMode, shops, activeOptions]);
 
   const isLunchMode = mealMode === "lunch";
 
