@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send, Heart } from "lucide-react";
+import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send, Heart, ImagePlus } from "lucide-react";
 import { useLikes } from "@/hooks/useLikes";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -10,6 +10,7 @@ import ReservationModal from "@/components/ReservationModal";
 import GoogleInfoModal from "@/components/GoogleInfoModal";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview } from "@/hooks/useReviews";
+import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
 
 interface Restaurant {
   id: number;
