@@ -483,13 +483,13 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           <div className="px-3 mt-3">
             <h2 className="text-base font-black" style={{ color: isLunchMode ? "hsl(0, 0%, 15%)" : "hsl(0, 0%, 100%)" }}>今すぐ予約</h2>
             <div className="flex items-center gap-2 mt-2">
-              <button onClick={() => setLocationPickerOpen(true)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-black transition-all" style={{ background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)", border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}` }}>
-                <MapPin className="w-3.5 h-3.5" />
-                場所
-              </button>
               <button onClick={() => setQuickReserveOpen(true)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-black transition-all" style={{ background: isLunchMode ? "hsla(40, 100%, 50%, 0.15)" : "hsla(45, 100%, 50%, 0.15)", color: isLunchMode ? "hsl(40, 80%, 40%)" : "hsl(45, 100%, 50%)", border: `1px solid ${isLunchMode ? "hsla(40, 80%, 40%, 0.3)" : "hsla(45, 100%, 50%, 0.3)"}` }}>
-                <CalendarCheck className="w-3.5 h-3.5" />
-                日時・人数
+                <MapPin className="w-3.5 h-3.5" />
+                場所・日時・人数
+              </button>
+              <button onClick={() => setSearchOpen(true)} className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-black transition-all" style={{ background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)", border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}` }}>
+                <Search className="w-3.5 h-3.5" />
+                検索
               </button>
             </div>
           </div>
