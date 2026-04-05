@@ -1,16 +1,18 @@
 import { useState, useEffect, useRef } from "react";
-import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send, Heart, ImagePlus } from "lucide-react";
+import { X, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Send, Heart, ImagePlus, Trash2 } from "lucide-react";
 import { useLikes } from "@/hooks/useLikes";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites } from "@/hooks/useFavorites";
 import AuthModal from "@/components/AuthModal";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import ReservationModal from "@/components/ReservationModal";
 import GoogleInfoModal from "@/components/GoogleInfoModal";
 import { useShops, ShopRow } from "@/hooks/useShops";
-import { useReviews, useAddReview } from "@/hooks/useReviews";
+import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
 import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Restaurant {
   id: number;
@@ -29,20 +31,101 @@ interface RestaurantDetailModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+// Local storage key for tracking user's own reviews
+const MY_REVIEWS_KEY = "my_review_ids";
+const getMyReviewIds = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(MY_REVIEWS_KEY) || "[]"); } catch { return []; }
+};
+const addMyReviewId = (id: string) => {
+  const ids = getMyReviewIds();
+  ids.push(id);
+  localStorage.setItem(MY_REVIEWS_KEY, JSON.stringify(ids));
+};
+const removeMyReviewId = (id: string) => {
+  const ids = getMyReviewIds().filter(i => i !== id);
+  localStorage.setItem(MY_REVIEWS_KEY, JSON.stringify(ids));
+};
+
+// ===== PHOTO LIGHTBOX =====
+const PhotoLightbox = ({ imageUrl, open, onClose }: { imageUrl: string | null; open: boolean; onClose: () => void }) => {
+  if (!open || !imageUrl) return null;
+  return (
+    <Dialog open={open} onOpenChange={o => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 gap-0 rounded-xl border-none bg-black/95 flex items-center justify-center">
+        <button
+          onClick={onClose}
+          className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full flex items-center justify-center"
+          style={{ background: "hsla(0,0%,0%,0.6)", border: "1px solid hsla(0,0%,100%,0.2)" }}
+        >
+          <X className="w-5 h-5 text-white" />
+        </button>
+        <img src={imageUrl} alt="Photo" className="max-w-full max-h-[85vh] object-contain rounded-lg" />
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 // ===== REVIEWS SECTION =====
 const ReviewsSection = ({ shopId }: { shopId?: string }) => {
   const { data: reviews, isLoading } = useReviews(shopId);
   const addReview = useAddReview();
+  const deleteReview = useDeleteReview();
   const [name, setName] = useState("");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [addPhoto, setAddPhoto] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const myReviewIds = getMyReviewIds();
 
-  const handleSubmit = () => {
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoFile(file);
+    const url = URL.createObjectURL(file);
+    setPhotoPreview(url);
+  };
+
+  const handleSubmit = async () => {
     if (!shopId || !comment.trim()) return;
+    setUploading(true);
+    let photoUrl: string | null = null;
+
+    if (addPhoto && photoFile) {
+      const ext = photoFile.name.split(".").pop() || "jpg";
+      const rand = Math.random().toString(36).slice(2, 8);
+      const filePath = `reviews/${shopId}/${Date.now()}-${rand}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from("shop-photos")
+        .upload(filePath, photoFile, { contentType: photoFile.type, upsert: false });
+      if (!uploadErr) {
+        const { data: urlData } = supabase.storage.from("shop-photos").getPublicUrl(filePath);
+        photoUrl = urlData.publicUrl;
+      }
+    }
+
     addReview.mutate(
-      { shop_id: shopId, reviewer_name: name.trim() || "匿名", rating, comment: comment.trim() },
-      { onSuccess: () => { setComment(""); setName(""); setRating(5); setShowForm(false); } }
+      { shop_id: shopId, reviewer_name: name.trim() || "匿名", rating, comment: comment.trim(), photo_url: photoUrl },
+      {
+        onSuccess: (data: any) => {
+          if (data?.id) addMyReviewId(data.id);
+          setComment(""); setName(""); setRating(5); setShowForm(false);
+          setAddPhoto(false); setPhotoFile(null); setPhotoPreview(null);
+          setUploading(false);
+        },
+        onError: () => setUploading(false),
+      }
+    );
+  };
+
+  const handleDelete = (reviewId: string) => {
+    if (!shopId) return;
+    deleteReview.mutate(
+      { id: reviewId, shop_id: shopId },
+      { onSuccess: () => removeMyReviewId(reviewId) }
     );
   };
 
@@ -83,14 +166,44 @@ const ReviewsSection = ({ shopId }: { shopId?: string }) => {
             rows={3}
             maxLength={500}
           />
+
+          {/* Add photo checkbox */}
+          <div className="flex items-center justify-end gap-2">
+            <Checkbox
+              id="add-photo"
+              checked={addPhoto}
+              onCheckedChange={(checked) => {
+                setAddPhoto(!!checked);
+                if (!checked) { setPhotoFile(null); setPhotoPreview(null); }
+              }}
+            />
+            <label htmlFor="add-photo" className="text-xs text-muted-foreground cursor-pointer">写真を追加</label>
+          </div>
+
+          {addPhoto && (
+            <div className="space-y-2">
+              <button
+                onClick={() => photoInputRef.current?.click()}
+                className="w-full py-2 rounded-lg border border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
+              >
+                <ImagePlus className="w-4 h-4 inline mr-1.5" />
+                {photoFile ? photoFile.name : "写真を選択"}
+              </button>
+              <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoSelect} />
+              {photoPreview && (
+                <img src={photoPreview} alt="Preview" className="w-20 h-20 rounded-lg object-cover border border-border/50" />
+              )}
+            </div>
+          )}
+
           <Button
             onClick={handleSubmit}
-            disabled={!comment.trim() || addReview.isPending}
+            disabled={!comment.trim() || addReview.isPending || uploading}
             className="w-full py-2 rounded-lg text-xs font-bold"
             size="sm"
           >
             <Send className="w-3.5 h-3.5 mr-1.5" />
-            {addReview.isPending ? "送信中..." : "投稿する"}
+            {uploading ? "アップロード中..." : addReview.isPending ? "送信中..." : "投稿する"}
           </Button>
         </div>
       )}
@@ -106,9 +219,20 @@ const ReviewsSection = ({ shopId }: { shopId?: string }) => {
             <div key={review.id} className="p-3 rounded-xl bg-muted/30 border border-border/50">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[11px] font-bold text-foreground">{review.reviewer_name}</span>
-                <span className="text-[9px] text-muted-foreground">
-                  {new Date(review.created_at).toLocaleDateString("ja-JP")}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[9px] text-muted-foreground">
+                    {new Date(review.created_at).toLocaleDateString("ja-JP")}
+                  </span>
+                  {myReviewIds.includes(review.id) && (
+                    <button
+                      onClick={() => handleDelete(review.id)}
+                      className="text-destructive hover:text-destructive/80 transition-colors"
+                      title="削除"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="flex items-center gap-0.5 mb-1.5">
                 {[1, 2, 3, 4, 5].map(s => (
@@ -116,6 +240,9 @@ const ReviewsSection = ({ shopId }: { shopId?: string }) => {
                 ))}
               </div>
               <p className="text-[11px] text-muted-foreground leading-relaxed">{review.comment}</p>
+              {review.photo_url && (
+                <img src={review.photo_url} alt="Review photo" className="mt-2 w-20 h-20 rounded-lg object-cover border border-border/30" />
+              )}
             </div>
           ))}
         </div>
@@ -135,6 +262,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [heroMode, setHeroMode] = useState<'image' | 'video'>('image');
   const [authOpen, setAuthOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const heroTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { isLiked, toggleLike } = useLikes();
@@ -143,7 +271,6 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
 
   const { data: shops } = useShops();
 
-  // Find the matching shop from DB
   const shopData: ShopRow | undefined = shops?.find(s =>
     (restaurant?.shopId && s.id === restaurant.shopId) ||
     s.name === restaurant?.name
@@ -167,7 +294,6 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
     }
   };
 
-  // Derive display values from DB or fallback
   const description = shopData?.description || "";
   const hours = shopData?.open_time && shopData?.close_time
     ? `${shopData.open_time}〜${shopData.close_time}${shopData.last_order_time ? `（L.O. ${shopData.last_order_time}）` : ""}`
@@ -180,16 +306,13 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const rating = Number(shopData?.rating) || restaurant?.rating || 4.0;
   const area = shopData?.area || restaurant?.area || "";
 
-  // Check if this is Goroichi (autoplay video immediately)
   const isGoroichi = restaurant?.name === "Goroichi";
 
-  // Auto-cycle between image and video every 5 seconds
   useEffect(() => {
     if (!open || !restaurant) return;
     if (!heroVideo) return;
 
     if (isGoroichi) {
-      // For Goroichi, start video immediately
       setHeroMode('video');
       setHeroPlaying(true);
     } else {
@@ -214,7 +337,6 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
     <>
     <Dialog open={open} onOpenChange={(o) => { setHeroPlaying(false); setFoodPlaying(false); onOpenChange(o); }}>
       <DialogContent className="max-w-3xl max-h-[90vh] p-0 gap-0 rounded-2xl border-none overflow-hidden animate-scale-in">
-        {/* Sticky close button */}
         <button
           onClick={() => onOpenChange(false)}
           className="fixed top-3 right-3 z-[60] w-10 h-10 rounded-full flex items-center justify-center transition-colors"
@@ -244,7 +366,6 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
-          {/* Play button overlay */}
           {!heroPlaying && heroVideo && (
             <button
               onClick={() => setHeroPlaying(true)}
@@ -254,7 +375,6 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             </button>
           )}
 
-          {/* Mute toggle when playing */}
           {heroPlaying && (
             <button
               onClick={() => setHeroMuted(!heroMuted)}
@@ -292,12 +412,10 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
 
         {/* Content */}
         <div className="p-4 space-y-3">
-          {/* Description */}
           {description && (
             <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
           )}
 
-          {/* Info grid */}
           <div className="grid grid-cols-3 gap-2">
             <div className="bg-muted/50 rounded-lg p-3">
               <Clock className="w-4 h-4 mb-1 text-primary" />
@@ -316,7 +434,6 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             </div>
           </div>
 
-          {/* Like + Reservation buttons */}
           <div className="flex gap-2">
             <button
               onClick={() => {
@@ -346,7 +463,6 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             </Button>
           </div>
 
-          {/* Google info */}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -358,7 +474,6 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             Googleで詳細を見る
           </button>
 
-          {/* Food video + price */}
           <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
             <div className="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 shadow-md bg-black">
               {foodPlaying && heroVideo ? (
@@ -418,7 +533,8 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
                     key={photo.id}
                     src={photo.image_url}
                     alt="User photo"
-                    className="w-24 h-24 rounded-lg object-cover shrink-0 border border-border/30"
+                    className="w-24 h-24 rounded-lg object-cover shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
+                    onClick={() => setLightboxUrl(photo.image_url)}
                   />
                 ))}
               </div>
@@ -434,6 +550,9 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
         </div>
       </DialogContent>
     </Dialog>
+
+    {/* Photo lightbox */}
+    <PhotoLightbox imageUrl={lightboxUrl} open={!!lightboxUrl} onClose={() => setLightboxUrl(null)} />
 
     {/* Reservation modal */}
     <ReservationModal
