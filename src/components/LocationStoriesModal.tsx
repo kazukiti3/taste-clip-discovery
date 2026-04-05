@@ -25,20 +25,45 @@ interface StorySlide {
 }
 
 const storiesByLocation: Record<string, StorySlide[]> = {
+  "yakitori": [
+    { image: foodThumb1, restaurantName: "Goroichi", description: "本格炭火焼き鳥と日本酒が楽しめる人気店", rating: 4.8, price: "¥2,000〜" },
+    { image: foodThumb2, restaurantName: "Toriki", description: "備長炭で焼く絶品焼き鳥", rating: 4.6, price: "¥1,800〜" },
+    { image: foodThumb3, restaurantName: "Yakitori Ken", description: "地鶏を使ったこだわりの一本", rating: 4.5, price: "¥2,500〜" },
+  ],
+  "pho": [
+    { image: foodThumb4, restaurantName: "Pho 24", description: "ベトナム伝統のフォーを楽しめる", rating: 4.3, price: "¥800〜" },
+    { image: foodThumb5, restaurantName: "Pho Hung", description: "濃厚牛骨スープのフォー専門店", rating: 4.7, price: "¥900〜" },
+    { image: foodThumb6, restaurantName: "Pho Street", description: "本場ハノイの味を再現", rating: 4.4, price: "¥700〜" },
+  ],
+  "comtam": [
+    { image: foodThumb3, restaurantName: "Com Tam Suon", description: "サイゴン名物コムタム", rating: 4.2, price: "¥500〜" },
+    { image: foodThumb1, restaurantName: "Com Tam Ba Ghien", description: "炭火焼き豚のコムタム", rating: 4.5, price: "¥600〜" },
+  ],
+  "bar": [
+    { image: foodThumb5, restaurantName: "The Deck", description: "川沿いのルーフトップバー", rating: 4.6, price: "¥1,500〜" },
+    { image: foodThumb2, restaurantName: "Saigon Lounge", description: "クラフトカクテル専門バー", rating: 4.4, price: "¥1,200〜" },
+    { image: foodThumb6, restaurantName: "Rex Rooftop", description: "夜景が楽しめるバー", rating: 4.3, price: "¥2,000〜" },
+  ],
+  "american": [
+    { image: foodThumb4, restaurantName: "Burger Bros", description: "アメリカンクラフトバーガー", rating: 4.5, price: "¥1,200〜" },
+    { image: foodThumb1, restaurantName: "BBQ House", description: "本格スモークBBQ", rating: 4.3, price: "¥2,000〜" },
+  ],
+  "sushi": [
+    { image: foodThumb2, restaurantName: "Sushi Masa", description: "新鮮なネタを使った寿司が自慢", rating: 4.6, price: "¥3,000〜" },
+    { image: foodThumb6, restaurantName: "Omakase Zen", description: "おまかせコースの隠れ家寿司", rating: 4.8, price: "¥5,000〜" },
+  ],
+  "ramen": [
+    { image: foodThumb3, restaurantName: "Ramen Ichiban", description: "濃厚豚骨ラーメンの名店", rating: 4.5, price: "¥1,200〜" },
+    { image: foodThumb4, restaurantName: "Tsukemen Lab", description: "つけ麺専門のこだわり店", rating: 4.4, price: "¥1,000〜" },
+  ],
+  "cafe": [
+    { image: foodThumb5, restaurantName: "Cafe Apartment", description: "おしゃれな隠れ家カフェ", rating: 4.3, price: "¥600〜" },
+    { image: foodThumb1, restaurantName: "Drip & Brew", description: "スペシャルティコーヒー専門", rating: 4.6, price: "¥500〜" },
+  ],
+  // Fallback for legacy location IDs
   "lethanhtôn": [
     { image: foodThumb1, restaurantName: "Goroichi", description: "本格炭火焼き鳥と日本酒が楽しめる人気店", rating: 4.8, price: "¥2,000〜" },
     { image: foodThumb2, restaurantName: "Sushi Masa", description: "新鮮なネタを使った寿司が自慢", rating: 4.6, price: "¥3,000〜" },
-    { image: foodThumb3, restaurantName: "Ramen Ichiban", description: "濃厚豚骨ラーメンの名店", rating: 4.5, price: "¥1,200〜" },
-  ],
-  "benthanh": [
-    { image: foodThumb4, restaurantName: "Pho 24", description: "ベトナム伝統のフォーを楽しめる", rating: 4.3, price: "¥800〜" },
-    { image: foodThumb5, restaurantName: "Saigon Kitchen", description: "モダンベトナミーズダイニング", rating: 4.7, price: "¥2,500〜" },
-    { image: foodThumb6, restaurantName: "The Deck", description: "インターナショナル料理とバー", rating: 4.4, price: "¥3,500〜" },
-  ],
-  "phamvietchanh": [
-    { image: foodThumb3, restaurantName: "Banh Mi Queen", description: "バインミーの名店", rating: 4.2, price: "¥500〜" },
-    { image: foodThumb1, restaurantName: "Street Wok", description: "本場のストリートフード体験", rating: 4.1, price: "¥600〜" },
-    { image: foodThumb5, restaurantName: "Saigon Bistro", description: "ローカルに愛されるビストロ", rating: 4.5, price: "¥1,800〜" },
   ],
 };
 
