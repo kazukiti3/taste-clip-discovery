@@ -821,9 +821,49 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       <LocationStoriesModal
         open={!!storyLocation}
         onOpenChange={(open) => { if (!open) setStoryLocation(null); }}
-        locationId={storyLocation?.id || "lethanhtôn"}
+        locationId={storyLocation?.id || "yakitori"}
         locationLabel={storyLocation?.label || ""}
       />
+
+      {/* ===== SEARCH MODAL ===== */}
+      {searchOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center" onClick={() => setSearchOpen(false)}>
+          <div className="absolute inset-0" style={{ background: "hsla(0, 0%, 0%, 0.5)" }} />
+          <div className="relative w-full max-w-[500px] rounded-t-2xl p-5 pb-8 animate-in slide-in-from-bottom" style={{ background: "hsl(0, 0%, 10%)" }} onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-black text-white">レストランを検索</h3>
+              <button onClick={() => setSearchOpen(false)} className="text-white/50 text-sm font-bold">✕</button>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={{ background: "hsla(0, 0%, 100%, 0.08)", border: "1px solid hsla(0, 0%, 100%, 0.12)" }}>
+              <Search className="w-4 h-4" style={{ color: "hsla(0, 0%, 100%, 0.4)" }} />
+              <input
+                type="text"
+                placeholder="店名、ジャンル、キーワード..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+                autoFocus
+              />
+            </div>
+            {searchQuery && (
+              <div className="mt-4 flex flex-col gap-2">
+                {allShops.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()) || s.area.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 5).map((r, idx) => (
+                  <button key={r.shopId || idx} onClick={() => { setSearchOpen(false); setSearchQuery(""); handleThumbnailClick(r); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all" style={{ background: "hsla(0, 0%, 100%, 0.06)" }}>
+                    <img src={r.image} alt={r.name} className="w-10 h-10 rounded-lg object-cover" />
+                    <div className="text-left">
+                      <p className="text-sm font-bold text-white">{r.name}</p>
+                      <p className="text-[10px]" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>{r.area} · {r.price}</p>
+                    </div>
+                  </button>
+                ))}
+                {allShops.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()) || s.area.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
+                  <p className="text-center text-sm py-4" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>見つかりませんでした</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
