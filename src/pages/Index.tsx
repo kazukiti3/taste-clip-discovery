@@ -67,9 +67,10 @@ const Index = () => {
           <div className="flex items-center gap-2">
             <a
               href="/admin/login"
-              className="bg-accent text-accent-foreground px-4 py-2 rounded-full text-sm font-bold hover:opacity-90 transition-opacity flex items-center gap-1.5"
+              className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors"
+              title="店舗ログイン"
             >
-              店舗ログイン
+              <Store className="w-4.5 h-4.5 text-muted-foreground" />
             </a>
           </div>
         </div>

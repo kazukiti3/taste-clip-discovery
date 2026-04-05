@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon, Search } from "lucide-react";
 import QuickReservationModal from "@/components/QuickReservationModal";
 import LocationStoriesModal from "@/components/LocationStoriesModal";
 import { useLikes } from "@/hooks/useLikes";
@@ -266,6 +266,8 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [storyLocation, setStoryLocation] = useState<{ id: string; label: string } | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -483,13 +485,13 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           <div className="px-3 mt-3">
             <h2 className="text-base font-black" style={{ color: isLunchMode ? "hsl(0, 0%, 15%)" : "hsl(0, 0%, 100%)" }}>今すぐ予約</h2>
             <div className="flex items-center gap-2 mt-2">
-              <button onClick={() => setLocationPickerOpen(true)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-black transition-all" style={{ background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)", border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}` }}>
-                <MapPin className="w-3.5 h-3.5" />
-                場所
-              </button>
               <button onClick={() => setQuickReserveOpen(true)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-full text-xs font-black transition-all" style={{ background: isLunchMode ? "hsla(40, 100%, 50%, 0.15)" : "hsla(45, 100%, 50%, 0.15)", color: isLunchMode ? "hsl(40, 80%, 40%)" : "hsl(45, 100%, 50%)", border: `1px solid ${isLunchMode ? "hsla(40, 80%, 40%, 0.3)" : "hsla(45, 100%, 50%, 0.3)"}` }}>
-                <CalendarCheck className="w-3.5 h-3.5" />
-                日時・人数
+                <MapPin className="w-3.5 h-3.5" />
+                場所・日時・人数
+              </button>
+              <button onClick={() => setSearchOpen(true)} className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-black transition-all" style={{ background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)", border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}` }}>
+                <Search className="w-3.5 h-3.5" />
+                検索
               </button>
             </div>
           </div>
@@ -517,17 +519,26 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </div>
           )}
 
-          {/* ===== RECOMMENDATION CIRCLES ===== */}
+          {/* ===== GENRE RECOMMENDATION CIRCLES ===== */}
           <div className="px-3 mt-3">
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
-              {areaTree.map(area => (
-                <button key={area.id} onClick={() => setStoryLocation({ id: area.id, label: area.label })} className="flex flex-col items-center gap-1.5 shrink-0">
+              {[
+                { id: "yakitori", label: "焼き鳥", emoji: "🍗" },
+                { id: "pho", label: "Pho", emoji: "🍜" },
+                { id: "comtam", label: "Com tam", emoji: "🍚" },
+                { id: "bar", label: "Bar", emoji: "🍸" },
+                { id: "american", label: "American", emoji: "🍔" },
+                { id: "sushi", label: "寿司", emoji: "🍣" },
+                { id: "ramen", label: "ラーメン", emoji: "🍜" },
+                { id: "cafe", label: "カフェ", emoji: "☕" },
+              ].map(genre => (
+                <button key={genre.id} onClick={() => setStoryLocation({ id: genre.id, label: genre.label })} className="flex flex-col items-center gap-1.5 shrink-0">
                   <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(330, 80%, 55%), hsl(45, 100%, 50%), hsl(280, 80%, 55%))", padding: "2.5px" }}>
-                    <div className="w-full h-full rounded-full flex items-center justify-center" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
-                      <MapPin className="w-5 h-5" style={{ color: isLunchMode ? "hsl(0, 0%, 30%)" : "hsla(0, 0%, 100%, 0.7)" }} />
+                    <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
+                      {genre.emoji}
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>{area.label}</span>
+                  <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>{genre.label}</span>
                 </button>
               ))}
             </div>
@@ -810,9 +821,49 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       <LocationStoriesModal
         open={!!storyLocation}
         onOpenChange={(open) => { if (!open) setStoryLocation(null); }}
-        locationId={storyLocation?.id || "lethanhtôn"}
+        locationId={storyLocation?.id || "yakitori"}
         locationLabel={storyLocation?.label || ""}
       />
+
+      {/* ===== SEARCH MODAL ===== */}
+      {searchOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center" onClick={() => setSearchOpen(false)}>
+          <div className="absolute inset-0" style={{ background: "hsla(0, 0%, 0%, 0.5)" }} />
+          <div className="relative w-full max-w-[500px] rounded-t-2xl p-5 pb-8 animate-in slide-in-from-bottom" style={{ background: "hsl(0, 0%, 10%)" }} onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-black text-white">レストランを検索</h3>
+              <button onClick={() => setSearchOpen(false)} className="text-white/50 text-sm font-bold">✕</button>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl px-4 py-3" style={{ background: "hsla(0, 0%, 100%, 0.08)", border: "1px solid hsla(0, 0%, 100%, 0.12)" }}>
+              <Search className="w-4 h-4" style={{ color: "hsla(0, 0%, 100%, 0.4)" }} />
+              <input
+                type="text"
+                placeholder="店名、ジャンル、キーワード..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+                autoFocus
+              />
+            </div>
+            {searchQuery && (
+              <div className="mt-4 flex flex-col gap-2">
+                {allShops.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()) || s.area.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 5).map((r, idx) => (
+                  <button key={r.shopId || idx} onClick={() => { setSearchOpen(false); setSearchQuery(""); handleThumbnailClick(r); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all" style={{ background: "hsla(0, 0%, 100%, 0.06)" }}>
+                    <img src={r.image} alt={r.name} className="w-10 h-10 rounded-lg object-cover" />
+                    <div className="text-left">
+                      <p className="text-sm font-bold text-white">{r.name}</p>
+                      <p className="text-[10px]" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>{r.area} · {r.price}</p>
+                    </div>
+                  </button>
+                ))}
+                {allShops.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()) || s.area.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
+                  <p className="text-center text-sm py-4" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>見つかりませんでした</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

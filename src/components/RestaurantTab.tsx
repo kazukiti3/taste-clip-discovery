@@ -23,7 +23,16 @@ const RestaurantTab = () => {
   return (
     <div>
       {/* Hero */}
-      <section className="px-4 md:px-12 lg:px-20 pt-8 pb-12">
+      <section className="px-4 md:px-12 lg:px-20 pt-8 pb-12 relative">
+        <div className="absolute top-4 right-4 md:right-12 lg:right-20">
+          <a
+            href="/admin/login"
+            className="bg-success text-success-foreground px-4 py-2 rounded-full text-sm font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5"
+          >
+            <Store className="w-4 h-4" />
+            店舗ログイン
+          </a>
+        </div>
         <div className="max-w-3xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-success/10 text-success text-sm font-semibold mb-4">
             <Store className="w-4 h-4" /> 飲食店オーナー向け
