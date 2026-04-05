@@ -463,6 +463,7 @@ export type Database = {
           close_time: string | null
           created_at: string | null
           description: string | null
+          genre: string | null
           google_maps_url: string | null
           google_place_id: string | null
           has_power_outlets: boolean | null
@@ -492,6 +493,7 @@ export type Database = {
           close_time?: string | null
           created_at?: string | null
           description?: string | null
+          genre?: string | null
           google_maps_url?: string | null
           google_place_id?: string | null
           has_power_outlets?: boolean | null
@@ -521,6 +523,7 @@ export type Database = {
           close_time?: string | null
           created_at?: string | null
           description?: string | null
+          genre?: string | null
           google_maps_url?: string | null
           google_place_id?: string | null
           has_power_outlets?: boolean | null

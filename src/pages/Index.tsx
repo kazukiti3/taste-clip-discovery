@@ -82,7 +82,7 @@ const Index = () => {
           <>
             {activeTab === "visitor" && <VisitorTab onBottomTabChange={handleBottomTabChange} />}
             {activeTab === "creator" && <CreatorTab />}
-            {activeTab === "restaurant" && <RestaurantTab />}
+            {activeTab === "restaurant" && <RestaurantTab onBack={() => setActiveTab("visitor")} />}
           </>
         )}
         {bottomTab === "genre" && (

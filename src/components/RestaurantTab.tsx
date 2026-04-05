@@ -1,4 +1,4 @@
-import { Store, ArrowRight, CheckCircle, Video, Users, Globe, Send, Utensils, MapPin, Target, DollarSign, Calendar, Languages } from "lucide-react";
+import { Store, ArrowRight, CheckCircle, Video, Users, Globe, Send, Utensils, MapPin, Target, DollarSign, Calendar, Languages, ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
 const videoStyles = [
@@ -17,14 +17,24 @@ const flowSteps = [
   { icon: Target, label: "集客", desc: "新しいお客様が来店" },
 ];
 
-const RestaurantTab = () => {
+const RestaurantTab = ({ onBack }: { onBack?: () => void }) => {
   const [selectedStyle, setSelectedStyle] = useState<string | null>(null);
 
   return (
     <div>
       {/* Hero */}
       <section className="px-4 md:px-12 lg:px-20 pt-8 pb-12 relative">
-        <div className="absolute top-4 right-4 md:right-12 lg:right-20">
+        <div className="absolute top-4 right-4 md:right-12 lg:right-20 flex items-center gap-2">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="px-3 py-2 rounded-full text-sm font-bold inline-flex items-center gap-1.5 transition-opacity hover:opacity-80"
+              style={{ background: "hsla(0, 0%, 100%, 0.1)", color: "hsla(0, 0%, 100%, 0.8)" }}
+            >
+              <ArrowLeft className="w-4 h-4" />
+              戻る
+            </button>
+          )}
           <a
             href="/admin/login"
             className="bg-success text-success-foreground px-4 py-2 rounded-full text-sm font-bold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5"

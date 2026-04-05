@@ -389,6 +389,41 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
     return shuffled.slice(0, 10);
   }, [allShops]);
 
+  // Build genre circles from DB genre field
+  const genreCircles = useMemo(() => {
+    if (!shops) return [];
+    const emojiMap: Record<string, string> = {
+      "焼き鳥": "🍗", "焼肉": "🥩", "寿司": "🍣", "居酒屋": "🍶",
+      "ベトナム料理": "🇻🇳", "ラーメン": "🍜", "うどん": "🍜", "カレー": "🍛",
+      "カフェ": "☕", "バー": "🍸", "海鮮": "🐟", "鉄板焼き": "🔥",
+      "フォー": "🍜", "バインミー": "🥖", "Pho": "🍜", "Com tam": "🍚",
+      "Bar": "🍸", "American": "🍔",
+    };
+    const genreSet = new Map<string, string>();
+    shops.forEach(s => {
+      if (s.genre && !genreSet.has(s.genre)) {
+        genreSet.set(s.genre, emojiMap[s.genre] || "🍽️");
+      }
+    });
+    if (genreSet.size === 0) {
+      return [
+        { id: "yakitori", label: "焼き鳥", emoji: "🍗" },
+        { id: "pho", label: "Pho", emoji: "🍜" },
+        { id: "comtam", label: "Com tam", emoji: "🍚" },
+        { id: "bar", label: "Bar", emoji: "🍸" },
+        { id: "american", label: "American", emoji: "🍔" },
+        { id: "sushi", label: "寿司", emoji: "🍣" },
+        { id: "ramen", label: "ラーメン", emoji: "🍜" },
+        { id: "cafe", label: "カフェ", emoji: "☕" },
+      ];
+    }
+    return Array.from(genreSet.entries()).map(([genre, emoji]) => ({
+      id: genre.toLowerCase().replace(/\s+/g, ""),
+      label: genre,
+      emoji,
+    }));
+  }, [shops]);
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -522,16 +557,20 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           {/* ===== GENRE RECOMMENDATION CIRCLES ===== */}
           <div className="px-3 mt-3">
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
-              {[
-                { id: "yakitori", label: "焼き鳥", emoji: "🍗" },
-                { id: "pho", label: "Pho", emoji: "🍜" },
-                { id: "comtam", label: "Com tam", emoji: "🍚" },
-                { id: "bar", label: "Bar", emoji: "🍸" },
-                { id: "american", label: "American", emoji: "🍔" },
-                { id: "sushi", label: "寿司", emoji: "🍣" },
-                { id: "ramen", label: "ラーメン", emoji: "🍜" },
-                { id: "cafe", label: "カフェ", emoji: "☕" },
-              ].map(genre => (
+              {/* 個室 (private room) button */}
+              <button
+                onClick={() => setStoryLocation({ id: "koshitsu", label: "個室" })}
+                className="flex flex-col items-center gap-1.5 shrink-0"
+              >
+                <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(330, 80%, 55%), hsl(45, 100%, 50%), hsl(280, 80%, 55%))", padding: "2.5px" }}>
+                  <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
+                    🚪
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>個室</span>
+              </button>
+              {/* Genre circles from DB */}
+              {genreCircles.map(genre => (
                 <button key={genre.id} onClick={() => setStoryLocation({ id: genre.id, label: genre.label })} className="flex flex-col items-center gap-1.5 shrink-0">
                   <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(330, 80%, 55%), hsl(45, 100%, 50%), hsl(280, 80%, 55%))", padding: "2.5px" }}>
                     <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
@@ -605,7 +644,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               </p>
             </div>
           </div>
-
 
           {/* ===== PRIMARY RANKINGS (今すぐ入れるお店, 個室あり) ===== */}
           {currentRankings
