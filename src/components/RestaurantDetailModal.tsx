@@ -391,6 +391,43 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             </div>
           </div>
 
+          {/* ===== USER PHOTOS SECTION ===== */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-foreground">写真</h3>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline disabled:opacity-50"
+              >
+                <ImagePlus className="w-3.5 h-3.5" />
+                {uploading ? "アップロード中..." : "写真を追加"}
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handlePhotoUpload}
+              />
+            </div>
+            {shopPhotos && shopPhotos.length > 0 && (
+              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                {shopPhotos.map(photo => (
+                  <img
+                    key={photo.id}
+                    src={photo.image_url}
+                    alt="User photo"
+                    className="w-24 h-24 rounded-lg object-cover shrink-0 border border-border/30"
+                  />
+                ))}
+              </div>
+            )}
+            {(!shopPhotos || shopPhotos.length === 0) && (
+              <p className="text-xs text-muted-foreground text-center py-3">まだ写真がありません。最初の写真を追加しましょう！</p>
+            )}
+          </div>
+
           {/* ===== REVIEWS SECTION ===== */}
           <ReviewsSection shopId={shopData?.id || restaurant.shopId} />
         </div>
