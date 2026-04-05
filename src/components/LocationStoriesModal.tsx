@@ -14,6 +14,7 @@ interface LocationStoriesModalProps {
   onOpenChange: (open: boolean) => void;
   locationId: string;
   locationLabel: string;
+  onRestaurantClick?: (restaurantName: string) => void;
 }
 
 interface StorySlide {
