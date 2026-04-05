@@ -23,8 +23,18 @@ export function useAuth() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signUp({ email, password });
+  const signUp = useCallback(async (email: string, password: string, options?: { displayName?: string; inviteCode?: string }) => {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          display_name: options?.displayName || "",
+          invite_code: options?.inviteCode || "",
+        },
+        emailRedirectTo: window.location.origin,
+      },
+    });
     if (error) throw error;
   }, []);
 

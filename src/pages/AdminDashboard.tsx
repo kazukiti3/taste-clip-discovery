@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import {
   Loader2, LogOut, RefreshCw, Store, Clock, Users,
   CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera, Smartphone, Image,
-  ChevronRight, Lightbulb
+  ChevronRight, Lightbulb, FileText
 } from "lucide-react";
 import CameraCapturePage from "@/components/CameraCapturePage";
 import CameraDeviceManager from "@/components/CameraDeviceManager";
 import CaptureGallery from "@/components/CaptureGallery";
 import { useIsMobile } from "@/hooks/use-mobile";
+import AdminSubmissionReview from "@/components/AdminSubmissionReview";
 
 /* ── helpers ─────────────────────────────────────── */
 
@@ -128,6 +129,7 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [shopName, setShopName] = useState("");
   const [shopId, setShopId] = useState<string | null>(null);
+  const [adminUserId, setAdminUserId] = useState<string | null>(null);
   const [seats, setSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [selectedTime, setSelectedTime] = useState<number>(() => {
@@ -141,7 +143,7 @@ const AdminDashboard = () => {
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getJSTMinutes);
-  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "gallery">("seats");
+  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "gallery" | "submissions">("seats");
   const [availableShops, setAvailableShops] = useState<{ id: string; name: string }[]>([]);
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
@@ -164,6 +166,7 @@ const AdminDashboard = () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { navigate("/admin/login"); return; }
+    setAdminUserId(user.id);
 
     const { data: adminData } = await supabase
       .from("shop_admins").select("shop_id").eq("user_id", user.id).maybeSingle();
@@ -687,6 +690,7 @@ const AdminDashboard = () => {
             { id: "capture" as const, label: "Camera", icon: Camera },
             { id: "devices" as const, label: "Devices", icon: Smartphone },
             { id: "gallery" as const, label: "Gallery", icon: Image },
+            { id: "submissions" as const, label: "投稿審査", icon: FileText },
           ]).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -748,6 +752,11 @@ const AdminDashboard = () => {
       ) : activeTab === "gallery" ? (
         <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
           <CaptureGallery shopId={shopId || ""} />
+        </div>
+      ) : activeTab === "submissions" ? (
+        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
+          <h2 className="text-lg font-black text-foreground mb-4">コントリビューター投稿審査</h2>
+          <AdminSubmissionReview adminUserId={adminUserId || ""} />
         </div>
       ) : (
       <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 ${selectedSeatId && isMobile ? "pb-48" : ""}`}>

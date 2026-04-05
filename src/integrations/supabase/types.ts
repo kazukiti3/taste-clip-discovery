@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      browsing_history: {
+        Row: {
+          id: string
+          shop_id: string
+          user_id: string
+          viewed_at: string | null
+        }
+        Insert: {
+          id?: string
+          shop_id: string
+          user_id: string
+          viewed_at?: string | null
+        }
+        Update: {
+          id?: string
+          shop_id?: string
+          user_id?: string
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "browsing_history_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       camera_captures: {
         Row: {
           captured_at: string
@@ -230,6 +259,69 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      invite_codes: {
+        Row: {
+          code: string
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          max_uses: number | null
+          role_to_grant: string
+          used_count: number
+        }
+        Insert: {
+          code: string
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          max_uses?: number | null
+          role_to_grant?: string
+          used_count?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          max_uses?: number | null
+          role_to_grant?: string
+          used_count?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string | null
+          display_name: string | null
+          email: string | null
+          id: string
+          invite_code_used: string | null
+          role: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          display_name?: string | null
+          email?: string | null
+          id: string
+          invite_code_used?: string | null
+          role?: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          display_name?: string | null
+          email?: string | null
+          id?: string
+          invite_code_used?: string | null
+          role?: string
+          updated_at?: string | null
+        }
+        Relationships: []
       }
       reservation_holds: {
         Row: {
@@ -474,6 +566,80 @@ export type Database = {
           },
         ]
       }
+      shop_edit_submissions: {
+        Row: {
+          appetizer_score: number | null
+          atmosphere_score: number | null
+          budget_max: number | null
+          budget_min: number | null
+          created_at: string | null
+          dessert_score: number | null
+          drink_score: number | null
+          genre: string | null
+          id: string
+          main_score: number | null
+          notes: string | null
+          recommended_dishes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          service_score: number | null
+          shop_id: string
+          status: string
+          submitted_by: string
+          total_satisfaction_score: number | null
+        }
+        Insert: {
+          appetizer_score?: number | null
+          atmosphere_score?: number | null
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string | null
+          dessert_score?: number | null
+          drink_score?: number | null
+          genre?: string | null
+          id?: string
+          main_score?: number | null
+          notes?: string | null
+          recommended_dishes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          service_score?: number | null
+          shop_id: string
+          status?: string
+          submitted_by: string
+          total_satisfaction_score?: number | null
+        }
+        Update: {
+          appetizer_score?: number | null
+          atmosphere_score?: number | null
+          budget_max?: number | null
+          budget_min?: number | null
+          created_at?: string | null
+          dessert_score?: number | null
+          drink_score?: number | null
+          genre?: string | null
+          id?: string
+          main_score?: number | null
+          notes?: string | null
+          recommended_dishes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          service_score?: number | null
+          shop_id?: string
+          status?: string
+          submitted_by?: string
+          total_satisfaction_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_edit_submissions_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shop_photos: {
         Row: {
           created_at: string
@@ -608,6 +774,7 @@ export type Database = {
     }
     Functions: {
       get_admin_shop_id: { Args: { _user_id: string }; Returns: string }
+      get_user_role: { Args: { _user_id: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

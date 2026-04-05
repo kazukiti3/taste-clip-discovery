@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { Heart, LogOut } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Heart, LogOut, Diamond, Clock, Eye, Plus, MapPin, Star } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useProfile } from "@/hooks/useProfile";
 import { useFavorites } from "@/hooks/useFavorites";
+import { useBrowsingHistory } from "@/hooks/useBrowsingHistory";
 import { ShopRow } from "@/hooks/useShops";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
+import ContributorSubmissionForm from "@/components/ContributorSubmissionForm";
+import SubmissionHistory from "@/components/SubmissionHistory";
 import type { Restaurant } from "@/components/RankingStack";
-import AuthModal from "@/components/AuthModal";
 import { Button } from "@/components/ui/button";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
@@ -31,10 +35,14 @@ function shopToRestaurant(shop: ShopRow, index: number): Restaurant {
 }
 
 const MyPage = () => {
+  const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { profile, isContributor, isAdmin, isLoading: profileLoading } = useProfile(user?.id);
   const { favoriteShops } = useFavorites(user?.id);
+  const { history: browsingHistory, isLoading: historyLoading } = useBrowsingHistory(user?.id);
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
-  const [authOpen, setAuthOpen] = useState(false);
+  const [submissionFormOpen, setSubmissionFormOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"favorites" | "history" | "contributor">("favorites");
 
   if (!user) {
     return (
@@ -43,86 +51,237 @@ const MyPage = () => {
         <p className="text-sm font-bold" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
           ログインしてお気に入りを保存しましょう
         </p>
-        <Button onClick={() => setAuthOpen(true)} className="font-bold rounded-full px-6">
-          ログイン / 新規登録
-        </Button>
-        <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
+        <div className="flex gap-3">
+          <Button onClick={() => navigate("/login")} className="font-bold rounded-full px-6">
+            ログイン
+          </Button>
+          <Button onClick={() => navigate("/signup")} variant="outline" className="font-bold rounded-full px-6">
+            新規登録
+          </Button>
+        </div>
       </div>
     );
   }
 
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
+
   return (
     <div className="max-w-[500px] mx-auto px-3 pt-4 pb-20">
-      {/* User info */}
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h2 className="text-base font-black text-white">マイページ</h2>
-          <p className="text-[11px] mt-0.5" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>
-            {user.email}
-          </p>
+      {/* Profile card */}
+      <div className="rounded-2xl p-4 mb-4" style={{ background: "hsla(0, 0%, 100%, 0.06)", border: "1px solid hsla(0, 0%, 100%, 0.1)" }}>
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-12 h-12 rounded-full flex items-center justify-center text-lg font-black"
+              style={{ background: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))" }}
+            >
+              {(profile?.display_name || user.email)?.[0]?.toUpperCase() || "U"}
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-black text-white">{profile?.display_name || "ユーザー"}</h2>
+                {isContributor && (
+                  <span
+                    className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
+                    style={{ background: "hsla(45, 100%, 50%, 0.15)", color: "hsl(45, 100%, 50%)", border: "1px solid hsla(45, 100%, 50%, 0.3)" }}
+                  >
+                    <Diamond className="w-3 h-3" />
+                    Diamond Member
+                  </span>
+                )}
+                {isAdmin && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/20 text-accent border border-accent/30">
+                    Admin
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] mt-0.5" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>
+                {user.email}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={handleSignOut}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors"
+            style={{
+              background: "hsla(0, 0%, 100%, 0.08)",
+              color: "hsla(0, 0%, 100%, 0.6)",
+              border: "1px solid hsla(0, 0%, 100%, 0.12)",
+            }}
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            ログアウト
+          </button>
         </div>
-        <button
-          onClick={() => signOut()}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors"
-          style={{
-            background: "hsla(0, 0%, 100%, 0.08)",
-            color: "hsla(0, 0%, 100%, 0.6)",
-            border: "1px solid hsla(0, 0%, 100%, 0.12)",
-          }}
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          ログアウト
-        </button>
+
+        {/* Contributor benefit card */}
+        {isContributor && (
+          <div
+            className="rounded-xl p-3 mt-2"
+            style={{ background: "hsla(45, 100%, 50%, 0.08)", border: "1px solid hsla(45, 100%, 50%, 0.15)" }}
+          >
+            <p className="text-[11px] font-bold" style={{ color: "hsl(45, 100%, 50%)" }}>
+              🌟 コントリビューター特典
+            </p>
+            <p className="text-[10px] mt-1" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
+              地域のレストラン情報を共有して、みんなの食体験をもっと豊かにしましょう。
+            </p>
+          </div>
+        )}
       </div>
 
-      {/* Favorites */}
-      <h3 className="text-sm font-black text-white mb-3 flex items-center gap-1.5">
-        <Heart className="w-4 h-4 fill-red-500 text-red-500" />
-        お気に入りのお店
-      </h3>
+      {/* Tab switcher */}
+      <div className="flex gap-1 mb-4 p-1 rounded-xl" style={{ background: "hsla(0, 0%, 100%, 0.06)" }}>
+        {[
+          { key: "favorites" as const, label: "お気に入り", icon: Heart },
+          { key: "history" as const, label: "閲覧履歴", icon: Eye },
+          ...(isContributor ? [{ key: "contributor" as const, label: "投稿", icon: Diamond }] : []),
+        ].map(tab => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-bold transition-all ${
+              activeTab === tab.key
+                ? "bg-primary text-primary-foreground"
+                : "text-white/50 hover:text-white/70"
+            }`}
+          >
+            <tab.icon className="w-3.5 h-3.5" />
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-      {favoriteShops.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 gap-3">
-          <Heart className="w-10 h-10" style={{ color: "hsla(0, 0%, 100%, 0.15)" }} />
-          <p className="text-sm font-bold" style={{ color: "hsla(0, 0%, 100%, 0.35)" }}>
-            お気に入りのお店はまだありません
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-2.5">
-          {favoriteShops.map((shop, idx) => {
-            const r = shopToRestaurant(shop as unknown as ShopRow, idx);
-            return (
-              <button
-                key={shop.id}
-                onClick={() => setSelectedRestaurant(r)}
-                className="flex flex-col items-start text-left transition-all"
-              >
+      {/* Favorites tab */}
+      {activeTab === "favorites" && (
+        <>
+          <h3 className="text-sm font-black text-white mb-3 flex items-center gap-1.5">
+            <Heart className="w-4 h-4 fill-red-500 text-red-500" />
+            お気に入りのお店
+          </h3>
+          {favoriteShops.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 gap-3">
+              <Heart className="w-10 h-10" style={{ color: "hsla(0, 0%, 100%, 0.15)" }} />
+              <p className="text-sm font-bold" style={{ color: "hsla(0, 0%, 100%, 0.35)" }}>
+                お気に入りのお店はまだありません
+              </p>
+              <p className="text-xs" style={{ color: "hsla(0, 0%, 100%, 0.25)" }}>
+                ハートをタップしてお気に入りに追加しましょう
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5">
+              {favoriteShops.map((shop, idx) => {
+                const r = shopToRestaurant(shop as unknown as ShopRow, idx);
+                return (
+                  <button
+                    key={shop.id}
+                    onClick={() => setSelectedRestaurant(r)}
+                    className="flex flex-col items-start text-left transition-all"
+                  >
+                    <div
+                      className="relative w-full rounded-xl overflow-hidden"
+                      style={{
+                        aspectRatio: "16/9",
+                        border: "2px solid hsla(0, 0%, 100%, 0.1)",
+                        boxShadow: "0 2px 8px hsla(0, 0%, 0%, 0.3)",
+                      }}
+                    >
+                      <img src={r.image} alt={r.name} className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
+                      <Heart className="absolute top-1.5 right-1.5 w-4 h-4 fill-red-500 text-red-500" />
+                      <div className="absolute bottom-0 left-0 right-0 px-2 pb-1.5">
+                        <p className="text-[10px] font-bold text-white leading-tight line-clamp-2">{r.name}</p>
+                        <p className="text-[8px] text-white/60 mt-0.5">{r.area}</p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* History tab */}
+      {activeTab === "history" && (
+        <>
+          <h3 className="text-sm font-black text-white mb-3 flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-primary" />
+            閲覧履歴
+          </h3>
+          {historyLoading ? (
+            <div className="flex justify-center py-8">
+              <div className="animate-spin w-5 h-5 border-2 border-primary border-t-transparent rounded-full" />
+            </div>
+          ) : browsingHistory.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 gap-3">
+              <Eye className="w-10 h-10" style={{ color: "hsla(0, 0%, 100%, 0.15)" }} />
+              <p className="text-sm font-bold" style={{ color: "hsla(0, 0%, 100%, 0.35)" }}>
+                閲覧履歴はまだありません
+              </p>
+              <p className="text-xs" style={{ color: "hsla(0, 0%, 100%, 0.25)" }}>
+                レストランを見ると履歴が保存されます
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {browsingHistory.map((item) => (
                 <div
-                  className="relative w-full rounded-xl overflow-hidden"
-                  style={{
-                    aspectRatio: "16/9",
-                    border: "2px solid hsla(0, 0%, 100%, 0.1)",
-                    boxShadow: "0 2px 8px hsla(0, 0%, 0%, 0.3)",
-                  }}
+                  key={item.id}
+                  className="flex items-center gap-3 p-2.5 rounded-xl transition-colors"
+                  style={{ background: "hsla(0, 0%, 100%, 0.04)", border: "1px solid hsla(0, 0%, 100%, 0.08)" }}
                 >
-                  <img src={r.image} alt={r.name} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-                  <Heart className="absolute top-1.5 right-1.5 w-4 h-4 fill-red-500 text-red-500" />
-                  <div className="absolute bottom-0 left-0 right-0 px-2 pb-1.5">
-                    <p className="text-[10px] font-bold text-white leading-tight line-clamp-2">{r.name}</p>
-                    <p className="text-[8px] text-white/60 mt-0.5">{r.area}</p>
+                  {item.shop?.image_url && (
+                    <img src={item.shop.image_url} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-white truncate">{item.shop?.name || "不明"}</p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      {item.shop?.area && (
+                        <span className="flex items-center gap-0.5 text-[10px] text-white/40">
+                          <MapPin className="w-3 h-3" /> {item.shop.area}
+                        </span>
+                      )}
+                      {item.shop?.rating && (
+                        <span className="flex items-center gap-0.5 text-[10px] text-white/40">
+                          <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" /> {item.shop.rating}
+                        </span>
+                      )}
+                    </div>
                   </div>
+                  <span className="text-[9px] text-white/30 shrink-0">
+                    {new Date(item.viewed_at).toLocaleDateString("ja-JP")}
+                  </span>
                 </div>
-                {shop.description && (
-                  <p className="text-[9px] mt-1 line-clamp-1 px-0.5" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>
-                    {shop.description}
-                  </p>
-                )}
-              </button>
-            );
-          })}
-        </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Contributor tab */}
+      {activeTab === "contributor" && isContributor && (
+        <>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-black text-white flex items-center gap-1.5">
+              <Diamond className="w-4 h-4 text-primary" />
+              投稿履歴
+            </h3>
+            <Button
+              size="sm"
+              onClick={() => setSubmissionFormOpen(true)}
+              className="rounded-full text-[11px] font-bold gap-1.5 px-4"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              情報を投稿
+            </Button>
+          </div>
+          <SubmissionHistory userId={user.id} />
+        </>
       )}
 
       <RestaurantDetailModal
@@ -130,6 +289,14 @@ const MyPage = () => {
         open={!!selectedRestaurant}
         onOpenChange={(open) => { if (!open) setSelectedRestaurant(null); }}
       />
+
+      {user && isContributor && (
+        <ContributorSubmissionForm
+          open={submissionFormOpen}
+          onOpenChange={setSubmissionFormOpen}
+          userId={user.id}
+        />
+      )}
     </div>
   );
 };
