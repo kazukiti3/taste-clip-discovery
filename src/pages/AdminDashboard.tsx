@@ -129,6 +129,7 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [shopName, setShopName] = useState("");
   const [shopId, setShopId] = useState<string | null>(null);
+  const [adminUserId, setAdminUserId] = useState<string | null>(null);
   const [seats, setSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [selectedTime, setSelectedTime] = useState<number>(() => {
