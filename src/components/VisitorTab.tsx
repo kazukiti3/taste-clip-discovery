@@ -266,6 +266,8 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [storyLocation, setStoryLocation] = useState<{ id: string; label: string } | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
