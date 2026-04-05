@@ -1,4 +1,4 @@
-import { Store, ArrowRight, CheckCircle, Video, Users, Globe, Send, Utensils, MapPin, Target, DollarSign, Calendar, Languages } from "lucide-react";
+import { Store, ArrowRight, CheckCircle, Video, Users, Globe, Send, Utensils, MapPin, Target, DollarSign, Calendar, Languages, ArrowLeft } from "lucide-react";
 import { useState } from "react";
 
 const videoStyles = [
