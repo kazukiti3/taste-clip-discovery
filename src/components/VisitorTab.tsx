@@ -268,6 +268,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [storyLocation, setStoryLocation] = useState<{ id: string; label: string } | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeOptions, setActiveOptions] = useState<Set<string>>(new Set());
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
