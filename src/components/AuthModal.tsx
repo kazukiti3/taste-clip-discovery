@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,13 +11,14 @@ interface AuthModalProps {
 }
 
 const AuthModal = ({ open, onOpenChange }: AuthModalProps) => {
+  const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { signIn } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,8 +30,10 @@ const AuthModal = ({ open, onOpenChange }: AuthModalProps) => {
         await signIn(email, password);
         onOpenChange(false);
       } else {
-        await signUp(email, password);
-        setSuccess("確認メールを送信しました。メールを確認してください。");
+        // Redirect to full signup page for invite code support
+        onOpenChange(false);
+        navigate("/signup");
+        return;
       }
       setEmail("");
       setPassword("");
@@ -48,28 +52,39 @@ const AuthModal = ({ open, onOpenChange }: AuthModalProps) => {
             {mode === "login" ? "ログイン" : "新規登録"}
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-3 mt-2">
-          <Input
-            type="email"
-            placeholder="メールアドレス"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            type="password"
-            placeholder="パスワード"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-          />
-          {error && <p className="text-xs text-destructive">{error}</p>}
-          {success && <p className="text-xs text-green-600">{success}</p>}
-          <Button type="submit" className="w-full font-bold" disabled={loading}>
-            {loading ? "処理中..." : mode === "login" ? "ログイン" : "登録"}
-          </Button>
-        </form>
+        {mode === "login" ? (
+          <form onSubmit={handleSubmit} className="space-y-3 mt-2">
+            <Input
+              type="email"
+              placeholder="メールアドレス"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+            <Input
+              type="password"
+              placeholder="パスワード"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={6}
+            />
+            {error && <p className="text-xs text-destructive">{error}</p>}
+            {success && <p className="text-xs text-green-600">{success}</p>}
+            <Button type="submit" className="w-full font-bold" disabled={loading}>
+              {loading ? "処理中..." : "ログイン"}
+            </Button>
+          </form>
+        ) : (
+          <div className="space-y-3 mt-2">
+            <p className="text-sm text-muted-foreground">
+              招待コード対応のため、新規登録ページへ移動します。
+            </p>
+            <Button onClick={() => { onOpenChange(false); navigate("/signup"); }} className="w-full font-bold">
+              登録ページへ
+            </Button>
+          </div>
+        )}
         <button
           onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); setSuccess(""); }}
           className="text-xs text-primary font-bold hover:underline mt-1 text-center w-full"
