@@ -56,13 +56,23 @@ Deno.serve(async (req) => {
     const visionData = await visionRes.json();
     const response = visionData.responses?.[0] || {};
 
-    // Count persons from object localization and face detection
+    // Count persons with strict filtering to reduce false positives
     const objects = response.localizedObjectAnnotations || [];
-    const personObjects = objects.filter(
-      (o: any) => o.name === "Person" || o.name === "人"
-    );
-    const faceCount = (response.faceAnnotations || []).length;
-    const personCount = Math.max(personObjects.length, faceCount);
+    const filteredPersons = objects.filter((o: any) => {
+      if (o.name !== "Person" && o.name !== "人") return false;
+      if ((o.score ?? 0) < 0.65) return false;
+      // Compute bounding box area from normalizedVertices
+      const verts = o.boundingPoly?.normalizedVertices;
+      if (verts && verts.length >= 4) {
+        const xs = verts.map((v: any) => v.x ?? 0);
+        const ys = verts.map((v: any) => v.y ?? 0);
+        const w = Math.max(...xs) - Math.min(...xs);
+        const h = Math.max(...ys) - Math.min(...ys);
+        if (w * h < 0.03) return false;
+      }
+      return true;
+    });
+    const personCount = filteredPersons.length;
     const hasPerson = personCount > 0;
 
     // Update capture row
