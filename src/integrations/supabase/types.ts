@@ -453,6 +453,41 @@ export type Database = {
           },
         ]
       }
+      shop_photos: {
+        Row: {
+          created_at: string
+          file_path: string
+          id: string
+          image_url: string
+          shop_id: string
+          uploader_name: string
+        }
+        Insert: {
+          created_at?: string
+          file_path: string
+          id?: string
+          image_url: string
+          shop_id: string
+          uploader_name?: string
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          id?: string
+          image_url?: string
+          shop_id?: string
+          uploader_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_photos_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shops: {
         Row: {
           address: string | null

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send, Heart } from "lucide-react";
+import { X, Star, MapPin, Clock, Users, ThumbsUp, Play, Volume2, VolumeX, ExternalLink, Send, Heart, ImagePlus } from "lucide-react";
 import { useLikes } from "@/hooks/useLikes";
 import { useAuth } from "@/hooks/useAuth";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -10,6 +10,7 @@ import ReservationModal from "@/components/ReservationModal";
 import GoogleInfoModal from "@/components/GoogleInfoModal";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview } from "@/hooks/useReviews";
+import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
 
 interface Restaurant {
   id: number;
@@ -133,7 +134,9 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [googleInfoOpen, setGoogleInfoOpen] = useState(false);
   const [heroMode, setHeroMode] = useState<'image' | 'video'>('image');
   const [authOpen, setAuthOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const heroTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { isLiked, toggleLike } = useLikes();
   const { user } = useAuth();
   const { isFavorited, toggleFavorite } = useFavorites(user?.id);
@@ -145,6 +148,24 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
     (restaurant?.shopId && s.id === restaurant.shopId) ||
     s.name === restaurant?.name
   );
+
+  const effectiveShopId = shopData?.id || restaurant?.shopId;
+  const { data: shopPhotos } = useShopPhotos(effectiveShopId);
+  const addPhoto = useAddShopPhoto();
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !effectiveShopId) return;
+    setUploading(true);
+    try {
+      await addPhoto.mutateAsync({ shopId: effectiveShopId, file });
+    } catch {
+      // silent fail
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
 
   // Derive display values from DB or fallback
   const description = shopData?.description || "";
@@ -368,6 +389,43 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               <p className="text-2xl font-black text-foreground">{restaurant.price}</p>
               <p className="text-xs text-muted-foreground mt-0.5">〜 平均 {avgPrice}</p>
             </div>
+          </div>
+
+          {/* ===== USER PHOTOS SECTION ===== */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-foreground">写真</h3>
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline disabled:opacity-50"
+              >
+                <ImagePlus className="w-3.5 h-3.5" />
+                {uploading ? "アップロード中..." : "写真を追加"}
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handlePhotoUpload}
+              />
+            </div>
+            {shopPhotos && shopPhotos.length > 0 && (
+              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                {shopPhotos.map(photo => (
+                  <img
+                    key={photo.id}
+                    src={photo.image_url}
+                    alt="User photo"
+                    className="w-24 h-24 rounded-lg object-cover shrink-0 border border-border/30"
+                  />
+                ))}
+              </div>
+            )}
+            {(!shopPhotos || shopPhotos.length === 0) && (
+              <p className="text-xs text-muted-foreground text-center py-3">まだ写真がありません。最初の写真を追加しましょう！</p>
+            )}
           </div>
 
           {/* ===== REVIEWS SECTION ===== */}

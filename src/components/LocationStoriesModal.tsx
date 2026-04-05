@@ -1,13 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { X, ChevronLeft, ChevronRight, MapPin, Star } from "lucide-react";
-
-import foodThumb1 from "@/assets/food-thumb-1.jpg";
-import foodThumb2 from "@/assets/food-thumb-2.jpg";
-import foodThumb3 from "@/assets/food-thumb-3.jpg";
-import foodThumb4 from "@/assets/food-thumb-4.jpg";
-import foodThumb5 from "@/assets/food-thumb-5.jpg";
-import foodThumb6 from "@/assets/food-thumb-6.jpg";
+import { X, MapPin, Star } from "lucide-react";
+import type { ShopRow } from "@/hooks/useShops";
 
 interface LocationStoriesModalProps {
   open: boolean;
@@ -15,6 +9,8 @@ interface LocationStoriesModalProps {
   locationId: string;
   locationLabel: string;
   onRestaurantClick?: (restaurantName: string) => void;
+  shops?: ShopRow[];
+  selectedArea?: string;
 }
 
 interface StorySlide {
@@ -25,60 +21,45 @@ interface StorySlide {
   price: string;
 }
 
-const storiesByLocation: Record<string, StorySlide[]> = {
-  "yakitori": [
-    { image: foodThumb1, restaurantName: "Goroichi", description: "本格炭火焼き鳥と日本酒が楽しめる人気店", rating: 4.8, price: "¥2,000〜" },
-    { image: foodThumb2, restaurantName: "Toriki", description: "備長炭で焼く絶品焼き鳥", rating: 4.6, price: "¥1,800〜" },
-    { image: foodThumb3, restaurantName: "Yakitori Ken", description: "地鶏を使ったこだわりの一本", rating: 4.5, price: "¥2,500〜" },
-  ],
-  "pho": [
-    { image: foodThumb4, restaurantName: "Pho 24", description: "ベトナム伝統のフォーを楽しめる", rating: 4.3, price: "¥800〜" },
-    { image: foodThumb5, restaurantName: "Pho Hung", description: "濃厚牛骨スープのフォー専門店", rating: 4.7, price: "¥900〜" },
-    { image: foodThumb6, restaurantName: "Pho Street", description: "本場ハノイの味を再現", rating: 4.4, price: "¥700〜" },
-  ],
-  "comtam": [
-    { image: foodThumb3, restaurantName: "Com Tam Suon", description: "サイゴン名物コムタム", rating: 4.2, price: "¥500〜" },
-    { image: foodThumb1, restaurantName: "Com Tam Ba Ghien", description: "炭火焼き豚のコムタム", rating: 4.5, price: "¥600〜" },
-  ],
-  "bar": [
-    { image: foodThumb5, restaurantName: "The Deck", description: "川沿いのルーフトップバー", rating: 4.6, price: "¥1,500〜" },
-    { image: foodThumb2, restaurantName: "Saigon Lounge", description: "クラフトカクテル専門バー", rating: 4.4, price: "¥1,200〜" },
-    { image: foodThumb6, restaurantName: "Rex Rooftop", description: "夜景が楽しめるバー", rating: 4.3, price: "¥2,000〜" },
-  ],
-  "american": [
-    { image: foodThumb4, restaurantName: "Burger Bros", description: "アメリカンクラフトバーガー", rating: 4.5, price: "¥1,200〜" },
-    { image: foodThumb1, restaurantName: "BBQ House", description: "本格スモークBBQ", rating: 4.3, price: "¥2,000〜" },
-  ],
-  "sushi": [
-    { image: foodThumb2, restaurantName: "Sushi Masa", description: "新鮮なネタを使った寿司が自慢", rating: 4.6, price: "¥3,000〜" },
-    { image: foodThumb6, restaurantName: "Omakase Zen", description: "おまかせコースの隠れ家寿司", rating: 4.8, price: "¥5,000〜" },
-  ],
-  "ramen": [
-    { image: foodThumb3, restaurantName: "Ramen Ichiban", description: "濃厚豚骨ラーメンの名店", rating: 4.5, price: "¥1,200〜" },
-    { image: foodThumb4, restaurantName: "Tsukemen Lab", description: "つけ麺専門のこだわり店", rating: 4.4, price: "¥1,000〜" },
-  ],
-  "cafe": [
-    { image: foodThumb5, restaurantName: "Cafe Apartment", description: "おしゃれな隠れ家カフェ", rating: 4.3, price: "¥600〜" },
-    { image: foodThumb1, restaurantName: "Drip & Brew", description: "スペシャルティコーヒー専門", rating: 4.6, price: "¥500〜" },
-  ],
-  "koshitsu": [
-    { image: foodThumb2, restaurantName: "個室ダイニング 雅", description: "完全個室でプライベートな食事を", rating: 4.7, price: "¥3,000〜" },
-    { image: foodThumb5, restaurantName: "隠れ家 和", description: "落ち着いた個室空間で和食を堪能", rating: 4.5, price: "¥4,000〜" },
-    { image: foodThumb3, restaurantName: "Private Room Bar", description: "個室完備のダイニングバー", rating: 4.4, price: "¥2,500〜" },
-  ],
-  // Fallback for legacy location IDs
-  "lethanhtôn": [
-    { image: foodThumb1, restaurantName: "Goroichi", description: "本格炭火焼き鳥と日本酒が楽しめる人気店", rating: 4.8, price: "¥2,000〜" },
-    { image: foodThumb2, restaurantName: "Sushi Masa", description: "新鮮なネタを使った寿司が自慢", rating: 4.6, price: "¥3,000〜" },
-  ],
-};
-
-const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, onRestaurantClick }: LocationStoriesModalProps) => {
+const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, onRestaurantClick, shops, selectedArea }: LocationStoriesModalProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const slides = storiesByLocation[locationId] || storiesByLocation["lethanhtôn"];
+  // Build slides from DB shops filtered by genre/feature + area
+  const slides: StorySlide[] = (() => {
+    if (!shops || shops.length === 0) return [];
+
+    let filtered: ShopRow[];
+    if (locationId === "koshitsu") {
+      filtered = shops.filter(s => s.has_private_room === true);
+    } else {
+      // Match genre (case-insensitive)
+      filtered = shops.filter(s =>
+        s.genre && s.genre.toLowerCase().replace(/\s+/g, "") === locationId.toLowerCase().replace(/\s+/g, "")
+      );
+    }
+
+    // Apply area filter if selected
+    if (selectedArea) {
+      const areaFiltered = filtered.filter(s => {
+        const areaLower = (s.area || "").toLowerCase();
+        if (selectedArea === "lethanhtôn") return areaLower.includes("lê thánh tôn") || areaLower.includes("le thanh ton");
+        if (selectedArea === "benthanh") return areaLower.includes("bến thành") || areaLower.includes("ben thanh");
+        if (selectedArea === "phamvietchanh") return areaLower.includes("phạm viết chánh") || areaLower.includes("pham viet chanh");
+        return true;
+      });
+      if (areaFiltered.length > 0) filtered = areaFiltered;
+    }
+
+    return filtered.map(s => ({
+      image: s.image_url || "",
+      restaurantName: s.name,
+      description: s.description || "",
+      rating: Number(s.rating) || 4.0,
+      price: s.price_display || "",
+    }));
+  })();
 
   useEffect(() => {
     if (!open) {
@@ -86,6 +67,8 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
       setProgress(0);
       return;
     }
+
+    if (slides.length === 0) return;
 
     timerRef.current = setInterval(() => {
       setProgress(prev => {
@@ -125,6 +108,30 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
       setCurrentIndex(currentIndex - 1);
     }
   };
+
+  if (slides.length === 0) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent
+          className="p-0 gap-0 border-none overflow-hidden [&>button]:hidden"
+          style={{
+            background: "hsl(0, 0%, 0%)",
+            width: "min(100vw, 420px)",
+            maxWidth: "420px",
+            height: "min(100vh, 400px)",
+            borderRadius: "16px",
+          }}
+        >
+          <div className="flex flex-col items-center justify-center h-full gap-4 p-8">
+            <p className="text-white/60 text-sm text-center">「{locationLabel}」に該当するお店がまだありません</p>
+            <button onClick={() => onOpenChange(false)} className="px-4 py-2 rounded-full text-xs font-bold" style={{ background: "hsla(0, 0%, 100%, 0.15)", color: "white" }}>
+              閉じる
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   const current = slides[currentIndex];
 
@@ -174,11 +181,13 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
 
           {/* Image */}
           <div className="flex-1 relative">
-            <img
-              src={current.image}
-              alt={current.restaurantName}
-              className="w-full h-full object-cover"
-            />
+            {current.image ? (
+              <img src={current.image} alt={current.restaurantName} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center" style={{ background: "hsl(0, 0%, 15%)" }}>
+                <span className="text-4xl">🍽️</span>
+              </div>
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
             {/* Tap zones */}
