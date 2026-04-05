@@ -23,7 +23,7 @@ const SignupPage = () => {
     }
     setLoading(true);
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -35,22 +35,50 @@ const SignupPage = () => {
       },
     });
 
+    console.log("Supabase signUp response:", { data, error });
+
     if (error) {
+      console.error("Supabase signUp error:", error);
       toast({ title: "登録に失敗しました", description: error.message, variant: "destructive" });
       setLoading(false);
       return;
     }
 
-    // Check if invite code was provided but might be invalid
-    if (inviteCode.trim()) {
+    // Check for repeated signup (user already exists)
+    // Supabase returns a user with empty identities array for repeated signups
+    if (data.user && data.user.identities && data.user.identities.length === 0) {
+      console.warn("Repeated signup detected - user already exists:", data.user.email);
       toast({
-        title: "登録が完了しました！",
-        description: "招待コードが有効な場合、コントリビューター権限が付与されます。確認メールをご確認ください。",
+        title: "このメールアドレスは既に登録されています",
+        description: "ログインページからログインしてください。",
+        variant: "destructive",
       });
+      setLoading(false);
+      navigate("/login");
+      return;
+    }
+
+    // Check if email confirmation is required
+    const needsConfirmation = data.user && !data.user.email_confirmed_at;
+    console.log("Email confirmation needed:", needsConfirmation);
+    console.log("User created:", data.user?.id);
+
+    if (needsConfirmation) {
+      if (inviteCode.trim()) {
+        toast({
+          title: "登録が完了しました！",
+          description: "招待コードが有効な場合、コントリビューター権限が付与されます。確認メールをご確認ください。（迷惑メールフォルダもご確認ください）",
+        });
+      } else {
+        toast({
+          title: "登録が完了しました！",
+          description: "確認メールを送信しました。メールをご確認ください。（迷惑メールフォルダもご確認ください）",
+        });
+      }
     } else {
       toast({
         title: "登録が完了しました！",
-        description: "確認メールを送信しました。メールをご確認ください。",
+        description: "アカウントが作成されました。ログインしてください。",
       });
     }
 
