@@ -166,6 +166,7 @@ const AdminDashboard = () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { navigate("/admin/login"); return; }
+    setAdminUserId(user.id);
 
     const { data: adminData } = await supabase
       .from("shop_admins").select("shop_id").eq("user_id", user.id).maybeSingle();
