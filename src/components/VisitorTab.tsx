@@ -610,41 +610,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </div>
           </div>
 
-  // Build genre circles from DB genre field
-  const genreCircles = useMemo(() => {
-    if (!shops) return [];
-    const emojiMap: Record<string, string> = {
-      "焼き鳥": "🍗", "焼肉": "🥩", "寿司": "🍣", "居酒屋": "🍶",
-      "ベトナム料理": "🇻🇳", "ラーメン": "🍜", "うどん": "🍜", "カレー": "🍛",
-      "カフェ": "☕", "バー": "🍸", "海鮮": "🐟", "鉄板焼き": "🔥",
-      "フォー": "🍜", "バインミー": "🥖", "Pho": "🍜", "Com tam": "🍚",
-      "Bar": "🍸", "American": "🍔",
-    };
-    const genreSet = new Map<string, string>();
-    shops.forEach(s => {
-      if (s.genre && !genreSet.has(s.genre)) {
-        genreSet.set(s.genre, emojiMap[s.genre] || "🍽️");
-      }
-    });
-    if (genreSet.size === 0) {
-      return [
-        { id: "yakitori", label: "焼き鳥", emoji: "🍗" },
-        { id: "pho", label: "Pho", emoji: "🍜" },
-        { id: "comtam", label: "Com tam", emoji: "🍚" },
-        { id: "bar", label: "Bar", emoji: "🍸" },
-        { id: "american", label: "American", emoji: "🍔" },
-        { id: "sushi", label: "寿司", emoji: "🍣" },
-        { id: "ramen", label: "ラーメン", emoji: "🍜" },
-        { id: "cafe", label: "カフェ", emoji: "☕" },
-      ];
-    }
-    return Array.from(genreSet.entries()).map(([genre, emoji]) => ({
-      id: genre.toLowerCase().replace(/\s+/g, ""),
-      label: genre,
-      emoji,
-    }));
-  }, [shops]);
-
 
           {/* ===== PRIMARY RANKINGS (今すぐ入れるお店, 個室あり) ===== */}
           {currentRankings
