@@ -720,6 +720,11 @@ const AdminDashboard = () => {
           shopId={shopId}
           open={showLayoutEditor}
           onOpenChange={setShowLayoutEditor}
+          onSaved={async () => {
+            if (!shopId) return;
+            const { data } = await supabase.from("seats").select("*").eq("shop_id", shopId).eq("is_active", true).order("display_order");
+            if (data) setSeats(data as DbSeat[]);
+          }}
         />
       )}
 
