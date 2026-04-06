@@ -317,6 +317,76 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
             </div>
           </div>
 
+          {/* Size presets */}
+          <div>
+            <label className="text-[10px] font-bold text-muted-foreground mb-1 block">サイズプリセット</label>
+            <div className="flex gap-1.5">
+              {SIZE_PRESETS.map(p => {
+                const isMatch = Math.abs(selectedSeat.width - p.width) < 15 && Math.abs(selectedSeat.height - p.height) < 15;
+                return (
+                  <button
+                    key={p.label}
+                    onClick={() => updateSeatLocal(selectedSeat.id, { width: p.width, height: p.height })}
+                    className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
+                      isMatch ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
+              <button
+                onClick={() => {
+                  const def = getDefaultSize(selectedSeat.seat_type, selectedSeat.capacity);
+                  updateSeatLocal(selectedSeat.id, { width: def.width, height: def.height });
+                }}
+                className="flex-1 h-9 rounded-lg text-xs font-bold bg-accent text-accent-foreground transition-all"
+              >
+                自動
+              </button>
+            </div>
+          </div>
+
+          {/* Width / Height fine control */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-[10px] font-bold text-muted-foreground mb-1 block">幅</label>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => updateSeatLocal(selectedSeat.id, { width: Math.max(40, selectedSeat.width - 10) })}
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="flex-1 text-center text-sm font-bold text-foreground">{Math.round(selectedSeat.width)}</span>
+                <button
+                  onClick={() => updateSeatLocal(selectedSeat.id, { width: Math.min(400, selectedSeat.width + 10) })}
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-muted-foreground mb-1 block">高さ</label>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => updateSeatLocal(selectedSeat.id, { height: Math.max(30, selectedSeat.height - 10) })}
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="flex-1 text-center text-sm font-bold text-foreground">{Math.round(selectedSeat.height)}</span>
+                <button
+                  onClick={() => updateSeatLocal(selectedSeat.id, { height: Math.min(300, selectedSeat.height + 10) })}
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
           {/* Active toggle */}
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-foreground">有効</span>
