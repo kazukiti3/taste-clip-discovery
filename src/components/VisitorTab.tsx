@@ -735,6 +735,66 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </div>
           </div>
 
+          {/* ===== QUICK FILTER CIRCLES (below video) ===== */}
+          <div className="px-3 mt-3">
+            <div className="flex items-center justify-around">
+              {[
+                { label: "1人", emoji: "🧑", filterFn: (s: ShopRow) => s.total_seats != null && s.total_seats <= 20 },
+                { label: "家族", emoji: "👨‍👩‍👧‍👦", filterFn: (s: ShopRow) => s.is_family_friendly === true },
+                { label: "カップル", emoji: "💑", filterFn: (s: ShopRow) => s.is_couple_friendly === true },
+                { label: "充電", emoji: "🔌", filterFn: (s: ShopRow) => s.has_power_outlets === true },
+                { label: "人気", emoji: "👑", filterFn: (s: ShopRow) => (s.rating ?? 0) >= 4.0 },
+                { label: "コスパ", emoji: "💰", filterFn: (s: ShopRow) => s.average_budget_min != null && s.average_budget_min <= 3000 },
+              ].map(({ label, emoji, filterFn }) => {
+                const count = shops ? shops.filter(filterFn).length : 0;
+                const isActive = activeOptions.has(label);
+                return (
+                  <button
+                    key={label}
+                    onClick={() => {
+                      setActiveOptions(prev => {
+                        const next = new Set(prev);
+                        if (next.has(label)) next.delete(label);
+                        else next.add(label);
+                        return next;
+                      });
+                    }}
+                    className="flex flex-col items-center gap-1 shrink-0"
+                  >
+                    <div
+                      className="w-12 h-12 rounded-full flex items-center justify-center text-lg transition-all"
+                      style={{
+                        background: isActive
+                          ? "linear-gradient(135deg, hsl(45, 100%, 50%), hsl(30, 100%, 50%))"
+                          : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.1)",
+                        border: `2px solid ${isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.15)"}`,
+                        boxShadow: isActive ? "0 2px 8px hsla(45, 100%, 50%, 0.3)" : "none",
+                      }}
+                    >
+                      {emoji}
+                    </div>
+                    <span
+                      className="text-[10px] font-bold"
+                      style={{
+                        color: isActive
+                          ? "hsl(45, 100%, 50%)"
+                          : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
+                      }}
+                    >
+                      {label}
+                    </span>
+                    <span
+                      className="text-[8px] font-bold -mt-0.5"
+                      style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}
+                    >
+                      {count}件
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* ===== PRIMARY RANKINGS (今すぐ入れるお店, 個室あり) ===== */}
           {currentRankings
             .filter(r => r.label.includes("今すぐ") || r.label.includes("個室あり"))
