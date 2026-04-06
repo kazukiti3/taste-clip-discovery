@@ -99,6 +99,14 @@ const generateTimeSlots = () => {
   return slots;
 };
 
+const generateLaterSlots = (openTime?: string, closeTime?: string) => {
+  const startMin = openTime ? timeToMinutes(openTime) : 11 * 60;
+  const endMin = closeTime ? timeToMinutes(closeTime) : 23 * 60;
+  const slots: number[] = [];
+  for (let m = startMin; m <= endMin; m += 30) slots.push(m);
+  return slots;
+};
+
 const mapPositions = (seats: DbSeat[]) => {
   if (seats.length === 0) return {};
   const minX = Math.min(...seats.map(s => s.x));
