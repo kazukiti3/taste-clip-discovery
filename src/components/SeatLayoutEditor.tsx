@@ -6,7 +6,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from "@/components/ui/dialog";
 import {
-  Loader2, Plus, Trash2, Save, GripVertical, Lock, X, ChevronDown
+  Loader2, Plus, Trash2, Save, GripVertical, Lock, X, Minus
 } from "lucide-react";
 
 interface Seat {
@@ -35,6 +35,21 @@ const SEAT_TYPES = [
   { value: "private", label: "個室" },
   { value: "sofa", label: "ソファ" },
 ];
+
+const SIZE_PRESETS = [
+  { label: "S", width: 80, height: 50 },
+  { label: "M", width: 120, height: 70 },
+  { label: "L", width: 160, height: 100 },
+  { label: "XL", width: 220, height: 130 },
+];
+
+const getDefaultSize = (type: string, capacity: number) => {
+  if (type === "private") return { width: 180 + capacity * 15, height: 110 + capacity * 10 };
+  if (type === "counter") return { width: 70 + capacity * 10, height: 45 };
+  if (type === "sofa") return { width: 130 + capacity * 12, height: 80 + capacity * 5 };
+  // table
+  return { width: 90 + capacity * 20, height: 55 + capacity * 10 };
+};
 
 const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) => {
   const { toast } = useToast();
@@ -72,6 +87,7 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
 
   const addSeat = async () => {
     const newName = `席${seats.length + 1}`;
+    const defaultSize = getDefaultSize("table", 2);
     const { data, error } = await supabase
       .from("seats")
       .insert({
@@ -81,8 +97,8 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
         capacity: 2,
         x: 50 + Math.random() * 200,
         y: 50 + Math.random() * 200,
-        width: 120,
-        height: 70,
+        width: defaultSize.width,
+        height: defaultSize.height,
         is_active: true,
         display_order: seats.length,
       })
@@ -297,6 +313,76 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
                     {n}
                   </button>
                 ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Size presets */}
+          <div>
+            <label className="text-[10px] font-bold text-muted-foreground mb-1 block">サイズプリセット</label>
+            <div className="flex gap-1.5">
+              {SIZE_PRESETS.map(p => {
+                const isMatch = Math.abs(selectedSeat.width - p.width) < 15 && Math.abs(selectedSeat.height - p.height) < 15;
+                return (
+                  <button
+                    key={p.label}
+                    onClick={() => updateSeatLocal(selectedSeat.id, { width: p.width, height: p.height })}
+                    className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
+                      isMatch ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
+              <button
+                onClick={() => {
+                  const def = getDefaultSize(selectedSeat.seat_type, selectedSeat.capacity);
+                  updateSeatLocal(selectedSeat.id, { width: def.width, height: def.height });
+                }}
+                className="flex-1 h-9 rounded-lg text-xs font-bold bg-accent text-accent-foreground transition-all"
+              >
+                自動
+              </button>
+            </div>
+          </div>
+
+          {/* Width / Height fine control */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-[10px] font-bold text-muted-foreground mb-1 block">幅</label>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => updateSeatLocal(selectedSeat.id, { width: Math.max(40, selectedSeat.width - 10) })}
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="flex-1 text-center text-sm font-bold text-foreground">{Math.round(selectedSeat.width)}</span>
+                <button
+                  onClick={() => updateSeatLocal(selectedSeat.id, { width: Math.min(400, selectedSeat.width + 10) })}
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-muted-foreground mb-1 block">高さ</label>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => updateSeatLocal(selectedSeat.id, { height: Math.max(30, selectedSeat.height - 10) })}
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="flex-1 text-center text-sm font-bold text-foreground">{Math.round(selectedSeat.height)}</span>
+                <button
+                  onClick={() => updateSeatLocal(selectedSeat.id, { height: Math.min(300, selectedSeat.height + 10) })}
+                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           </div>
