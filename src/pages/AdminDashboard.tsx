@@ -714,40 +714,13 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Shop selector for unlinked admins */}
-      {!shopId && availableShops.length > 1 && (
-        <div className="max-w-6xl mx-auto w-full px-4 py-8">
-          <div className="bg-card rounded-xl border border-border p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-yellow-500" />
-              <h2 className="text-sm font-black text-foreground">Select Shop</h2>
-            </div>
-            <p className="text-xs text-muted-foreground">Your account is not linked to a specific shop. Please select one to continue.</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {availableShops.map((shop) => (
-                <button
-                  key={shop.id}
-                  onClick={async () => {
-                    setShopId(shop.id);
-                    const [shopRes, seatsRes, resRes] = await Promise.all([
-                      supabase.from("shops").select("name").eq("id", shop.id).single(),
-                      supabase.from("seats").select("*").eq("shop_id", shop.id).eq("is_active", true).order("display_order"),
-                      supabase.from("reservations").select("*").eq("shop_id", shop.id).eq("reservation_date", todayStr).order("start_time"),
-                    ]);
-                    if (shopRes.data) setShopName(shopRes.data.name);
-                    if (seatsRes.data) setSeats(seatsRes.data as DbSeat[]);
-                    if (resRes.data) setReservations(resRes.data as Reservation[]);
-                    setLastSynced(nowTimeString());
-                  }}
-                  className="flex items-center gap-3 p-4 rounded-xl border border-border bg-background hover:bg-accent transition-colors text-left"
-                >
-                  <Store className="w-5 h-5 text-primary" />
-                  <span className="text-sm font-bold text-foreground">{shop.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+      {/* Seat Layout Editor */}
+      {shopId && (
+        <SeatLayoutEditorWithAuth
+          shopId={shopId}
+          open={showLayoutEditor}
+          onOpenChange={setShowLayoutEditor}
+        />
       )}
 
       {activeTab === "capture" ? (
