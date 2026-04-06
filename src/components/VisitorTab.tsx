@@ -440,17 +440,24 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       });
     }
 
-    const genreSet = new Map<string, string>();
+    const genreCount = new Map<string, number>();
+    const genreEmoji = new Map<string, string>();
     filteredShops.forEach(s => {
-      if (s.genre && !genreSet.has(s.genre)) {
-        genreSet.set(s.genre, emojiMap[s.genre] || "🍽️");
+      if (s.genre) {
+        genreCount.set(s.genre, (genreCount.get(s.genre) || 0) + 1);
+        if (!genreEmoji.has(s.genre)) {
+          genreEmoji.set(s.genre, emojiMap[s.genre] || "🍽️");
+        }
       }
     });
-    return Array.from(genreSet.entries()).map(([genre, emoji]) => ({
-      id: genre.toLowerCase().replace(/\s+/g, ""),
-      label: genre,
-      emoji,
-    }));
+    return Array.from(genreCount.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([genre, count]) => ({
+        id: genre.toLowerCase().replace(/\s+/g, ""),
+        label: genre,
+        emoji: genreEmoji.get(genre) || "🍽️",
+        count,
+      }));
   }, [shops, activeOptions]);
 
   if (isLoading) {
