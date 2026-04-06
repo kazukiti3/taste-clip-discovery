@@ -100,7 +100,8 @@ const ReservationPage = () => {
         .from("reservations")
         .select("*")
         .eq("reservation_date", reservationDate)
-        .eq("status", "confirmed")
+        .neq("status", "cancelled")
+        .neq("status", "completed")
         .eq("shop_id", shopId || "00000000-0000-0000-0000-000000000000"),
       supabase
         .from("shops")
