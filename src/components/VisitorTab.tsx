@@ -269,6 +269,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeOptions, setActiveOptions] = useState<Set<string>>(new Set());
+  const [quickFilterModal, setQuickFilterModal] = useState<{ label: string; restaurants: Restaurant[] } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
