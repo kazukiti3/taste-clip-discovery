@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import {
   Loader2, LogOut, RefreshCw, Store, Clock, Users,
   CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera, Smartphone, Image,
-  ChevronRight, Lightbulb, FileText
+  ChevronRight, Lightbulb, FileText, GripVertical
 } from "lucide-react";
 import CameraCapturePage from "@/components/CameraCapturePage";
 import CameraDeviceManager from "@/components/CameraDeviceManager";
 import CaptureGallery from "@/components/CaptureGallery";
 import { useIsMobile } from "@/hooks/use-mobile";
 import AdminSubmissionReview from "@/components/AdminSubmissionReview";
+import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
 
 /* ── helpers ─────────────────────────────────────── */
 
@@ -147,6 +148,8 @@ const AdminDashboard = () => {
   const [availableShops, setAvailableShops] = useState<{ id: string; name: string }[]>([]);
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
+  const [showLayoutEditor, setShowLayoutEditor] = useState(false);
+  const [accessDenied, setAccessDenied] = useState(false);
 
   const today = getJSTDate();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -168,33 +171,19 @@ const AdminDashboard = () => {
     if (!user) { navigate("/admin/login"); return; }
     setAdminUserId(user.id);
 
+    // Route protection: check shop_admins linkage
     const { data: adminData } = await supabase
       .from("shop_admins").select("shop_id").eq("user_id", user.id).maybeSingle();
 
-    let resolvedShopId: string | null = null;
-
-    if (adminData?.shop_id) {
-      resolvedShopId = adminData.shop_id;
-      setShopId(resolvedShopId);
-    } else {
-      const { data: allShops } = await supabase.from("shops").select("id, name").eq("is_active", true).order("name");
-      if (allShops && allShops.length > 0) {
-        setAvailableShops(allShops as { id: string; name: string }[]);
-        if (allShops.length === 1) {
-          resolvedShopId = allShops[0].id;
-          setShopId(resolvedShopId);
-        } else {
-          setLoading(false);
-          return;
-        }
-      } else {
-        toast({ title: "店舗が見つかりません", variant: "destructive" });
-        setLoading(false);
-        return;
-      }
+    if (!adminData?.shop_id) {
+      // User is not a shop admin — deny access
+      setAccessDenied(true);
+      setLoading(false);
+      return;
     }
 
-    if (!resolvedShopId) { setLoading(false); return; }
+    const resolvedShopId = adminData.shop_id;
+    setShopId(resolvedShopId);
 
     const [shopRes, seatsRes, resRes] = await Promise.all([
       supabase.from("shops").select("name").eq("id", resolvedShopId).single(),
@@ -397,6 +386,26 @@ const AdminDashboard = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (accessDenied) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="text-center space-y-4 max-w-sm">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-destructive/10 flex items-center justify-center">
+            <XCircle className="w-8 h-8 text-destructive" />
+          </div>
+          <h1 className="text-xl font-black text-foreground">アクセス権限がありません</h1>
+          <p className="text-sm text-muted-foreground">このアカウントには店舗管理画面へのアクセス権限がありません。</p>
+          <div className="flex flex-col gap-2">
+            <Button onClick={() => navigate("/")} className="w-full font-bold">ホームに戻る</Button>
+            <Button variant="outline" onClick={async () => { await supabase.auth.signOut(); navigate("/admin/login"); }} className="w-full font-bold">
+              別のアカウントでログイン
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -705,40 +714,13 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Shop selector for unlinked admins */}
-      {!shopId && availableShops.length > 1 && (
-        <div className="max-w-6xl mx-auto w-full px-4 py-8">
-          <div className="bg-card rounded-xl border border-border p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-yellow-500" />
-              <h2 className="text-sm font-black text-foreground">Select Shop</h2>
-            </div>
-            <p className="text-xs text-muted-foreground">Your account is not linked to a specific shop. Please select one to continue.</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {availableShops.map((shop) => (
-                <button
-                  key={shop.id}
-                  onClick={async () => {
-                    setShopId(shop.id);
-                    const [shopRes, seatsRes, resRes] = await Promise.all([
-                      supabase.from("shops").select("name").eq("id", shop.id).single(),
-                      supabase.from("seats").select("*").eq("shop_id", shop.id).eq("is_active", true).order("display_order"),
-                      supabase.from("reservations").select("*").eq("shop_id", shop.id).eq("reservation_date", todayStr).order("start_time"),
-                    ]);
-                    if (shopRes.data) setShopName(shopRes.data.name);
-                    if (seatsRes.data) setSeats(seatsRes.data as DbSeat[]);
-                    if (resRes.data) setReservations(resRes.data as Reservation[]);
-                    setLastSynced(nowTimeString());
-                  }}
-                  className="flex items-center gap-3 p-4 rounded-xl border border-border bg-background hover:bg-accent transition-colors text-left"
-                >
-                  <Store className="w-5 h-5 text-primary" />
-                  <span className="text-sm font-bold text-foreground">{shop.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+      {/* Seat Layout Editor */}
+      {shopId && (
+        <SeatLayoutEditorWithAuth
+          shopId={shopId}
+          open={showLayoutEditor}
+          onOpenChange={setShowLayoutEditor}
+        />
       )}
 
       {activeTab === "capture" ? (
@@ -761,7 +743,16 @@ const AdminDashboard = () => {
       ) : (
       <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 ${selectedSeatId && isMobile ? "pb-48" : ""}`}>
 
-        {/* ── 2. STATUS SUMMARY ─────────────────────── */}
+        {/* Layout editor button */}
+        <Button
+          variant="outline"
+          onClick={() => setShowLayoutEditor(true)}
+          className="self-end gap-2 text-xs font-bold"
+          size="sm"
+        >
+          <GripVertical className="w-4 h-4" /> 座席レイアウトを編集
+        </Button>
+
         <div className="grid grid-cols-4 gap-2">
           {([
             { key: "available" as SeatDisplayStatus, label: "空席", count: stats.available, dot: "bg-green-400", text: "text-green-700", bg: "bg-green-50 border-green-200", activeBg: "bg-green-200 border-green-500" },
