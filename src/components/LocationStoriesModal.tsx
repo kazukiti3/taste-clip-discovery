@@ -120,6 +120,30 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
     }
   };
 
+  // Swipe-to-dismiss handlers
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    dragStartRef.current = { y: e.touches[0].clientY, time: Date.now() };
+    setIsDragging(true);
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!dragStartRef.current) return;
+    const deltaY = e.touches[0].clientY - dragStartRef.current.y;
+    setDragY(deltaY);
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    if (!dragStartRef.current) return;
+    const velocity = Math.abs(dragY) / (Date.now() - dragStartRef.current.time) * 1000;
+    // Dismiss if dragged far enough or fast enough
+    if (Math.abs(dragY) > 120 || velocity > 600) {
+      onOpenChange(false);
+    }
+    setDragY(0);
+    setIsDragging(false);
+    dragStartRef.current = null;
+  }, [dragY, onOpenChange]);
+
   if (slides.length === 0) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
