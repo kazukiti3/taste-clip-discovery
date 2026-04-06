@@ -6,7 +6,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from "@/components/ui/dialog";
 import {
-  Loader2, Plus, Trash2, Save, GripVertical, Lock, X, ChevronDown
+  Loader2, Plus, Trash2, Save, GripVertical, Lock, X, Minus
 } from "lucide-react";
 
 interface Seat {
