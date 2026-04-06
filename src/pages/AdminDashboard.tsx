@@ -148,6 +148,8 @@ const AdminDashboard = () => {
   const [availableShops, setAvailableShops] = useState<{ id: string; name: string }[]>([]);
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
+  const [showLayoutEditor, setShowLayoutEditor] = useState(false);
+  const [accessDenied, setAccessDenied] = useState(false);
 
   const today = getJSTDate();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
