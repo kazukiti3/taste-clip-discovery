@@ -182,7 +182,13 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
           maxHeight: "90vh",
           aspectRatio: "9/16",
           borderRadius: "16px",
+          transform: `translate(-50%, -50%) translateY(${dragY}px)`,
+          opacity: Math.max(0.2, 1 - Math.abs(dragY) / 400),
+          transition: isDragging ? "none" : "transform 0.3s ease, opacity 0.3s ease",
         }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         <div className="relative w-full h-full flex flex-col">
           {/* Progress bars */}
