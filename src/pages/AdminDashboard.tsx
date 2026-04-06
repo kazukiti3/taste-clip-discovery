@@ -878,7 +878,99 @@ const AdminDashboard = () => {
           )}
         </div>
 
-        {/* ── MAIN CONTENT: Responsive layout ────────── */}
+        {/* ── TIMETABLE VIEW ──────────────────────── */}
+        {viewMode === "timetable" ? (
+          <div className="bg-card rounded-xl border border-border overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-[10px] md:text-xs">
+                <thead>
+                  <tr className="bg-muted/50">
+                    <th className="sticky left-0 z-10 bg-muted/50 px-2 py-2 text-left font-bold text-muted-foreground border-b border-r border-border min-w-[80px]">
+                      座席
+                    </th>
+                    {laterSlots.map(slot => (
+                      <th
+                        key={slot}
+                        className={`px-2 py-2 text-center font-bold border-b border-r border-border min-w-[52px] whitespace-nowrap ${
+                          liveMinutes >= slot && liveMinutes < slot + 30
+                            ? "text-red-600 bg-red-50"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {formatTime(slot)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {seats.map(seat => (
+                    <tr key={seat.id} className="border-b border-border last:border-b-0">
+                      <td className="sticky left-0 z-10 bg-card px-2 py-2 font-bold text-foreground border-r border-border whitespace-nowrap">
+                        <div>{seat.seat_name}</div>
+                        <div className="text-[8px] text-muted-foreground font-normal flex items-center gap-0.5">
+                          <Users className="w-2 h-2" />{seat.capacity}名
+                        </div>
+                      </td>
+                      {laterSlots.map(slot => {
+                        const matchingRes = reservations.find(r => {
+                          if (r.seat_id !== seat.id || r.status === "cancelled" || r.status === "completed") return false;
+                          const rStart = timeToMinutes(r.start_time);
+                          const rEnd = timeToMinutes(r.end_time);
+                          return rStart <= slot && rEnd > slot;
+                        });
+
+                        if (matchingRes) {
+                          const rStart = timeToMinutes(matchingRes.start_time);
+                          const isFirstSlot = rStart >= slot && rStart < slot + 30;
+                          const rEnd = timeToMinutes(matchingRes.end_time);
+                          const spanSlots = Math.ceil((rEnd - rStart) / 30);
+                          
+                          // Only render cell at start of reservation
+                          if (isFirstSlot || slot === laterSlots[0] && rStart < slot) {
+                            const remainingSlots = Math.ceil((rEnd - slot) / 30);
+                            return (
+                              <td
+                                key={slot}
+                                colSpan={Math.min(remainingSlots, laterSlots.length - laterSlots.indexOf(slot))}
+                                className="px-1 py-1 text-center border-r border-border"
+                                style={{ background: matchingRes.status === "checked_in" || matchingRes.status === "occupied" ? "hsl(0, 90%, 95%)" : "hsl(45, 90%, 90%)" }}
+                              >
+                                <button
+                                  onClick={() => { setSelectedSeatId(seat.id); }}
+                                  className="w-full text-left"
+                                >
+                                  <div className="font-bold truncate" style={{ color: matchingRes.status === "checked_in" ? "hsl(0, 70%, 40%)" : "hsl(40, 70%, 30%)" }}>
+                                    {matchingRes.animal_icon} {matchingRes.reservation_name || "名前なし"}
+                                  </div>
+                                  <div className="text-[8px] opacity-70">
+                                    {matchingRes.start_time?.slice(0, 5)}-{matchingRes.end_time?.slice(0, 5)}
+                                  </div>
+                                </button>
+                              </td>
+                            );
+                          }
+                          // Skip cells that are part of a colspan
+                          return null;
+                        }
+
+                        return (
+                          <td
+                            key={slot}
+                            className="px-1 py-1 text-center border-r border-border hover:bg-green-50 cursor-pointer"
+                            onClick={() => { setSelectedSeatId(seat.id); setSelectedTime(slot); setIsNowMode(false); }}
+                          >
+                            <span className="text-green-400">●</span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+        /* ── MAIN CONTENT: Responsive layout ────────── */
         {isMobile ? (
           /* ── MOBILE: vertical stack ────────────────── */
           <div className="flex flex-col gap-3">
