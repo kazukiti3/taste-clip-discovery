@@ -314,22 +314,57 @@ const ReservationPage = () => {
             <Calendar className="w-4 h-4 text-primary" />
             <span className="text-sm font-bold text-foreground">{selectedDate}</span>
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <Clock className="w-4 h-4 text-primary shrink-0" />
-            {timeSlots.map((t) => (
-              <button
-                key={t}
-                onClick={() => setSelectedTime(t)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                  selectedTime === t
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                }`}
-              >
-                {t}
-              </button>
-            ))}
+          {/* NOW / LATER toggle */}
+          <div className="flex gap-2">
+            <button
+              onClick={() => { setIsNowMode(true); }}
+              className={`
+                relative flex-1 px-4 py-2.5 rounded-xl text-sm font-black transition-all
+                ${isNowMode
+                  ? "bg-red-500 text-white shadow-lg shadow-red-500/30 ring-2 ring-red-300"
+                  : "bg-muted text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                }
+              `}
+            >
+              <span className="flex items-center justify-center gap-1.5">
+                <Radio className="w-3.5 h-3.5" />
+                NOW
+              </span>
+            </button>
+            <button
+              onClick={() => { setIsNowMode(false); }}
+              className={`
+                relative flex-1 px-4 py-2.5 rounded-xl text-sm font-black transition-all
+                ${!isNowMode
+                  ? "bg-primary text-primary-foreground shadow-md"
+                  : "bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                }
+              `}
+            >
+              LATER
+            </button>
           </div>
+
+          {/* LATER time slots */}
+          {!isNowMode && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              <Clock className="w-4 h-4 text-primary shrink-0" />
+              {laterSlots.map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setSelectedTime(t)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                    selectedTime === t
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="flex flex-col gap-0.5 mt-1">
             <p className="text-[10px] text-muted-foreground">⏰ 予約は現在時刻から24時間先まで可能です</p>
             <p className="text-[10px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime}〜{computeEndTime(selectedTime)}）</p>
@@ -370,35 +405,10 @@ const ReservationPage = () => {
           ))}
         </div>
 
-        {/* Seat map with current & future toggle */}
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => setShowFuture(false)}
-            className={`rounded-xl border-2 p-3 transition-all ${
-              !showFuture ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/30"
-            }`}
-          >
-            <p className="text-xs font-bold text-foreground mb-0.5">{selectedTime}〜</p>
-            <p className="text-[10px] text-muted-foreground mb-2">現在の空き状況</p>
-            <SeatMapMini tables={currentTables} />
-          </button>
-
-          <button
-            onClick={() => setShowFuture(true)}
-            className={`rounded-xl border-2 p-3 transition-all ${
-              showFuture ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/30"
-            }`}
-          >
-            <p className="text-xs font-bold text-foreground mb-0.5">{futureTime}〜</p>
-            <p className="text-[10px] text-muted-foreground mb-2">2時間後の空き状況</p>
-            <SeatMapMini tables={futureTables} />
-          </button>
-        </div>
-
         {/* Detailed seat map */}
         <div className="bg-card rounded-xl border border-border p-4 space-y-4">
           <h2 className="text-sm font-black text-foreground">
-            席マップ — {showFuture ? futureTime : selectedTime}〜
+            席マップ — {selectedTime}〜
           </h2>
 
           {/* Table seats */}
