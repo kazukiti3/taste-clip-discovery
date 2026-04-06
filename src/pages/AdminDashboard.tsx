@@ -880,95 +880,136 @@ const AdminDashboard = () => {
           })}
         </div>
 
-        {/* ── TIMETABLE VIEW ──────────────────────── */}
+        {/* ── TIMETABLE VIEW (Tabelog style) ────────── */}
         {viewMode === "timetable" ? (
           <div className="bg-card rounded-xl border border-border overflow-hidden">
+            <div className="px-3 py-2 border-b border-border bg-muted/30 flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground">📅 本日のタイムテーブル</span>
+              <span className="text-[10px] text-muted-foreground">{seats.length}席</span>
+            </div>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-[10px] md:text-xs">
+              <table className="w-full border-collapse" style={{ minWidth: `${80 + laterSlots.length * 48}px` }}>
                 <thead>
-                  <tr className="bg-muted/50">
-                    <th className="sticky left-0 z-10 bg-muted/50 px-2 py-2 text-left font-bold text-muted-foreground border-b border-r border-border min-w-[80px]">
-                      座席
+                  <tr>
+                    <th className="sticky left-0 z-20 bg-card px-3 py-2.5 text-left text-[11px] font-bold text-muted-foreground border-b border-r border-border" style={{ minWidth: "90px" }}>
+                      座席名
                     </th>
-                    {laterSlots.map(slot => (
-                      <th
-                        key={slot}
-                        className={`px-2 py-2 text-center font-bold border-b border-r border-border min-w-[52px] whitespace-nowrap ${
-                          liveMinutes >= slot && liveMinutes < slot + 30
-                            ? "text-red-600 bg-red-50"
-                            : "text-muted-foreground"
-                        }`}
-                      >
-                        {formatTime(slot)}
-                      </th>
-                    ))}
+                    {laterSlots.map((slot, i) => {
+                      const isNow = liveMinutes >= slot && liveMinutes < slot + 30;
+                      const isHourStart = slot % 60 === 0;
+                      return (
+                        <th
+                          key={slot}
+                          className={`px-0 py-2.5 text-center text-[10px] font-bold border-b border-border ${
+                            isNow ? "bg-red-50 text-red-600" : isHourStart ? "text-foreground" : "text-muted-foreground/60"
+                          }`}
+                          style={{ minWidth: "44px", borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
+                        >
+                          {isHourStart ? formatTime(slot) : ":30"}
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 <tbody>
-                  {seats.map(seat => (
-                    <tr key={seat.id} className="border-b border-border last:border-b-0">
-                      <td className="sticky left-0 z-10 bg-card px-2 py-2 font-bold text-foreground border-r border-border whitespace-nowrap">
-                        <div>{seat.seat_name}</div>
-                        <div className="text-[8px] text-muted-foreground font-normal flex items-center gap-0.5">
-                          <Users className="w-2 h-2" />{seat.capacity}名
-                        </div>
-                      </td>
-                      {laterSlots.map(slot => {
-                        const matchingRes = reservations.find(r => {
-                          if (r.seat_id !== seat.id || r.status === "cancelled" || r.status === "completed") return false;
-                          const rStart = timeToMinutes(r.start_time);
-                          const rEnd = timeToMinutes(r.end_time);
-                          return rStart <= slot && rEnd > slot;
-                        });
+                  {seats.map((seat, seatIdx) => {
+                    // Pre-compute which slots are covered by reservations
+                    const slotCells: React.ReactNode[] = [];
+                    let skipUntil = -1;
 
-                        if (matchingRes) {
-                          const rStart = timeToMinutes(matchingRes.start_time);
-                          const isFirstSlot = rStart >= slot && rStart < slot + 30;
-                          const rEnd = timeToMinutes(matchingRes.end_time);
-                          const spanSlots = Math.ceil((rEnd - rStart) / 30);
-                          
-                          // Only render cell at start of reservation
-                          if (isFirstSlot || slot === laterSlots[0] && rStart < slot) {
-                            const remainingSlots = Math.ceil((rEnd - slot) / 30);
-                            return (
-                              <td
-                                key={slot}
-                                colSpan={Math.min(remainingSlots, laterSlots.length - laterSlots.indexOf(slot))}
-                                className="px-1 py-1 text-center border-r border-border"
-                                style={{ background: matchingRes.status === "checked_in" || matchingRes.status === "occupied" ? "hsl(0, 90%, 95%)" : "hsl(45, 90%, 90%)" }}
+                    laterSlots.forEach((slot, slotIdx) => {
+                      if (slotIdx < skipUntil) return; // skip cells covered by colspan
+
+                      const matchingRes = reservations.find(r => {
+                        if (r.seat_id !== seat.id || r.status === "cancelled" || r.status === "completed") return false;
+                        const rStart = timeToMinutes(r.start_time);
+                        const rEnd = timeToMinutes(r.end_time);
+                        return rStart <= slot && rEnd > slot;
+                      });
+
+                      const isHourStart = slot % 60 === 0;
+
+                      if (matchingRes) {
+                        const rStart = timeToMinutes(matchingRes.start_time);
+                        const rEnd = timeToMinutes(matchingRes.end_time);
+                        // Only render at the first slot this reservation covers
+                        const firstCoveredIdx = laterSlots.findIndex(s => s >= rStart && s < rEnd);
+                        if (slotIdx === firstCoveredIdx || (slotIdx === 0 && rStart < laterSlots[0])) {
+                          const endSlotIdx = laterSlots.findIndex(s => s >= rEnd);
+                          const span = (endSlotIdx === -1 ? laterSlots.length : endSlotIdx) - slotIdx;
+                          skipUntil = slotIdx + span;
+
+                          const isOccupied = matchingRes.status === "checked_in" || matchingRes.status === "occupied";
+                          const bgColor = isOccupied ? "hsl(0, 72%, 92%)" : "hsl(45, 85%, 88%)";
+                          const textColor = isOccupied ? "hsl(0, 60%, 35%)" : "hsl(35, 60%, 28%)";
+                          const borderColor = isOccupied ? "hsl(0, 60%, 75%)" : "hsl(40, 60%, 70%)";
+
+                          slotCells.push(
+                            <td
+                              key={slot}
+                              colSpan={span}
+                              className="py-0.5 px-0.5 border-b border-border"
+                              style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
+                            >
+                              <button
+                                onClick={() => setSelectedSeatId(seat.id)}
+                                className="w-full rounded-md px-1.5 py-1.5 text-left transition-opacity hover:opacity-80"
+                                style={{ background: bgColor, border: `1px solid ${borderColor}` }}
                               >
-                                <button
-                                  onClick={() => { setSelectedSeatId(seat.id); }}
-                                  className="w-full text-left"
-                                >
-                                  <div className="font-bold truncate" style={{ color: matchingRes.status === "checked_in" ? "hsl(0, 70%, 40%)" : "hsl(40, 70%, 30%)" }}>
-                                    {matchingRes.animal_icon} {matchingRes.reservation_name || "名前なし"}
-                                  </div>
-                                  <div className="text-[8px] opacity-70">
-                                    {matchingRes.start_time?.slice(0, 5)}-{matchingRes.end_time?.slice(0, 5)}
-                                  </div>
-                                </button>
-                              </td>
-                            );
-                          }
-                          // Skip cells that are part of a colspan
-                          return null;
+                                <div className="text-[10px] font-bold truncate" style={{ color: textColor }}>
+                                  {matchingRes.animal_icon} {matchingRes.reservation_name || "名前なし"}
+                                </div>
+                                <div className="text-[8px] font-medium" style={{ color: textColor, opacity: 0.7 }}>
+                                  {matchingRes.party_size}名 {matchingRes.start_time?.slice(0, 5)}–{matchingRes.end_time?.slice(0, 5)}
+                                </div>
+                              </button>
+                            </td>
+                          );
                         }
+                        return;
+                      }
 
-                        return (
-                          <td
-                            key={slot}
-                            className="px-1 py-1 text-center border-r border-border hover:bg-green-50 cursor-pointer"
-                            onClick={() => { setSelectedSeatId(seat.id); setSelectedTime(slot); setIsNowMode(false); }}
-                          >
-                            <span className="text-green-400">●</span>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
+                      // Empty / available slot
+                      slotCells.push(
+                        <td
+                          key={slot}
+                          className="py-0.5 px-0.5 text-center border-b border-border hover:bg-green-50/80 cursor-pointer transition-colors"
+                          style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
+                          onClick={() => { setSelectedSeatId(seat.id); setSelectedTime(slot); setIsNowMode(false); }}
+                        >
+                          <span className="text-[10px] text-green-500 font-bold">◯</span>
+                        </td>
+                      );
+                    });
+
+                    return (
+                      <tr key={seat.id} className={seatIdx % 2 === 0 ? "" : "bg-muted/20"}>
+                        <td className="sticky left-0 z-10 bg-card px-3 py-2 border-r border-b border-border whitespace-nowrap">
+                          <div className="text-[11px] font-bold text-foreground">{seat.seat_name}</div>
+                          <div className="text-[9px] text-muted-foreground flex items-center gap-0.5">
+                            <Users className="w-2.5 h-2.5" />{seat.capacity}名 · {seat.seat_type === "private" ? "個室" : seat.seat_type === "counter" ? "カウンター" : "テーブル"}
+                          </div>
+                        </td>
+                        {slotCells}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
+            </div>
+            <div className="px-3 py-2 border-t border-border bg-muted/20 flex items-center gap-4">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-sm" style={{ background: "hsl(45, 85%, 88%)", border: "1px solid hsl(40, 60%, 70%)" }} />
+                <span className="text-[10px] text-muted-foreground">予約済</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-sm" style={{ background: "hsl(0, 72%, 92%)", border: "1px solid hsl(0, 60%, 75%)" }} />
+                <span className="text-[10px] text-muted-foreground">使用中</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] text-green-500 font-bold">◯</span>
+                <span className="text-[10px] text-muted-foreground">空席</span>
+              </div>
             </div>
           </div>
         ) : (
