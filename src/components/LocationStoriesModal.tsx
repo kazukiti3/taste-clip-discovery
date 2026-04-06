@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { X, MapPin, Star } from "lucide-react";
 import type { ShopRow } from "@/hooks/useShops";
@@ -26,6 +26,11 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
   const [currentIndex, setCurrentIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Swipe-to-dismiss state
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef<{ y: number; time: number } | null>(null);
 
   // Build slides from DB shops filtered by genre/feature + area
   const slides: StorySlide[] = (() => {
@@ -115,6 +120,30 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
     }
   };
 
+  // Swipe-to-dismiss handlers
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    dragStartRef.current = { y: e.touches[0].clientY, time: Date.now() };
+    setIsDragging(true);
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!dragStartRef.current) return;
+    const deltaY = e.touches[0].clientY - dragStartRef.current.y;
+    setDragY(deltaY);
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    if (!dragStartRef.current) return;
+    const velocity = Math.abs(dragY) / (Date.now() - dragStartRef.current.time) * 1000;
+    // Dismiss if dragged far enough or fast enough
+    if (Math.abs(dragY) > 120 || velocity > 600) {
+      onOpenChange(false);
+    }
+    setDragY(0);
+    setIsDragging(false);
+    dragStartRef.current = null;
+  }, [dragY, onOpenChange]);
+
   if (slides.length === 0) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -153,7 +182,13 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
           maxHeight: "90vh",
           aspectRatio: "9/16",
           borderRadius: "16px",
+          transform: `translate(-50%, -50%) translateY(${dragY}px)`,
+          opacity: Math.max(0.2, 1 - Math.abs(dragY) / 400),
+          transition: isDragging ? "none" : "transform 0.3s ease, opacity 0.3s ease",
         }}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
         <div className="relative w-full h-full flex flex-col">
           {/* Progress bars */}

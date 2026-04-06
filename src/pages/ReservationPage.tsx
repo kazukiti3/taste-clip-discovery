@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Calendar, Clock, Users, Loader2 } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Users, Loader2, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -53,6 +53,7 @@ const ReservationPage = () => {
 
   const [selectedDate] = useState("2026/3/20");
   const [selectedTime, setSelectedTime] = useState("19:00");
+  const [isNowMode, setIsNowMode] = useState(true);
   const [showFuture, setShowFuture] = useState(false);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
@@ -67,13 +68,28 @@ const ReservationPage = () => {
   const [dbSeats, setDbSeats] = useState<any[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [shopOpenTime, setShopOpenTime] = useState<string>("11:00");
+  const [shopCloseTime, setShopCloseTime] = useState<string>("23:00");
 
-  // Fetch seats and reservations from DB
+  // Generate 30-min slots from open to close
+  const laterSlots = useMemo(() => {
+    const startMin = timeToMinutes(shopOpenTime);
+    const endMin = timeToMinutes(shopCloseTime);
+    const slots: string[] = [];
+    for (let m = startMin; m <= endMin; m += 30) {
+      const h = Math.floor(m / 60);
+      const min = m % 60;
+      slots.push(`${h.toString().padStart(2, "0")}:${min.toString().padStart(2, "0")}`);
+    }
+    return slots;
+  }, [shopOpenTime, shopCloseTime]);
+
+  // Fetch seats, reservations, and shop info from DB
   const fetchData = async () => {
     setLoading(true);
     const reservationDate = formatDateForDb(selectedDate);
 
-    const [seatsRes, reservationsRes] = await Promise.all([
+    const [seatsRes, reservationsRes, shopRes] = await Promise.all([
       supabase
         .from("seats")
         .select("*")
@@ -86,21 +102,18 @@ const ReservationPage = () => {
         .eq("reservation_date", reservationDate)
         .eq("status", "confirmed")
         .eq("shop_id", shopId || "00000000-0000-0000-0000-000000000000"),
+      supabase
+        .from("shops")
+        .select("open_time, close_time")
+        .eq("id", shopId || "00000000-0000-0000-0000-000000000000")
+        .maybeSingle(),
     ]);
 
-    console.log("Seat availability query params:", {
-      shop_id: shopId || null,
-      reservation_date: reservationDate,
-      selected_time: selectedTime,
-    });
-
-    if (seatsRes.data) {
-      console.log("Fetched seats:", seatsRes.data);
-      setDbSeats(seatsRes.data);
-    }
-    if (reservationsRes.data) {
-      console.log("Fetched reservations:", reservationsRes.data);
-      setReservations(reservationsRes.data);
+    if (seatsRes.data) setDbSeats(seatsRes.data);
+    if (reservationsRes.data) setReservations(reservationsRes.data);
+    if (shopRes.data) {
+      if (shopRes.data.open_time) setShopOpenTime(shopRes.data.open_time);
+      if (shopRes.data.close_time) setShopCloseTime(shopRes.data.close_time);
     }
     setLoading(false);
   };
@@ -172,17 +185,7 @@ const ReservationPage = () => {
   };
 
   const currentTables = useMemo(() => buildTables(selectedTime), [dbSeats, reservations, selectedTime]);
-
-  const futureTime = useMemo(() => {
-    const [h, m] = selectedTime.split(":").map(Number);
-    return `${h + 2}:${m.toString().padStart(2, "0")}`;
-  }, [selectedTime]);
-
-  const futureTables = useMemo(() => buildTables(futureTime), [dbSeats, reservations, futureTime]);
-
-  const tables = showFuture ? futureTables : currentTables;
-
-  const timeSlots = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00"];
+  const tables = currentTables;
 
   const handleTableClick = (table: TableData) => {
     const hasAvailable = table.seats.some((s) => s === "available");
@@ -311,22 +314,57 @@ const ReservationPage = () => {
             <Calendar className="w-4 h-4 text-primary" />
             <span className="text-sm font-bold text-foreground">{selectedDate}</span>
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            <Clock className="w-4 h-4 text-primary shrink-0" />
-            {timeSlots.map((t) => (
-              <button
-                key={t}
-                onClick={() => setSelectedTime(t)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
-                  selectedTime === t
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                }`}
-              >
-                {t}
-              </button>
-            ))}
+          {/* NOW / LATER toggle */}
+          <div className="flex gap-2">
+            <button
+              onClick={() => { setIsNowMode(true); }}
+              className={`
+                relative flex-1 px-4 py-2.5 rounded-xl text-sm font-black transition-all
+                ${isNowMode
+                  ? "bg-red-500 text-white shadow-lg shadow-red-500/30 ring-2 ring-red-300"
+                  : "bg-muted text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                }
+              `}
+            >
+              <span className="flex items-center justify-center gap-1.5">
+                <Radio className="w-3.5 h-3.5" />
+                NOW
+              </span>
+            </button>
+            <button
+              onClick={() => { setIsNowMode(false); }}
+              className={`
+                relative flex-1 px-4 py-2.5 rounded-xl text-sm font-black transition-all
+                ${!isNowMode
+                  ? "bg-primary text-primary-foreground shadow-md"
+                  : "bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                }
+              `}
+            >
+              LATER
+            </button>
           </div>
+
+          {/* LATER time slots */}
+          {!isNowMode && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              <Clock className="w-4 h-4 text-primary shrink-0" />
+              {laterSlots.map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setSelectedTime(t)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                    selectedTime === t
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="flex flex-col gap-0.5 mt-1">
             <p className="text-[10px] text-muted-foreground">⏰ 予約は現在時刻から24時間先まで可能です</p>
             <p className="text-[10px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime}〜{computeEndTime(selectedTime)}）</p>
@@ -367,35 +405,10 @@ const ReservationPage = () => {
           ))}
         </div>
 
-        {/* Seat map with current & future toggle */}
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => setShowFuture(false)}
-            className={`rounded-xl border-2 p-3 transition-all ${
-              !showFuture ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/30"
-            }`}
-          >
-            <p className="text-xs font-bold text-foreground mb-0.5">{selectedTime}〜</p>
-            <p className="text-[10px] text-muted-foreground mb-2">現在の空き状況</p>
-            <SeatMapMini tables={currentTables} />
-          </button>
-
-          <button
-            onClick={() => setShowFuture(true)}
-            className={`rounded-xl border-2 p-3 transition-all ${
-              showFuture ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/30"
-            }`}
-          >
-            <p className="text-xs font-bold text-foreground mb-0.5">{futureTime}〜</p>
-            <p className="text-[10px] text-muted-foreground mb-2">2時間後の空き状況</p>
-            <SeatMapMini tables={futureTables} />
-          </button>
-        </div>
-
         {/* Detailed seat map */}
         <div className="bg-card rounded-xl border border-border p-4 space-y-4">
           <h2 className="text-sm font-black text-foreground">
-            席マップ — {showFuture ? futureTime : selectedTime}〜
+            席マップ — {selectedTime}〜
           </h2>
 
           {/* Table seats */}
