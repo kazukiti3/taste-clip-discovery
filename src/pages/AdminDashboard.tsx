@@ -743,7 +743,16 @@ const AdminDashboard = () => {
       ) : (
       <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 ${selectedSeatId && isMobile ? "pb-48" : ""}`}>
 
-        {/* ── 2. STATUS SUMMARY ─────────────────────── */}
+        {/* Layout editor button */}
+        <Button
+          variant="outline"
+          onClick={() => setShowLayoutEditor(true)}
+          className="self-end gap-2 text-xs font-bold"
+          size="sm"
+        >
+          <GripVertical className="w-4 h-4" /> 座席レイアウトを編集
+        </Button>
+
         <div className="grid grid-cols-4 gap-2">
           {([
             { key: "available" as SeatDisplayStatus, label: "空席", count: stats.available, dot: "bg-green-400", text: "text-green-700", bg: "bg-green-50 border-green-200", activeBg: "bg-green-200 border-green-500" },
