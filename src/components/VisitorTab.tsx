@@ -345,6 +345,10 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           if (activeOptions.has("1人") && s.total_seats != null && s.total_seats > 20) return false;
           if (activeOptions.has("会食") && !s.has_private_room && (s.total_seats == null || s.total_seats < 10)) return false;
           if (activeOptions.has("家族") && !s.is_family_friendly) return false;
+          if (activeOptions.has("カップル") && !s.is_couple_friendly) return false;
+          if (activeOptions.has("充電") && !s.has_power_outlets) return false;
+          if (activeOptions.has("人気") && (s.rating ?? 0) < 4.0) return false;
+          if (activeOptions.has("コスパ") && (s.average_budget_min == null || s.average_budget_min > 3000)) return false;
           return true;
         }),
       }));
