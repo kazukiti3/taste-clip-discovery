@@ -13,6 +13,7 @@ import CameraDeviceManager from "@/components/CameraDeviceManager";
 import CaptureGallery from "@/components/CaptureGallery";
 import { useIsMobile } from "@/hooks/use-mobile";
 import AdminSubmissionReview from "@/components/AdminSubmissionReview";
+import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
 
 /* ── helpers ─────────────────────────────────────── */
 
