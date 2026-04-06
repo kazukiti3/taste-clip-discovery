@@ -100,7 +100,8 @@ const ReservationPage = () => {
         .from("reservations")
         .select("*")
         .eq("reservation_date", reservationDate)
-        .eq("status", "confirmed")
+        .neq("status", "cancelled")
+        .neq("status", "completed")
         .eq("shop_id", shopId || "00000000-0000-0000-0000-000000000000"),
       supabase
         .from("shops")
@@ -317,6 +318,18 @@ const ReservationPage = () => {
           {/* NOW / LATER toggle */}
           <div className="flex gap-2">
             <button
+              onClick={() => { setIsNowMode(false); }}
+              className={`
+                relative flex-1 px-4 py-2.5 rounded-xl text-sm font-black transition-all
+                ${!isNowMode
+                  ? "bg-primary text-primary-foreground shadow-md"
+                  : "bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                }
+              `}
+            >
+              LATER
+            </button>
+            <button
               onClick={() => { setIsNowMode(true); }}
               className={`
                 relative flex-1 px-4 py-2.5 rounded-xl text-sm font-black transition-all
@@ -330,18 +343,6 @@ const ReservationPage = () => {
                 <Radio className="w-3.5 h-3.5" />
                 NOW
               </span>
-            </button>
-            <button
-              onClick={() => { setIsNowMode(false); }}
-              className={`
-                relative flex-1 px-4 py-2.5 rounded-xl text-sm font-black transition-all
-                ${!isNowMode
-                  ? "bg-primary text-primary-foreground shadow-md"
-                  : "bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary"
-                }
-              `}
-            >
-              LATER
             </button>
           </div>
 
