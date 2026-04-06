@@ -354,23 +354,66 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     const endTime = computeEndTime(selectedTime);
     const partySize = selectedSeats.size || 1;
 
-    const insertData = {
-      shop_id: shopId || null,
-      seat_id: selectedSeatId,
-      reservation_date: reservationDate,
-      start_time: selectedTime,
-      end_time: endTime,
-      party_size: partySize,
-      animal_icon: animal.name,
-      passphrase: `${animal.name}・${reservationName}`,
-      reservation_name: reservationName,
-      status: "confirmed",
-    };
-
-    console.log("=== RESERVATION MODAL INSERT ===");
-    console.log("Full payload:", JSON.stringify(insertData, null, 2));
-
     try {
+      // ── Conflict check: re-fetch latest reservations for this seat right before confirming ──
+      const { data: latestReservations, error: checkError } = await supabase
+        .from("reservations")
+        .select("*")
+        .eq("shop_id", shopId!)
+        .eq("seat_id", selectedSeatId)
+        .eq("reservation_date", reservationDate)
+        .eq("status", "confirmed");
+
+      if (checkError) {
+        console.error("Conflict check error:", checkError);
+        toast({ title: "予約状況の確認に失敗しました", description: "もう一度お試しください", variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Check if any existing reservation overlaps with the requested time
+      const requestStart = timeToMinutes(selectedTime);
+      const requestEnd = timeToMinutes(endTime);
+      const conflicting = (latestReservations || []).filter((r: any) => {
+        const rStart = timeToMinutes(r.start_time);
+        const rEnd = timeToMinutes(r.end_time);
+        return rStart < requestEnd && rEnd > requestStart;
+      });
+
+      if (conflicting.length > 0) {
+        // Seat is already booked — abort
+        toast({
+          title: "この席はすでに予約されています",
+          description: "他のお客様が先に予約を完了しました。別の席または時間をお選びください。",
+          variant: "destructive",
+        });
+        // Refresh the seat map so user sees updated status
+        await fetchData();
+        setStep("map");
+        setSelectedTable(null);
+        setSelectedSeatId(null);
+        setSelectedSeats(new Set());
+        setIsSubmitting(false);
+        return;
+      }
+
+      // ── No conflict — proceed with insertion ──
+      const insertData = {
+        shop_id: shopId || null,
+        seat_id: selectedSeatId,
+        reservation_date: reservationDate,
+        start_time: selectedTime,
+        end_time: endTime,
+        party_size: partySize,
+        animal_icon: animal.name,
+        passphrase: `${animal.name}・${reservationName}`,
+        reservation_name: reservationName,
+        status: "confirmed",
+      };
+
+      console.log("=== RESERVATION MODAL INSERT ===");
+      console.log("Full payload:", JSON.stringify(insertData, null, 2));
+
       const { data, error } = await supabase
         .from("reservations")
         .insert(insertData)
@@ -387,7 +430,6 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
       console.log("Reservation created successfully:", data);
       toast({ title: "予約が完了しました！" });
 
-      // Refresh data so seat map updates
       await fetchData();
       setStep("done");
     } catch (err) {
