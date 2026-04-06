@@ -345,9 +345,10 @@ interface SeatLayoutEditorWithAuthProps {
   shopId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSaved?: () => void;
 }
 
-export const SeatLayoutEditorWithAuth = ({ shopId, open, onOpenChange }: SeatLayoutEditorWithAuthProps) => {
+export const SeatLayoutEditorWithAuth = ({ shopId, open, onOpenChange, onSaved }: SeatLayoutEditorWithAuthProps) => {
   const { toast } = useToast();
   const [step, setStep] = useState<"password" | "editor">("password");
   const [password, setPassword] = useState("");
