@@ -68,6 +68,8 @@ const ReservationPage = () => {
   const [dbSeats, setDbSeats] = useState<any[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [shopOpenTime, setShopOpenTime] = useState<string>("11:00");
+  const [shopCloseTime, setShopCloseTime] = useState<string>("23:00");
 
   // Fetch seats and reservations from DB
   const fetchData = async () => {
