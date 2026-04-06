@@ -970,8 +970,7 @@ const AdminDashboard = () => {
             </div>
           </div>
         ) : (
-        /* ── MAIN CONTENT: Responsive layout ────────── */
-        {isMobile ? (
+        isMobile ? (
           /* ── MOBILE: vertical stack ────────────────── */
           <div className="flex flex-col gap-3">
             {/* 4. FLOOR MAP — full width, scrollable */}
