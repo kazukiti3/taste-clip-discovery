@@ -390,6 +390,26 @@ const AdminDashboard = () => {
     );
   }
 
+  if (accessDenied) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="text-center space-y-4 max-w-sm">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-destructive/10 flex items-center justify-center">
+            <XCircle className="w-8 h-8 text-destructive" />
+          </div>
+          <h1 className="text-xl font-black text-foreground">アクセス権限がありません</h1>
+          <p className="text-sm text-muted-foreground">このアカウントには店舗管理画面へのアクセス権限がありません。</p>
+          <div className="flex flex-col gap-2">
+            <Button onClick={() => navigate("/")} className="w-full font-bold">ホームに戻る</Button>
+            <Button variant="outline" onClick={async () => { await supabase.auth.signOut(); navigate("/admin/login"); }} className="w-full font-bold">
+              別のアカウントでログイン
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   /* ── Seat Detail Panel (shared between mobile & desktop) ── */
   const renderSeatDetail = () => {
     if (!selectedSeatId || !selectedSeat || !selectedSeatInfo) {
