@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { X, MapPin, Star } from "lucide-react";
 import type { ShopRow } from "@/hooks/useShops";
+import goroichiStory from "@/assets/goroichi-story.png";
 
 interface LocationStoriesModalProps {
   open: boolean;
@@ -52,8 +53,13 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
       if (areaFiltered.length > 0) filtered = areaFiltered;
     }
 
+    // Custom story image overrides
+    const storyImageOverrides: Record<string, string> = {
+      "Goroichi": goroichiStory,
+    };
+
     return filtered.map(s => ({
-      image: s.image_url || "",
+      image: storyImageOverrides[s.name] || s.image_url || "",
       restaurantName: s.name,
       description: s.description || "",
       rating: Number(s.rating) || 4.0,
