@@ -198,12 +198,16 @@ const AdminDashboard = () => {
     setShopId(resolvedShopId);
 
     const [shopRes, seatsRes, resRes] = await Promise.all([
-      supabase.from("shops").select("name").eq("id", resolvedShopId).single(),
+      supabase.from("shops").select("name, open_time, close_time").eq("id", resolvedShopId).single(),
       supabase.from("seats").select("*").eq("shop_id", resolvedShopId).eq("is_active", true).order("display_order"),
       supabase.from("reservations").select("*").eq("shop_id", resolvedShopId).eq("reservation_date", todayStr).order("start_time"),
     ]);
 
-    if (shopRes.data) setShopName(shopRes.data.name);
+    if (shopRes.data) {
+      setShopName(shopRes.data.name);
+      setShopOpenTime(shopRes.data.open_time || undefined);
+      setShopCloseTime(shopRes.data.close_time || undefined);
+    }
     if (seatsRes.data) setSeats(seatsRes.data as DbSeat[]);
     if (resRes.data) setReservations(resRes.data as Reservation[]);
     setLastSynced(nowTimeString());
