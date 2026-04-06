@@ -764,15 +764,26 @@ const AdminDashboard = () => {
       ) : (
       <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 ${selectedSeatId && isMobile ? "pb-48" : ""}`}>
 
-        {/* Layout editor button */}
-        <Button
-          variant="outline"
-          onClick={() => setShowLayoutEditor(true)}
-          className="self-end gap-2 text-xs font-bold"
-          size="sm"
-        >
-          <GripVertical className="w-4 h-4" /> 座席レイアウトを編集
-        </Button>
+        {/* Top action buttons */}
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setViewMode(viewMode === "layout" ? "timetable" : "layout")}
+            className="gap-2 text-xs font-bold"
+            size="sm"
+          >
+            <Clock className="w-4 h-4" />
+            {viewMode === "layout" ? "タイムテーブル表示" : "レイアウト表示"}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setShowLayoutEditor(true)}
+            className="gap-2 text-xs font-bold"
+            size="sm"
+          >
+            <GripVertical className="w-4 h-4" /> 座席レイアウトを編集
+          </Button>
+        </div>
 
         <div className="grid grid-cols-4 gap-2">
           {([
@@ -798,24 +809,24 @@ const AdminDashboard = () => {
           })}
         </div>
 
-        {/* ── 3. TIME SELECTOR ──────────────────────── */}
+        {/* ── 3. TIME SELECTOR: NOW / LATER ──────────── */}
         <div className="bg-card rounded-xl border border-border p-3">
           <div className="flex items-center gap-2 mb-2">
             <Clock className="w-4 h-4 text-muted-foreground" />
             <span className="text-xs font-bold text-muted-foreground">表示モード</span>
           </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex gap-2">
             <button
               onClick={() => { setIsNowMode(true); setLiveMinutes(getJSTMinutes()); }}
               className={`
-                relative flex-shrink-0 px-5 py-3 rounded-xl text-sm font-black transition-all min-w-[80px]
+                relative flex-1 px-5 py-3 rounded-xl text-sm font-black transition-all
                 ${isNowMode
                   ? "bg-red-500 text-white shadow-lg shadow-red-500/30 ring-2 ring-red-300"
                   : "bg-muted/50 text-foreground hover:bg-red-50 hover:text-red-600"
                 }
               `}
             >
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center justify-center gap-1.5">
                 <Radio className="w-3.5 h-3.5" />
                 NOW
               </span>
@@ -824,31 +835,47 @@ const AdminDashboard = () => {
               )}
             </button>
 
-            <div className="w-px bg-border mx-1 flex-shrink-0" />
-
-            {timeSlots.map(slot => {
-              const isCurrentSlot = liveMinutes >= slot && liveMinutes < slot + 30;
-              const isSelected = !isNowMode && selectedTime === slot;
-              return (
-                <button
-                  key={slot}
-                  onClick={() => { setSelectedTime(slot); setIsNowMode(false); }}
-                  className={`
-                    relative flex-shrink-0 px-3 md:px-4 py-3 rounded-xl text-sm font-bold transition-all min-w-[56px]
-                    ${isSelected
-                      ? "bg-primary text-primary-foreground shadow-md"
-                      : "bg-muted/50 text-foreground hover:bg-muted"
-                    }
-                  `}
-                >
-                  {formatTime(slot)}
-                  {isCurrentSlot && (
-                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-card" />
-                  )}
-                </button>
-              );
-            })}
+            <button
+              onClick={() => { setIsNowMode(false); }}
+              className={`
+                relative flex-1 px-5 py-3 rounded-xl text-sm font-black transition-all
+                ${!isNowMode
+                  ? "bg-primary text-primary-foreground shadow-md"
+                  : "bg-muted/50 text-foreground hover:bg-primary/10 hover:text-primary"
+                }
+              `}
+            >
+              LATER
+            </button>
           </div>
+
+          {/* LATER time slots */}
+          {!isNowMode && (
+            <div className="flex gap-1.5 overflow-x-auto pb-1 mt-3 scrollbar-none">
+              {laterSlots.map(slot => {
+                const isCurrentSlot = liveMinutes >= slot && liveMinutes < slot + 30;
+                const isSelected = selectedTime === slot;
+                return (
+                  <button
+                    key={slot}
+                    onClick={() => setSelectedTime(slot)}
+                    className={`
+                      relative flex-shrink-0 px-3 md:px-4 py-2.5 rounded-xl text-sm font-bold transition-all min-w-[56px]
+                      ${isSelected
+                        ? "bg-primary text-primary-foreground shadow-md"
+                        : "bg-muted/50 text-foreground hover:bg-muted"
+                      }
+                    `}
+                  >
+                    {formatTime(slot)}
+                    {isCurrentSlot && (
+                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-card" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* ── MAIN CONTENT: Responsive layout ────────── */}
