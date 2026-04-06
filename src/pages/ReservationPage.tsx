@@ -185,17 +185,7 @@ const ReservationPage = () => {
   };
 
   const currentTables = useMemo(() => buildTables(selectedTime), [dbSeats, reservations, selectedTime]);
-
-  const futureTime = useMemo(() => {
-    const [h, m] = selectedTime.split(":").map(Number);
-    return `${h + 2}:${m.toString().padStart(2, "0")}`;
-  }, [selectedTime]);
-
-  const futureTables = useMemo(() => buildTables(futureTime), [dbSeats, reservations, futureTime]);
-
-  const tables = showFuture ? futureTables : currentTables;
-
-  const timeSlots = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00"];
+  const tables = currentTables;
 
   const handleTableClick = (table: TableData) => {
     const hasAvailable = table.seats.some((s) => s === "available");
