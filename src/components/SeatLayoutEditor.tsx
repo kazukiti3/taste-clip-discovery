@@ -118,8 +118,8 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
           seat_name: seat.seat_name,
           seat_type: seat.seat_type,
           capacity: seat.capacity,
-          x: Math.round(seat.x),
-          y: Math.round(seat.y),
+          x: seat.x,
+          y: seat.y,
           width: seat.width,
           height: seat.height,
           is_active: seat.is_active,
@@ -134,6 +134,7 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
     if (!hasError) {
       toast({ title: "レイアウトを保存しました ✅" });
       setHasChanges(false);
+      onSaved?.();
     }
     setSaving(false);
   };
