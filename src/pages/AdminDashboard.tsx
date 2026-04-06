@@ -158,6 +158,9 @@ const AdminDashboard = () => {
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
   const [showLayoutEditor, setShowLayoutEditor] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
+  const [viewMode, setViewMode] = useState<"layout" | "timetable">("layout");
+  const [shopOpenTime, setShopOpenTime] = useState<string | undefined>();
+  const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
 
   const today = getJSTDate();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
