@@ -71,12 +71,25 @@ const ReservationPage = () => {
   const [shopOpenTime, setShopOpenTime] = useState<string>("11:00");
   const [shopCloseTime, setShopCloseTime] = useState<string>("23:00");
 
-  // Fetch seats and reservations from DB
+  // Generate 30-min slots from open to close
+  const laterSlots = useMemo(() => {
+    const startMin = timeToMinutes(shopOpenTime);
+    const endMin = timeToMinutes(shopCloseTime);
+    const slots: string[] = [];
+    for (let m = startMin; m <= endMin; m += 30) {
+      const h = Math.floor(m / 60);
+      const min = m % 60;
+      slots.push(`${h.toString().padStart(2, "0")}:${min.toString().padStart(2, "0")}`);
+    }
+    return slots;
+  }, [shopOpenTime, shopCloseTime]);
+
+  // Fetch seats, reservations, and shop info from DB
   const fetchData = async () => {
     setLoading(true);
     const reservationDate = formatDateForDb(selectedDate);
 
-    const [seatsRes, reservationsRes] = await Promise.all([
+    const [seatsRes, reservationsRes, shopRes] = await Promise.all([
       supabase
         .from("seats")
         .select("*")
@@ -89,21 +102,18 @@ const ReservationPage = () => {
         .eq("reservation_date", reservationDate)
         .eq("status", "confirmed")
         .eq("shop_id", shopId || "00000000-0000-0000-0000-000000000000"),
+      supabase
+        .from("shops")
+        .select("open_time, close_time")
+        .eq("id", shopId || "00000000-0000-0000-0000-000000000000")
+        .maybeSingle(),
     ]);
 
-    console.log("Seat availability query params:", {
-      shop_id: shopId || null,
-      reservation_date: reservationDate,
-      selected_time: selectedTime,
-    });
-
-    if (seatsRes.data) {
-      console.log("Fetched seats:", seatsRes.data);
-      setDbSeats(seatsRes.data);
-    }
-    if (reservationsRes.data) {
-      console.log("Fetched reservations:", reservationsRes.data);
-      setReservations(reservationsRes.data);
+    if (seatsRes.data) setDbSeats(seatsRes.data);
+    if (reservationsRes.data) setReservations(reservationsRes.data);
+    if (shopRes.data) {
+      if (shopRes.data.open_time) setShopOpenTime(shopRes.data.open_time);
+      if (shopRes.data.close_time) setShopCloseTime(shopRes.data.close_time);
     }
     setLoading(false);
   };
