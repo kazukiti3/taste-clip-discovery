@@ -26,6 +26,7 @@ interface Seat {
 interface SeatLayoutEditorProps {
   shopId: string;
   onClose: () => void;
+  onSaved?: () => void;
 }
 
 const SEAT_TYPES = [
@@ -35,7 +36,7 @@ const SEAT_TYPES = [
   { value: "sofa", label: "ソファ" },
 ];
 
-const SeatLayoutEditor = ({ shopId, onClose }: SeatLayoutEditorProps) => {
+const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) => {
   const { toast } = useToast();
   const [seats, setSeats] = useState<Seat[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,8 +118,8 @@ const SeatLayoutEditor = ({ shopId, onClose }: SeatLayoutEditorProps) => {
           seat_name: seat.seat_name,
           seat_type: seat.seat_type,
           capacity: seat.capacity,
-          x: Math.round(seat.x),
-          y: Math.round(seat.y),
+          x: seat.x,
+          y: seat.y,
           width: seat.width,
           height: seat.height,
           is_active: seat.is_active,
@@ -133,6 +134,7 @@ const SeatLayoutEditor = ({ shopId, onClose }: SeatLayoutEditorProps) => {
     if (!hasError) {
       toast({ title: "レイアウトを保存しました ✅" });
       setHasChanges(false);
+      onSaved?.();
     }
     setSaving(false);
   };
@@ -343,9 +345,10 @@ interface SeatLayoutEditorWithAuthProps {
   shopId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSaved?: () => void;
 }
 
-export const SeatLayoutEditorWithAuth = ({ shopId, open, onOpenChange }: SeatLayoutEditorWithAuthProps) => {
+export const SeatLayoutEditorWithAuth = ({ shopId, open, onOpenChange, onSaved }: SeatLayoutEditorWithAuthProps) => {
   const { toast } = useToast();
   const [step, setStep] = useState<"password" | "editor">("password");
   const [password, setPassword] = useState("");
@@ -383,7 +386,7 @@ export const SeatLayoutEditorWithAuth = ({ shopId, open, onOpenChange }: SeatLay
   if (step === "editor") {
     return (
       <div className="fixed inset-0 z-[60] bg-background">
-        <SeatLayoutEditor shopId={shopId} onClose={() => onOpenChange(false)} />
+        <SeatLayoutEditor shopId={shopId} onClose={() => onOpenChange(false)} onSaved={onSaved} />
       </div>
     );
   }
