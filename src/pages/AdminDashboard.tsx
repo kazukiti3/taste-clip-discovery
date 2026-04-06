@@ -786,37 +786,26 @@ const AdminDashboard = () => {
           </Button>
         </div>
 
-        <div className="grid grid-cols-4 gap-2">
-          {([
-            { key: "available" as SeatDisplayStatus, label: "空席", count: stats.available, dot: "bg-green-400", text: "text-green-700", bg: "bg-green-50 border-green-200", activeBg: "bg-green-200 border-green-500" },
-            { key: "reserved" as SeatDisplayStatus, label: "予約", count: stats.reserved, dot: "bg-yellow-400", text: "text-yellow-700", bg: "bg-yellow-50 border-yellow-200", activeBg: "bg-yellow-200 border-yellow-500" },
-            { key: "occupied" as SeatDisplayStatus, label: "使用中", count: stats.occupied, dot: "bg-red-400", text: "text-red-700", bg: "bg-red-50 border-red-200", activeBg: "bg-red-200 border-red-500" },
-            { key: "unavailable" as SeatDisplayStatus, label: "不可", count: stats.unavailable, dot: "bg-gray-400", text: "text-muted-foreground", bg: "bg-muted border-border", activeBg: "bg-muted border-foreground" },
-          ]).map(s => {
-            const isActive = statusFilter.has(s.key);
-            return (
-              <button
-                key={s.key}
-                onClick={() => toggleFilter(s.key)}
-                className={`flex flex-col items-center gap-1 px-2 py-3 rounded-xl border-2 transition-all active:scale-95 ${
-                  isActive ? s.activeBg : "bg-muted/30 border-border opacity-40"
-                }`}
-              >
-                <div className={`w-3 h-3 rounded-full ${s.dot}`} />
-                <span className={`text-lg font-black ${s.text}`}>{s.count}</span>
-                <span className={`text-[10px] font-bold ${s.text}`}>{s.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ── 3. TIME SELECTOR: NOW / LATER ──────────── */}
+        {/* ── 2. TIME SELECTOR: LATER / NOW ──────────── */}
         <div className="bg-card rounded-xl border border-border p-3">
           <div className="flex items-center gap-2 mb-2">
             <Clock className="w-4 h-4 text-muted-foreground" />
             <span className="text-xs font-bold text-muted-foreground">表示モード</span>
           </div>
           <div className="flex gap-2">
+            <button
+              onClick={() => { setIsNowMode(false); }}
+              className={`
+                relative flex-1 px-5 py-3 rounded-xl text-sm font-black transition-all
+                ${!isNowMode
+                  ? "bg-primary text-primary-foreground shadow-md"
+                  : "bg-muted/50 text-foreground hover:bg-primary/10 hover:text-primary"
+                }
+              `}
+            >
+              LATER
+            </button>
+
             <button
               onClick={() => { setIsNowMode(true); setLiveMinutes(getJSTMinutes()); }}
               className={`
@@ -834,19 +823,6 @@ const AdminDashboard = () => {
               {isNowMode && (
                 <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-white border-2 border-red-500 animate-pulse" />
               )}
-            </button>
-
-            <button
-              onClick={() => { setIsNowMode(false); }}
-              className={`
-                relative flex-1 px-5 py-3 rounded-xl text-sm font-black transition-all
-                ${!isNowMode
-                  ? "bg-primary text-primary-foreground shadow-md"
-                  : "bg-muted/50 text-foreground hover:bg-primary/10 hover:text-primary"
-                }
-              `}
-            >
-              LATER
             </button>
           </div>
 
@@ -877,6 +853,31 @@ const AdminDashboard = () => {
               })}
             </div>
           )}
+        </div>
+
+        {/* ── 3. STATUS FILTER BOXES ─────────────────── */}
+        <div className="grid grid-cols-4 gap-2">
+          {([
+            { key: "available" as SeatDisplayStatus, label: "空席", count: stats.available, dot: "bg-green-400", text: "text-green-700", bg: "bg-green-50 border-green-200", activeBg: "bg-green-200 border-green-500" },
+            { key: "reserved" as SeatDisplayStatus, label: "予約", count: stats.reserved, dot: "bg-yellow-400", text: "text-yellow-700", bg: "bg-yellow-50 border-yellow-200", activeBg: "bg-yellow-200 border-yellow-500" },
+            { key: "occupied" as SeatDisplayStatus, label: "使用中", count: stats.occupied, dot: "bg-red-400", text: "text-red-700", bg: "bg-red-50 border-red-200", activeBg: "bg-red-200 border-red-500" },
+            { key: "unavailable" as SeatDisplayStatus, label: "不可", count: stats.unavailable, dot: "bg-gray-400", text: "text-muted-foreground", bg: "bg-muted border-border", activeBg: "bg-muted border-foreground" },
+          ]).map(s => {
+            const isActive = statusFilter.has(s.key);
+            return (
+              <button
+                key={s.key}
+                onClick={() => toggleFilter(s.key)}
+                className={`flex flex-col items-center gap-1 px-2 py-3 rounded-xl border-2 transition-all active:scale-95 ${
+                  isActive ? s.activeBg : "bg-muted/30 border-border opacity-40"
+                }`}
+              >
+                <div className={`w-3 h-3 rounded-full ${s.dot}`} />
+                <span className={`text-lg font-black ${s.text}`}>{s.count}</span>
+                <span className={`text-[10px] font-bold ${s.text}`}>{s.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* ── TIMETABLE VIEW ──────────────────────── */}
