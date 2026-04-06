@@ -36,7 +36,7 @@ const SEAT_TYPES = [
   { value: "sofa", label: "ソファ" },
 ];
 
-const SeatLayoutEditor = ({ shopId, onClose }: SeatLayoutEditorProps) => {
+const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) => {
   const { toast } = useToast();
   const [seats, setSeats] = useState<Seat[]>([]);
   const [loading, setLoading] = useState(true);
