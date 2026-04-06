@@ -26,6 +26,7 @@ interface Seat {
 interface SeatLayoutEditorProps {
   shopId: string;
   onClose: () => void;
+  onSaved?: () => void;
 }
 
 const SEAT_TYPES = [
