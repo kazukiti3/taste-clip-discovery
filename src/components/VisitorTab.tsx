@@ -1014,51 +1014,13 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 key={h.shopId}
                 restaurant={{ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }); }}
-      />
-
-      {/* ===== QUICK FILTER RESULTS MODAL ===== */}
-      <Dialog open={!!quickFilterModal} onOpenChange={(open) => { if (!open) setQuickFilterModal(null); }}>
-        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto animate-scale-in p-0 gap-0 border-none [&>button]:hidden" style={{ background: "hsl(0, 0%, 7%)" }}>
-          <div className="p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-black text-white">{quickFilterModal?.label}</h3>
-              <button onClick={() => setQuickFilterModal(null)} className="w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "hsla(0, 0%, 100%, 0.1)" }}>
-                <span className="text-white/60 text-xs font-bold">✕</span>
-              </button>
-            </div>
-            <p className="text-[10px] font-bold mb-3" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>
-              {quickFilterModal?.restaurants.length || 0}件のおすすめ
-            </p>
-            <div className="flex flex-col gap-2">
-              {quickFilterModal?.restaurants.map((r, idx) => {
-                const shop = shops?.find(sh => sh.id === r.shopId);
-                return (
-                  <button key={r.shopId || idx} onClick={() => { setQuickFilterModal(null); handleThumbnailClick(r); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all hover:scale-[1.01]" style={{ background: "hsla(0, 0%, 100%, 0.06)" }}>
-                    <img src={r.image} alt={r.name} className="w-12 h-12 rounded-lg object-cover" />
-                    <div className="text-left flex-1 min-w-0">
-                      <p className="text-sm font-bold text-white truncate">{r.name}</p>
-                      <p className="text-[10px] mt-0.5" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
-                        {r.area}{shop?.genre ? ` · ${shop.genre}` : ""}{r.price ? ` · ${r.price}` : ""}
-                      </p>
-                      {shop?.rating && (
-                        <div className="flex items-center gap-1 mt-0.5">
-                          <Star className="w-3 h-3" style={{ color: "hsl(45, 100%, 50%)" }} />
-                          <span className="text-[10px] font-bold" style={{ color: "hsl(45, 100%, 50%)" }}>{Number(shop.rating).toFixed(1)}</span>
-                        </div>
-                      )}
-                    </div>
-                    <ChevronRight className="w-4 h-4 shrink-0" style={{ color: "hsla(0, 0%, 100%, 0.3)" }} />
-                  </button>
-                );
-              })}
-              {quickFilterModal?.restaurants.length === 0 && (
-                <p className="text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>該当するお店がありません</p>
-              )}
-            </div>
+              />
+            )) : historyModal === "favorites_history" && favHistoryTab === "history" && (
+              <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだ閲覧履歴がありません</p>
+            ))}
           </div>
         </DialogContent>
       </Dialog>
-            )) : historyModal === "favorites_history" && favHistoryTab === "history" && (
               <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだ閲覧履歴がありません</p>
             ))}
           </div>
