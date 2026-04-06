@@ -53,6 +53,7 @@ const ReservationPage = () => {
 
   const [selectedDate] = useState("2026/3/20");
   const [selectedTime, setSelectedTime] = useState("19:00");
+  const [isNowMode, setIsNowMode] = useState(true);
   const [showFuture, setShowFuture] = useState(false);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
