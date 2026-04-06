@@ -87,6 +87,7 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
 
   const addSeat = async () => {
     const newName = `席${seats.length + 1}`;
+    const defaultSize = getDefaultSize("table", 2);
     const { data, error } = await supabase
       .from("seats")
       .insert({
@@ -96,8 +97,8 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
         capacity: 2,
         x: 50 + Math.random() * 200,
         y: 50 + Math.random() * 200,
-        width: 120,
-        height: 70,
+        width: defaultSize.width,
+        height: defaultSize.height,
         is_active: true,
         display_order: seats.length,
       })
