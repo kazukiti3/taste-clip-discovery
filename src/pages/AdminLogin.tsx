@@ -16,12 +16,25 @@ const AdminLogin = () => {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
       toast({ title: "ログインに失敗しました", description: error.message, variant: "destructive" });
       setLoading(false);
       return;
+    }
+
+    // Check if user is a shop admin
+    const userId = authData.user?.id;
+    if (userId) {
+      const { data: adminData } = await supabase
+        .from("shop_admins").select("shop_id").eq("user_id", userId).maybeSingle();
+      if (!adminData?.shop_id) {
+        await supabase.auth.signOut();
+        toast({ title: "アクセス権限がありません", description: "このアカウントには店舗管理権限がありません。", variant: "destructive" });
+        setLoading(false);
+        return;
+      }
     }
 
     toast({ title: "ログインしました" });
