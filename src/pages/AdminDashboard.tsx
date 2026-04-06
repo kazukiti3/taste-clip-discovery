@@ -167,6 +167,7 @@ const AdminDashboard = () => {
   const todayLabel = `${today.getMonth() + 1}/${today.getDate()} (${DAY_NAMES[today.getDay()]})`;
 
   const timeSlots = useMemo(() => generateTimeSlots(), []);
+  const laterSlots = useMemo(() => generateLaterSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
   const positions = useMemo(() => mapPositions(seats), [seats]);
 
   // Live clock — updates every 15s
