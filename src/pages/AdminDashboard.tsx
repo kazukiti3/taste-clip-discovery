@@ -171,33 +171,19 @@ const AdminDashboard = () => {
     if (!user) { navigate("/admin/login"); return; }
     setAdminUserId(user.id);
 
+    // Route protection: check shop_admins linkage
     const { data: adminData } = await supabase
       .from("shop_admins").select("shop_id").eq("user_id", user.id).maybeSingle();
 
-    let resolvedShopId: string | null = null;
-
-    if (adminData?.shop_id) {
-      resolvedShopId = adminData.shop_id;
-      setShopId(resolvedShopId);
-    } else {
-      const { data: allShops } = await supabase.from("shops").select("id, name").eq("is_active", true).order("name");
-      if (allShops && allShops.length > 0) {
-        setAvailableShops(allShops as { id: string; name: string }[]);
-        if (allShops.length === 1) {
-          resolvedShopId = allShops[0].id;
-          setShopId(resolvedShopId);
-        } else {
-          setLoading(false);
-          return;
-        }
-      } else {
-        toast({ title: "店舗が見つかりません", variant: "destructive" });
-        setLoading(false);
-        return;
-      }
+    if (!adminData?.shop_id) {
+      // User is not a shop admin — deny access
+      setAccessDenied(true);
+      setLoading(false);
+      return;
     }
 
-    if (!resolvedShopId) { setLoading(false); return; }
+    const resolvedShopId = adminData.shop_id;
+    setShopId(resolvedShopId);
 
     const [shopRes, seatsRes, resRes] = await Promise.all([
       supabase.from("shops").select("name").eq("id", resolvedShopId).single(),
