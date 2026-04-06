@@ -707,9 +707,9 @@ const AdminDashboard = () => {
         </div>
       </header>
 
-      {/* Tab switcher */}
-      <div className="max-w-6xl mx-auto w-full px-4 pt-3">
-        <div className="flex gap-1 bg-muted/50 rounded-xl p-1 overflow-x-auto">
+      {/* Fixed Bottom Tab Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-[0_-2px_10px_rgba(0,0,0,0.08)]">
+        <div className="max-w-6xl mx-auto flex items-center justify-around h-14">
           {([
             { id: "seats" as const, label: "座席管理", icon: Store },
             { id: "capture" as const, label: "Camera", icon: Camera },
@@ -720,15 +720,16 @@ const AdminDashboard = () => {
             <button
               key={id}
               onClick={() => setActiveTab(id)}
-              className={`flex-1 flex items-center justify-center gap-1 px-2 md:px-3 py-2.5 rounded-lg text-xs md:text-sm font-bold transition-all whitespace-nowrap ${
-                activeTab === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg transition-all ${
+                activeTab === id ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              <Icon className="w-4 h-4" /> {label}
+              <Icon className={`w-5 h-5 ${activeTab === id ? "text-primary" : ""}`} />
+              <span className="text-[9px] font-bold">{label}</span>
             </button>
           ))}
         </div>
-      </div>
+      </nav>
 
       {/* Seat Layout Editor */}
       {shopId && (
