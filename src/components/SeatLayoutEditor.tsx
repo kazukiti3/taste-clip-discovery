@@ -386,7 +386,7 @@ export const SeatLayoutEditorWithAuth = ({ shopId, open, onOpenChange, onSaved }
   if (step === "editor") {
     return (
       <div className="fixed inset-0 z-[60] bg-background">
-        <SeatLayoutEditor shopId={shopId} onClose={() => onOpenChange(false)} />
+        <SeatLayoutEditor shopId={shopId} onClose={() => onOpenChange(false)} onSaved={onSaved} />
       </div>
     );
   }
