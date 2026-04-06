@@ -269,6 +269,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeOptions, setActiveOptions] = useState<Set<string>>(new Set());
+  const [quickFilterModal, setQuickFilterModal] = useState<{ label: string; restaurants: Restaurant[] } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -440,17 +441,24 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       });
     }
 
-    const genreSet = new Map<string, string>();
+    const genreCount = new Map<string, number>();
+    const genreEmoji = new Map<string, string>();
     filteredShops.forEach(s => {
-      if (s.genre && !genreSet.has(s.genre)) {
-        genreSet.set(s.genre, emojiMap[s.genre] || "🍽️");
+      if (s.genre) {
+        genreCount.set(s.genre, (genreCount.get(s.genre) || 0) + 1);
+        if (!genreEmoji.has(s.genre)) {
+          genreEmoji.set(s.genre, emojiMap[s.genre] || "🍽️");
+        }
       }
     });
-    return Array.from(genreSet.entries()).map(([genre, emoji]) => ({
-      id: genre.toLowerCase().replace(/\s+/g, ""),
-      label: genre,
-      emoji,
-    }));
+    return Array.from(genreCount.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([genre, count]) => ({
+        id: genre.toLowerCase().replace(/\s+/g, ""),
+        label: genre,
+        emoji: genreEmoji.get(genre) || "🍽️",
+        count,
+      }));
   }, [shops, activeOptions]);
 
   if (isLoading) {
@@ -741,7 +749,36 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
           {/* ===== QUICK FILTER CIRCLES (below video) ===== */}
           <div className="px-3 mt-3">
-            <div className="flex items-center justify-around">
+            <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
+              {/* 今すぐ入れるお店 button */}
+              {(() => {
+                const availableShops = shops ? shops.filter(s => {
+                  if (!s.open_time || !s.close_time) return true;
+                  const now = new Date();
+                  const h = now.getHours();
+                  const openH = parseInt(s.open_time.split(":")[0], 10);
+                  const closeH = parseInt(s.close_time.split(":")[0], 10);
+                  return h >= openH && h < closeH;
+                }) : [];
+                const count = availableShops.length;
+                return (
+                  <button
+                    onClick={() => {
+                      const results = availableShops.map((s, i) => shopToRestaurant(s, i));
+                      setQuickFilterModal({ label: "今すぐ入れるお店 🔥", restaurants: results });
+                    }}
+                    className="flex flex-col items-center gap-1.5 shrink-0"
+                  >
+                    <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(0, 80%, 55%), hsl(45, 100%, 50%), hsl(30, 100%, 50%))", padding: "2.5px" }}>
+                      <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
+                        🔥
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>今すぐ</span>
+                    <span className="text-[8px] font-bold -mt-1" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}>{count}件</span>
+                  </button>
+                );
+              })()}
               {[
                 { label: "1人", emoji: "🧑", filterFn: (s: ShopRow) => s.total_seats != null && s.total_seats <= 20 },
                 { label: "家族", emoji: "👨‍👩‍👧‍👦", filterFn: (s: ShopRow) => s.is_family_friendly === true },
@@ -750,49 +787,24 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 { label: "人気", emoji: "👑", filterFn: (s: ShopRow) => (s.rating ?? 0) >= 4.0 },
                 { label: "コスパ", emoji: "💰", filterFn: (s: ShopRow) => s.average_budget_min != null && s.average_budget_min <= 3000 },
               ].map(({ label, emoji, filterFn }) => {
-                const count = shops ? shops.filter(filterFn).length : 0;
-                const isActive = activeOptions.has(label);
+                const filtered = shops ? shops.filter(filterFn) : [];
+                const count = filtered.length;
                 return (
                   <button
                     key={label}
                     onClick={() => {
-                      setActiveOptions(prev => {
-                        const next = new Set(prev);
-                        if (next.has(label)) next.delete(label);
-                        else next.add(label);
-                        return next;
-                      });
+                      const results = filtered.map((s, i) => shopToRestaurant(s, i));
+                      setQuickFilterModal({ label, restaurants: results });
                     }}
-                    className="flex flex-col items-center gap-1 shrink-0"
+                    className="flex flex-col items-center gap-1.5 shrink-0"
                   >
-                    <div
-                      className="w-12 h-12 rounded-full flex items-center justify-center text-lg transition-all"
-                      style={{
-                        background: isActive
-                          ? "linear-gradient(135deg, hsl(45, 100%, 50%), hsl(30, 100%, 50%))"
-                          : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.1)",
-                        border: `2px solid ${isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.15)"}`,
-                        boxShadow: isActive ? "0 2px 8px hsla(45, 100%, 50%, 0.3)" : "none",
-                      }}
-                    >
-                      {emoji}
+                    <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(330, 80%, 55%), hsl(45, 100%, 50%), hsl(280, 80%, 55%))", padding: "2.5px" }}>
+                      <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
+                        {emoji}
+                      </div>
                     </div>
-                    <span
-                      className="text-[10px] font-bold"
-                      style={{
-                        color: isActive
-                          ? "hsl(45, 100%, 50%)"
-                          : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
-                      }}
-                    >
-                      {label}
-                    </span>
-                    <span
-                      className="text-[8px] font-bold -mt-0.5"
-                      style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}
-                    >
-                      {count}件
-                    </span>
+                    <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>{label}</span>
+                    <span className="text-[8px] font-bold -mt-1" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}>{count}件</span>
                   </button>
                 );
               })}
@@ -1023,7 +1035,49 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         }}
       />
 
-      {/* ===== SEARCH MODAL ===== */}
+      {/* ===== QUICK FILTER RESULTS MODAL ===== */}
+      <Dialog open={!!quickFilterModal} onOpenChange={(open) => { if (!open) setQuickFilterModal(null); }}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto animate-scale-in p-0 gap-0 border-none [&>button]:hidden" style={{ background: "hsl(0, 0%, 7%)" }}>
+          <div className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-black text-white">{quickFilterModal?.label}</h3>
+              <button onClick={() => setQuickFilterModal(null)} className="w-7 h-7 rounded-full flex items-center justify-center" style={{ background: "hsla(0, 0%, 100%, 0.1)" }}>
+                <span className="text-white/60 text-xs font-bold">✕</span>
+              </button>
+            </div>
+            <p className="text-[10px] font-bold mb-3" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>
+              {quickFilterModal?.restaurants.length || 0}件のおすすめ
+            </p>
+            <div className="flex flex-col gap-2">
+              {quickFilterModal?.restaurants.map((r, idx) => {
+                const shop = shops?.find(sh => sh.id === r.shopId);
+                return (
+                  <button key={r.shopId || idx} onClick={() => { setQuickFilterModal(null); handleThumbnailClick(r); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all hover:scale-[1.01]" style={{ background: "hsla(0, 0%, 100%, 0.06)" }}>
+                    <img src={r.image} alt={r.name} className="w-12 h-12 rounded-lg object-cover" />
+                    <div className="text-left flex-1 min-w-0">
+                      <p className="text-sm font-bold text-white truncate">{r.name}</p>
+                      <p className="text-[10px] mt-0.5" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
+                        {r.area}{shop?.genre ? ` · ${shop.genre}` : ""}{r.price ? ` · ${r.price}` : ""}
+                      </p>
+                      {shop?.rating && (
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <Star className="w-3 h-3" style={{ color: "hsl(45, 100%, 50%)" }} />
+                          <span className="text-[10px] font-bold" style={{ color: "hsl(45, 100%, 50%)" }}>{Number(shop.rating).toFixed(1)}</span>
+                        </div>
+                      )}
+                    </div>
+                    <ChevronRight className="w-4 h-4 shrink-0" style={{ color: "hsla(0, 0%, 100%, 0.3)" }} />
+                  </button>
+                );
+              })}
+              {quickFilterModal?.restaurants.length === 0 && (
+                <p className="text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>該当するお店がありません</p>
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent className="max-w-md p-0 gap-0 rounded-2xl border-none overflow-hidden [&>button]:hidden" style={{ background: "hsl(0, 0%, 7%)" }}>
           <div className="flex flex-col p-5 pb-8" style={{ maxHeight: "85vh", overflowY: "auto" }}>
