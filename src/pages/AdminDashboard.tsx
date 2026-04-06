@@ -763,7 +763,7 @@ const AdminDashboard = () => {
           <AdminSubmissionReview adminUserId={adminUserId || ""} />
         </div>
       ) : (
-      <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 ${selectedSeatId && isMobile ? "pb-48" : ""}`}>
+      <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 pb-20 ${selectedSeatId && isMobile ? "pb-64" : ""}`}>
 
         {/* Top action buttons */}
         <div className="flex items-center justify-between gap-2">
