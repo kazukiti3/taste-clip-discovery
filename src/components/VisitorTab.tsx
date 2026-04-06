@@ -1021,11 +1021,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           </div>
         </DialogContent>
       </Dialog>
-              <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだ閲覧履歴がありません</p>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
       <QuickReservationModal open={quickReserveOpen} onOpenChange={setQuickReserveOpen} />
       <LocationStoriesModal
         open={!!storyLocation}
