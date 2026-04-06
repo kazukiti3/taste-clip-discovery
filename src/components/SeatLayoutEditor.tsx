@@ -36,6 +36,21 @@ const SEAT_TYPES = [
   { value: "sofa", label: "ソファ" },
 ];
 
+const SIZE_PRESETS = [
+  { label: "S", width: 80, height: 50 },
+  { label: "M", width: 120, height: 70 },
+  { label: "L", width: 160, height: 100 },
+  { label: "XL", width: 220, height: 130 },
+];
+
+const getDefaultSize = (type: string, capacity: number) => {
+  if (type === "private") return { width: 180 + capacity * 15, height: 110 + capacity * 10 };
+  if (type === "counter") return { width: 70 + capacity * 10, height: 45 };
+  if (type === "sofa") return { width: 130 + capacity * 12, height: 80 + capacity * 5 };
+  // table
+  return { width: 90 + capacity * 20, height: 55 + capacity * 10 };
+};
+
 const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) => {
   const { toast } = useToast();
   const [seats, setSeats] = useState<Seat[]>([]);
