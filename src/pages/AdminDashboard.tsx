@@ -171,7 +171,8 @@ const AdminDashboard = () => {
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getJSTMinutes);
-  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "submissions" | "hours">("seats");
+  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "submissions" | "hours">("seats");
+  const [cameraSubTab, setCameraSubTab] = useState<"camera" | "devices" | "gallery">("camera");
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
   const [showLayoutEditor, setShowLayoutEditor] = useState(false);
