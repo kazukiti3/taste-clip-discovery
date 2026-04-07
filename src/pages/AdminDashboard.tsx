@@ -394,7 +394,7 @@ const AdminDashboard = () => {
     setIsInserting(false);
   };
 
-  /* ── release seat ──────────────────────────── */
+  /* ── release seat (supports multi-seat) ──────── */
   const releaseSeat = async (reservationId: string) => {
     setUpdatingId(reservationId);
     const { error } = await supabase.from("reservations").update({ status: "completed" }).eq("id", reservationId);
@@ -404,6 +404,32 @@ const AdminDashboard = () => {
       toast({ title: "座席を解放しました" });
       await refreshReservations();
     }
+    setUpdatingId(null);
+  };
+
+  const releaseMultipleSeats = async () => {
+    if (selectedSeatIds.size === 0) return;
+    const reservationIds: string[] = [];
+    for (const seatId of selectedSeatIds) {
+      const { reservation } = getSeatStatus(seatId);
+      if (reservation && (reservation.status === "checked_in" || reservation.status === "confirmed")) {
+        reservationIds.push(reservation.id);
+      }
+    }
+    if (reservationIds.length === 0) return;
+    setUpdatingId("multi-release");
+    let hasError = false;
+    for (const rid of reservationIds) {
+      const { error } = await supabase.from("reservations").update({ status: "completed" }).eq("id", rid);
+      if (error) hasError = true;
+    }
+    if (hasError) {
+      toast({ title: "一部の解放に失敗しました", variant: "destructive" });
+    } else {
+      toast({ title: `${reservationIds.length}席を解放しました` });
+    }
+    await refreshReservations();
+    setSelectedSeatIds(new Set());
     setUpdatingId(null);
   };
 
