@@ -1725,34 +1725,50 @@ const AdminDashboard = () => {
                 {selectedSeatIds.size > 1 ? `${selectedSeatIds.size}席に案内する` : "この座席に案内する"}
               </button>
             </div>
-          ) : selectedSeatInfo.status === "reserved" && selectedSeatInfo.reservation ? (
-            <div className="flex gap-2">
-              <button
-                onClick={() => updateStatus(selectedSeatInfo.reservation!.id, "checked_in")}
-                disabled={updatingId === selectedSeatInfo.reservation!.id}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-4 rounded-xl bg-green-500 text-white text-sm font-black disabled:opacity-50 active:scale-95"
-              >
-                {updatingId === selectedSeatInfo.reservation!.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle className="w-5 h-5" />}
-                来店済
-              </button>
-              <button
-                onClick={() => releaseSeat(selectedSeatInfo.reservation!.id)}
-                disabled={updatingId === selectedSeatInfo.reservation!.id}
-                className="flex-1 flex items-center justify-center gap-2 px-3 py-4 rounded-xl bg-blue-500 text-white text-sm font-black disabled:opacity-50 active:scale-95"
-              >
-                <Unlock className="w-5 h-5" />
-                解放
-              </button>
-            </div>
-          ) : selectedSeatInfo.status === "occupied" && selectedSeatInfo.reservation ? (
-            <button
-              onClick={() => releaseSeat(selectedSeatInfo.reservation!.id)}
-              disabled={updatingId === selectedSeatInfo.reservation!.id}
-              className="w-full flex items-center justify-center gap-2 px-4 py-4 rounded-xl bg-blue-500 text-white text-base font-black disabled:opacity-50 active:scale-95"
-            >
-              {updatingId === selectedSeatInfo.reservation!.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <Unlock className="w-5 h-5" />}
-              座席を解放する
-            </button>
+          ) : (selectedSeatInfo.status === "reserved" || selectedSeatInfo.status === "occupied") && selectedSeatInfo.reservation ? (
+            (() => {
+              const mobileMultiReleaseCount = selectedSeatIds.size > 1
+                ? Array.from(selectedSeatIds).filter(id => {
+                    const { status, reservation } = getSeatStatus(id);
+                    return reservation && (status === "occupied" || status === "reserved");
+                  }).length
+                : 0;
+              return (
+                <div className="space-y-2">
+                  {selectedSeatIds.size > 1 && mobileMultiReleaseCount > 1 ? (
+                    <button
+                      onClick={() => releaseMultipleSeats()}
+                      disabled={updatingId === "multi-release"}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-4 rounded-xl bg-blue-500 text-white text-base font-black disabled:opacity-50 active:scale-95"
+                    >
+                      {updatingId === "multi-release" ? <Loader2 className="w-5 h-5 animate-spin" /> : <Unlock className="w-5 h-5" />}
+                      {mobileMultiReleaseCount}席をまとめて解放
+                    </button>
+                  ) : (
+                    <div className="flex gap-2">
+                      {selectedSeatInfo.status === "reserved" && (
+                        <button
+                          onClick={() => updateStatus(selectedSeatInfo.reservation!.id, "checked_in")}
+                          disabled={updatingId === selectedSeatInfo.reservation!.id}
+                          className="flex-1 flex items-center justify-center gap-2 px-3 py-4 rounded-xl bg-green-500 text-white text-sm font-black disabled:opacity-50 active:scale-95"
+                        >
+                          {updatingId === selectedSeatInfo.reservation!.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle className="w-5 h-5" />}
+                          来店済
+                        </button>
+                      )}
+                      <button
+                        onClick={() => releaseSeat(selectedSeatInfo.reservation!.id)}
+                        disabled={updatingId === selectedSeatInfo.reservation!.id}
+                        className="flex-1 flex items-center justify-center gap-2 px-3 py-4 rounded-xl bg-blue-500 text-white text-sm font-black disabled:opacity-50 active:scale-95"
+                      >
+                        <Unlock className="w-5 h-5" />
+                        解放
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()
           ) : selectedSeatInfo.status === "unavailable" && selectedSeatInfo.reservation ? (
             <button
               onClick={() => releaseSeat(selectedSeatInfo.reservation!.id)}
