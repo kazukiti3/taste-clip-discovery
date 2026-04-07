@@ -411,142 +411,206 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
           </div>
         </div>
 
-        {/* Content */}
+        {/* Action buttons - equalized */}
+        <div className="px-4 pt-4 flex gap-2">
+          <Button
+            onClick={() => setReservationOpen(true)}
+            className="flex-1 py-4 rounded-xl text-sm font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
+          >
+            今すぐ予約
+          </Button>
+          <button
+            onClick={() => {
+              if (!user) {
+                setAuthOpen(true);
+                return;
+              }
+              if (restaurant.shopId) {
+                toggleFavorite.mutate(restaurant.shopId);
+              }
+            }}
+            className="flex-1 py-4 rounded-xl flex items-center justify-center gap-2 border-2 text-sm font-black transition-all"
+            style={{
+              background: restaurant.shopId && isFavorited(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.1)" : "transparent",
+              borderColor: restaurant.shopId && isFavorited(restaurant.shopId) ? "hsl(0, 80%, 55%)" : "hsl(var(--border))",
+              color: restaurant.shopId && isFavorited(restaurant.shopId) ? "hsl(0, 80%, 55%)" : "hsl(var(--foreground))",
+            }}
+          >
+            <Heart
+              className={`w-5 h-5 transition-all ${restaurant.shopId && isFavorited(restaurant.shopId) ? "fill-red-500 text-red-500" : "text-muted-foreground"}`}
+            />
+            LIKE
+          </button>
+        </div>
+
+        {/* Tab navigation */}
+        <div className="px-4 pt-3">
+          <div className="flex rounded-xl bg-muted/50 border border-border p-1">
+            {([
+              { key: "overview" as const, label: "概要" },
+              { key: "menu" as const, label: "メニュー" },
+              { key: "reviews" as const, label: "レビュー" },
+            ]).map(tab => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveDetailTab(tab.key)}
+                className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
+                  activeDetailTab === tab.key
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Tab content */}
         <div className="p-4 space-y-3">
-          {description && (
-            <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
+          {activeDetailTab === "overview" && (
+            <>
+              {description && (
+                <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>
+              )}
+
+              <div className="grid grid-cols-3 gap-2">
+                <div className="bg-muted/50 rounded-lg p-3">
+                  <Clock className="w-4 h-4 mb-1 text-primary" />
+                  <p className="text-[9px] text-muted-foreground">営業時間</p>
+                  <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{hours || "—"}</p>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-3">
+                  <Star className="w-4 h-4 mb-1 text-primary" />
+                  <p className="text-[9px] text-muted-foreground">予算</p>
+                  <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
+                </div>
+                <div className="bg-muted/50 rounded-lg p-3">
+                  <Users className="w-4 h-4 mb-1 text-primary" />
+                  <p className="text-[9px] text-muted-foreground">席数</p>
+                  <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}席</p>
+                </div>
+              </div>
+
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setGoogleInfoOpen(true);
+                }}
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Googleで詳細を見る
+              </button>
+
+              {/* Photos section */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-black text-foreground">写真</h3>
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline disabled:opacity-50"
+                  >
+                    <ImagePlus className="w-3.5 h-3.5" />
+                    {uploading ? "アップロード中..." : "写真を追加"}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handlePhotoUpload}
+                  />
+                </div>
+                {shopPhotos && shopPhotos.length > 0 && (
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    {shopPhotos.map(photo => (
+                      <img
+                        key={photo.id}
+                        src={photo.image_url}
+                        alt="User photo"
+                        className="w-24 h-24 rounded-lg object-cover shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
+                        onClick={() => setLightboxUrl(photo.image_url)}
+                      />
+                    ))}
+                  </div>
+                )}
+                {(!shopPhotos || shopPhotos.length === 0) && (
+                  <p className="text-xs text-muted-foreground text-center py-3">まだ写真がありません。最初の写真を追加しましょう！</p>
+                )}
+              </div>
+            </>
           )}
 
-          <div className="grid grid-cols-3 gap-2">
-            <div className="bg-muted/50 rounded-lg p-3">
-              <Clock className="w-4 h-4 mb-1 text-primary" />
-              <p className="text-[9px] text-muted-foreground">営業時間</p>
-              <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{hours || "—"}</p>
-            </div>
-            <div className="bg-muted/50 rounded-lg p-3">
-              <Star className="w-4 h-4 mb-1 text-primary" />
-              <p className="text-[9px] text-muted-foreground">予算</p>
-              <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
-            </div>
-            <div className="bg-muted/50 rounded-lg p-3">
-              <Users className="w-4 h-4 mb-1 text-primary" />
-              <p className="text-[9px] text-muted-foreground">席数</p>
-              <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}席</p>
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              onClick={() => {
-                if (!user) {
-                  setAuthOpen(true);
-                  return;
-                }
-                if (restaurant.shopId) {
-                  toggleFavorite.mutate(restaurant.shopId);
-                }
-              }}
-              className="shrink-0 w-14 h-14 rounded-xl flex items-center justify-center border transition-all"
-              style={{
-                background: restaurant.shopId && isFavorited(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.15)" : "hsla(0, 0%, 50%, 0.1)",
-                borderColor: restaurant.shopId && isFavorited(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.3)" : "hsla(0, 0%, 50%, 0.2)",
-              }}
-            >
-              <Heart
-                className={`w-6 h-6 transition-all ${restaurant.shopId && isFavorited(restaurant.shopId) ? "fill-red-500 text-red-500 scale-110" : "text-muted-foreground"}`}
-              />
-            </button>
-            <Button
-              onClick={() => setReservationOpen(true)}
-              className="flex-1 py-5 rounded-xl text-base font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
-            >
-              今すぐ予約
-            </Button>
-          </div>
-
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setGoogleInfoOpen(true);
-            }}
-            className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary"
-          >
-            <ExternalLink className="w-4 h-4" />
-            Googleで詳細を見る
-          </button>
-
-          <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
-            <div className="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 shadow-md bg-black">
-              {foodPlaying && heroVideo ? (
-                <video
-                  src={heroVideo}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <>
-                  <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
-                  {heroVideo && (
-                    <button
-                      onClick={() => setFoodPlaying(true)}
-                      className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/40 transition-colors"
-                    >
-                      <Play className="w-6 h-6 text-white fill-white" />
-                    </button>
+          {activeDetailTab === "menu" && (
+            <>
+              <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
+                <div className="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 shadow-md bg-black">
+                  {foodPlaying && heroVideo ? (
+                    <video
+                      src={heroVideo}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <>
+                      <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
+                      {heroVideo && (
+                        <button
+                          onClick={() => setFoodPlaying(true)}
+                          className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/40 transition-colors"
+                        >
+                          <Play className="w-6 h-6 text-white fill-white" />
+                        </button>
+                      )}
+                    </>
                   )}
-                </>
-              )}
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">人気メニューの価格帯</p>
-              <p className="text-2xl font-black text-foreground">{restaurant.price}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">〜 平均 {avgPrice}</p>
-            </div>
-          </div>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">人気メニューの価格帯</p>
+                  <p className="text-2xl font-black text-foreground">{restaurant.price}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">〜 平均 {avgPrice}</p>
+                </div>
+              </div>
 
-          {/* ===== USER PHOTOS SECTION ===== */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-foreground">写真</h3>
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline disabled:opacity-50"
-              >
-                <ImagePlus className="w-3.5 h-3.5" />
-                {uploading ? "アップロード中..." : "写真を追加"}
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handlePhotoUpload}
-              />
-            </div>
-            {shopPhotos && shopPhotos.length > 0 && (
-              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                {shopPhotos.map(photo => (
-                  <img
-                    key={photo.id}
-                    src={photo.image_url}
-                    alt="User photo"
-                    className="w-24 h-24 rounded-lg object-cover shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
-                    onClick={() => setLightboxUrl(photo.image_url)}
-                  />
+              {/* Favorite food ranking */}
+              <div className="space-y-2">
+                <h3 className="text-sm font-black text-foreground">🏆 人気メニューランキング</h3>
+                {[
+                  { rank: 1, name: "おすすめ盛り合わせ", price: "¥1,200" },
+                  { rank: 2, name: "本日の特選", price: "¥980" },
+                  { rank: 3, name: "シェフのおすすめ", price: "¥1,500" },
+                ].map(item => (
+                  <div key={item.rank} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 border border-border/50">
+                    <span
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0"
+                      style={{
+                        background: item.rank === 1
+                          ? "linear-gradient(135deg, hsl(43, 96%, 56%), hsl(30, 100%, 50%))"
+                          : item.rank === 2
+                          ? "linear-gradient(135deg, hsl(0, 0%, 75%), hsl(0, 0%, 63%))"
+                          : "linear-gradient(135deg, hsl(25, 57%, 50%), hsl(15, 50%, 35%))",
+                      }}
+                    >
+                      {item.rank}
+                    </span>
+                    <div className="flex-1">
+                      <p className="text-xs font-bold text-foreground">{item.name}</p>
+                    </div>
+                    <span className="text-xs font-bold text-primary">{item.price}</span>
+                  </div>
                 ))}
               </div>
-            )}
-            {(!shopPhotos || shopPhotos.length === 0) && (
-              <p className="text-xs text-muted-foreground text-center py-3">まだ写真がありません。最初の写真を追加しましょう！</p>
-            )}
-          </div>
+            </>
+          )}
 
-          {/* ===== REVIEWS SECTION ===== */}
-          <ReviewsSection shopId={shopData?.id || restaurant.shopId} />
+          {activeDetailTab === "reviews" && (
+            <ReviewsSection shopId={shopData?.id || restaurant.shopId} />
+          )}
         </div>
         </div>
       </DialogContent>
