@@ -199,8 +199,8 @@ const AdminDashboard = () => {
   const [editResPartySize, setEditResPartySize] = useState(1);
   const [savingRes, setSavingRes] = useState(false);
 
-  // Timetable collapsible categories
-  const [expandedTypes, setExpandedTypes] = useState<Set<string>>(new Set());
+  // Timetable active category tab
+  const [timetableActiveType, setTimetableActiveType] = useState<string>("");
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   // Walk-in end time selector
