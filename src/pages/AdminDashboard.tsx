@@ -1322,25 +1322,45 @@ const AdminDashboard = () => {
       ) : (
       <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 pb-20 ${selectedSeatIds.size > 0 && isMobile ? "pb-60" : ""}`}>
 
-        {/* Top action buttons */}
-        <div className="flex items-center justify-between gap-2">
-          <Button
-            variant="outline"
-            onClick={() => setViewMode(viewMode === "layout" ? "timetable" : "layout")}
-            className="gap-2 text-xs font-bold"
-            size="sm"
-          >
-            <Clock className="w-4 h-4" />
-            {viewMode === "layout" ? "タイムテーブル表示" : "レイアウト表示"}
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setShowLayoutEditor(true)}
-            className="gap-2 text-xs font-bold"
-            size="sm"
-          >
-            <GripVertical className="w-4 h-4" /> 座席レイアウト編集
-          </Button>
+        {/* Sticky top action buttons + date */}
+        <div className="sticky top-[57px] z-40 bg-background -mx-4 px-4 pb-2 pt-1 space-y-2 border-b border-border">
+          <div className="flex items-center justify-between gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setViewMode(viewMode === "layout" ? "timetable" : "layout")}
+              className="gap-2 text-xs font-bold"
+              size="sm"
+            >
+              <Clock className="w-4 h-4" />
+              {viewMode === "layout" ? "タイムテーブル表示" : "レイアウト表示"}
+            </Button>
+            <div className="flex items-center gap-2">
+              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                <PopoverTrigger asChild>
+                  <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/60 border border-border hover:bg-muted transition-colors">
+                    <CalendarDays className="w-3.5 h-3.5 text-primary" />
+                    <span className="text-xs font-bold text-foreground">{dateLabel(selectedDate)}</span>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 z-[70]" align="end">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
+              <Button
+                variant="outline"
+                onClick={() => setShowLayoutEditor(true)}
+                className="gap-2 text-xs font-bold"
+                size="sm"
+              >
+                <GripVertical className="w-4 h-4" /> 座席レイアウト編集
+              </Button>
+            </div>
+          </div>
         </div>
 
         {/* ── DATE SWITCHER ──────────────────────── */}
