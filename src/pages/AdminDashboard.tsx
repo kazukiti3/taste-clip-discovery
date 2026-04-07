@@ -11,6 +11,9 @@ import {
   CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera, Smartphone,
   ChevronRight, ChevronLeft, Lightbulb, FileText, GripVertical, CalendarDays, Settings
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
 import CameraCapturePage from "@/components/CameraCapturePage";
 import CameraDeviceManager from "@/components/CameraDeviceManager";
 import CaptureGallery from "@/components/CaptureGallery";
