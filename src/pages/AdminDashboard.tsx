@@ -943,7 +943,7 @@ const AdminDashboard = () => {
   const renderTimetable = () => {
     const types = Object.keys(seatsByType);
     return (
-      <div className="bg-card rounded-xl border border-border overflow-hidden">
+      <div className="bg-card rounded-xl border border-border overflow-hidden" onClick={(e) => { if ((e.target as HTMLElement).closest('button, td[class*="cursor-pointer"]')) return; setSelectedSeatIds(new Set()); }}>
         <div className="px-3 py-2 border-b border-border bg-muted/30 flex items-center justify-between">
           <span className="text-xs font-bold text-foreground">📅 {dateLabel(selectedDate)} タイムテーブル</span>
           <span className="text-[10px] text-muted-foreground">{seats.length}席</span>
