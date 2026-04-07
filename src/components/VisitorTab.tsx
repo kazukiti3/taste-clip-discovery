@@ -701,7 +701,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </button>
           </div>
 
-          {/* ===== VIDEO PLAYBACK AREA ===== */}
+          {/* ===== VIDEO PLAYBACK AREA (above rankings) ===== */}
           <div className="relative mx-3 mt-3 rounded-2xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
             <video
               ref={videoRef}
@@ -728,7 +728,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               </button>
             )}
 
-            {/* Mute toggle */}
             <button
               onClick={() => setMuted(!muted)}
               className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center z-10"
@@ -737,75 +736,10 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               {muted ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-white" />}
             </button>
 
-            {/* Area label overlay */}
             <div className="absolute bottom-3 left-3 right-3 pointer-events-none">
               <p className="text-xs font-bold text-white/60">
                 {currentParentNode?.label} · Ho Chi Minh City
               </p>
-            </div>
-          </div>
-
-          {/* ===== QUICK FILTER CIRCLES (below video) ===== */}
-          <div className="px-3 mt-3">
-            <div className="grid grid-cols-4 gap-2">
-              {/* 今すぐ入れるお店 */}
-              {(() => {
-                const availableShops = shops ? shops.filter(s => {
-                  if (!s.open_time || !s.close_time) return true;
-                  const now = new Date();
-                  const h = now.getHours();
-                  const openH = parseInt(s.open_time.split(":")[0], 10);
-                  const closeH = parseInt(s.close_time.split(":")[0], 10);
-                  return h >= openH && h < closeH;
-                }) : [];
-                const count = availableShops.length;
-                return (
-                  <button
-                    onClick={() => {
-                      const results = availableShops.map((s, i) => shopToRestaurant(s, i));
-                      setQuickFilterModal({ label: "今すぐ入れるお店 🔥", restaurants: results });
-                    }}
-                    className="flex flex-col items-center gap-1 py-2.5 rounded-xl transition-all"
-                    style={{
-                      background: isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)",
-                      border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
-                    }}
-                  >
-                    <span className="text-xl">🔥</span>
-                    <span className="text-[10px] font-bold" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>今すぐ</span>
-                    <span className="text-[8px] font-bold -mt-0.5" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}>{count}件</span>
-                  </button>
-                );
-              })()}
-              {[
-                { label: "1人", emoji: "🧑", filterFn: (s: ShopRow) => s.total_seats != null && s.total_seats <= 20 },
-                { label: "家族", emoji: "👨‍👩‍👧‍👦", filterFn: (s: ShopRow) => s.is_family_friendly === true },
-                { label: "カップル", emoji: "💑", filterFn: (s: ShopRow) => s.is_couple_friendly === true },
-                { label: "充電", emoji: "🔌", filterFn: (s: ShopRow) => s.has_power_outlets === true },
-                { label: "人気", emoji: "👑", filterFn: (s: ShopRow) => (s.rating ?? 0) >= 4.0 },
-                { label: "コスパ", emoji: "💰", filterFn: (s: ShopRow) => s.average_budget_min != null && s.average_budget_min <= 3000 },
-              ].map(({ label, emoji, filterFn }) => {
-                const filtered = shops ? shops.filter(filterFn) : [];
-                const count = filtered.length;
-                return (
-                  <button
-                    key={label}
-                    onClick={() => {
-                      const results = filtered.map((s, i) => shopToRestaurant(s, i));
-                      setQuickFilterModal({ label, restaurants: results });
-                    }}
-                    className="flex flex-col items-center gap-1 py-2.5 rounded-xl transition-all"
-                    style={{
-                      background: isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)",
-                      border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
-                    }}
-                  >
-                    <span className="text-xl">{emoji}</span>
-                    <span className="text-[10px] font-bold" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>{label}</span>
-                    <span className="text-[8px] font-bold -mt-0.5" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}>{count}件</span>
-                  </button>
-                );
-              })}
             </div>
           </div>
 
