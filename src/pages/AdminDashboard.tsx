@@ -624,17 +624,8 @@ const AdminDashboard = () => {
     }
   }, [seatsByType, timetableActiveType]);
 
-  // Generate end time options for walk-in
-  const endTimeOptions = useMemo(() => {
-    const startMin = isNowMode && isToday ? getJSTMinutes() : selectedTime;
-    const snapped = Math.ceil(startMin / 30) * 30;
-    const maxEnd = closeMinutes || 25 * 60;
-    const options: number[] = [];
-    for (let m = snapped + 30; m <= maxEnd; m += 30) {
-      options.push(m);
-    }
-    return options;
-  }, [isNowMode, isToday, selectedTime, closeMinutes]);
+  // Duration options for walk-in (in minutes)
+  const DURATION_OPTIONS = [60, 90, 120, 150, 180, 210, 240];
 
   if (loading) {
     return (
