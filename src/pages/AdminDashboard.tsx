@@ -1469,7 +1469,13 @@ const AdminDashboard = () => {
                   return (
                     <button
                       key={seat.id}
-                      onClick={() => setSelectedSeatId(seat.id === selectedSeatId ? null : seat.id)}
+                      onClick={() => {
+                          const newId = seat.id === selectedSeatId ? null : seat.id;
+                          setSelectedSeatId(newId);
+                          if (newId && status === "available") {
+                            setWalkInSize(Math.min(seat.capacity, 6));
+                          }
+                        }}
                       className={`
                         absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
                         ${seatStatusColor[status]}
