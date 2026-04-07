@@ -43,6 +43,9 @@ const SIZE_PRESETS = [
   { label: "XL", width: 220, height: 130 },
 ];
 
+const GRID_SIZE = 20; // snap grid in canvas units (600x400)
+const snap = (v: number) => Math.round(v / GRID_SIZE) * GRID_SIZE;
+
 const getDefaultSize = (type: string, capacity: number) => {
   if (type === "private") return { width: 180 + capacity * 15, height: 110 + capacity * 10 };
   if (type === "counter") return { width: 70 + capacity * 10, height: 45 };
@@ -180,8 +183,8 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
     const scaleY = 400 / rect.height;
     const dx = (e.clientX - dragState.startX) * scaleX;
     const dy = (e.clientY - dragState.startY) * scaleY;
-    const newX = Math.max(0, Math.min(600, dragState.origX + dx));
-    const newY = Math.max(0, Math.min(400, dragState.origY + dy));
+    const newX = snap(Math.max(0, Math.min(600, dragState.origX + dx)));
+    const newY = snap(Math.max(0, Math.min(400, dragState.origY + dy)));
     updateSeatLocal(dragState.id, { x: newX, y: newY });
   };
 
@@ -221,8 +224,17 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
       <div className="flex-1 overflow-auto px-3 py-3">
         <div
           ref={canvasRef}
-          className="relative w-full bg-muted/30 rounded-xl border-2 border-dashed border-border"
-          style={{ paddingBottom: "66.67%", touchAction: "none" }}
+          className="relative w-full rounded-xl border-2 border-dashed border-border"
+          style={{
+            paddingBottom: "66.67%",
+            touchAction: "none",
+            backgroundImage: `
+              linear-gradient(to right, hsl(var(--border) / 0.18) 1px, transparent 1px),
+              linear-gradient(to bottom, hsl(var(--border) / 0.18) 1px, transparent 1px)
+            `,
+            backgroundSize: `${(GRID_SIZE / 600) * 100}% ${(GRID_SIZE / 400) * 100}%`,
+            backgroundColor: "hsl(var(--muted) / 0.3)",
+          }}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onClick={() => setSelectedSeatId(null)}
@@ -326,7 +338,7 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
                 return (
                   <button
                     key={p.label}
-                    onClick={() => updateSeatLocal(selectedSeat.id, { width: p.width, height: p.height })}
+                    onClick={() => updateSeatLocal(selectedSeat.id, { width: snap(p.width), height: snap(p.height) })}
                     className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
                       isMatch ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
                     }`}
@@ -338,7 +350,7 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
               <button
                 onClick={() => {
                   const def = getDefaultSize(selectedSeat.seat_type, selectedSeat.capacity);
-                  updateSeatLocal(selectedSeat.id, { width: def.width, height: def.height });
+                  updateSeatLocal(selectedSeat.id, { width: snap(def.width), height: snap(def.height) });
                 }}
                 className="flex-1 h-9 rounded-lg text-xs font-bold bg-accent text-accent-foreground transition-all"
               >
@@ -353,14 +365,14 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
               <label className="text-[10px] font-bold text-muted-foreground mb-1 block">幅</label>
               <div className="flex items-center gap-1">
                 <button
-                  onClick={() => updateSeatLocal(selectedSeat.id, { width: Math.max(40, selectedSeat.width - 10) })}
+                  onClick={() => updateSeatLocal(selectedSeat.id, { width: snap(Math.max(40, selectedSeat.width - GRID_SIZE)) })}
                   className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
                 <span className="flex-1 text-center text-sm font-bold text-foreground">{Math.round(selectedSeat.width)}</span>
                 <button
-                  onClick={() => updateSeatLocal(selectedSeat.id, { width: Math.min(400, selectedSeat.width + 10) })}
+                  onClick={() => updateSeatLocal(selectedSeat.id, { width: snap(Math.min(400, selectedSeat.width + GRID_SIZE)) })}
                   className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -371,14 +383,14 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
               <label className="text-[10px] font-bold text-muted-foreground mb-1 block">高さ</label>
               <div className="flex items-center gap-1">
                 <button
-                  onClick={() => updateSeatLocal(selectedSeat.id, { height: Math.max(30, selectedSeat.height - 10) })}
+                  onClick={() => updateSeatLocal(selectedSeat.id, { height: snap(Math.max(40, selectedSeat.height - GRID_SIZE)) })}
                   className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
                 <span className="flex-1 text-center text-sm font-bold text-foreground">{Math.round(selectedSeat.height)}</span>
                 <button
-                  onClick={() => updateSeatLocal(selectedSeat.id, { height: Math.min(300, selectedSeat.height + 10) })}
+                  onClick={() => updateSeatLocal(selectedSeat.id, { height: snap(Math.min(300, selectedSeat.height + GRID_SIZE)) })}
                   className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
                 >
                   <Plus className="w-3.5 h-3.5" />
