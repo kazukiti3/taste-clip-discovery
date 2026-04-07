@@ -685,6 +685,37 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </div>
           </div>
 
+          {/* ===== GOROICHI QUICK BOOKING RANKING ===== */}
+          {(() => {
+            const goroichi = allShops.find(r => r.name === "Goroichi");
+            if (!goroichi) return null;
+            return (
+              <div className="px-3 mt-3">
+                <h3 className="text-sm font-black mb-2" style={{ color: isLunchMode ? "hsl(0, 0%, 15%)" : "hsl(0, 0%, 100%)" }}>
+                  今すぐ五郎一を予約 🔥
+                </h3>
+                <button
+                  onClick={() => handleThumbnailClick(goroichi)}
+                  className="w-full rounded-xl overflow-hidden relative"
+                  style={{ height: 120 }}
+                >
+                  <img src={goroichi.image} alt={goroichi.name} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-3 flex items-end justify-between">
+                    <div>
+                      <p className="text-white text-sm font-black">{goroichi.name}</p>
+                      <p className="text-white/60 text-[10px]">{goroichi.area}</p>
+                    </div>
+                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-full" style={{ background: "hsla(0, 80%, 55%, 0.9)" }}>
+                      <CalendarCheck className="w-3 h-3 text-white" />
+                      <span className="text-[10px] font-bold text-white">予約する</span>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            );
+          })()}
+
           {/* ===== HISTORY & FAVORITES BUTTONS ===== */}
           <div className="flex items-center gap-1.5 px-3 mt-2">
             <button onClick={() => setHistoryModal("everyone")} className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap" style={{ flex: "1 1 0", background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)", border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}` }}>
