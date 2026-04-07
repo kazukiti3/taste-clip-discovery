@@ -738,7 +738,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
           <div className="relative mx-3 mt-3 rounded-2xl overflow-hidden" style={{ aspectRatio: "16/9" }}>
             <video
               ref={videoRef}
-              src={videoSrc}
+              src="https://videos.pexels.com/video-files/3298572/3298572-sd_640_360_30fps.mp4"
               autoPlay
               loop
               muted={muted}
