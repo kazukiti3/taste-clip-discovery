@@ -622,10 +622,9 @@ const AdminDashboard = () => {
   // Auto-select first type for timetable tab
   useEffect(() => {
     const types = Object.keys(seatsByType);
-    if (types.length > 0 && !timetableActiveType) {
-      setTimetableActiveType(types[0]);
-    }
-  }, [seatsByType, timetableActiveType]);
+    if (types.length > 0 && !timetableActiveType) setTimetableActiveType(types[0]);
+    if (types.length > 0 && !floorMapActiveType) setFloorMapActiveType(types[0]);
+  }, [seatsByType, timetableActiveType, floorMapActiveType]);
 
   // Duration options for walk-in (in minutes)
   const DURATION_OPTIONS = [60, 90, 120, 150, 180, 210, 240];
