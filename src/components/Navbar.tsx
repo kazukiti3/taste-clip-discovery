@@ -1,4 +1,4 @@
-import { Search, Menu, Store } from "lucide-react";
+import { Search, Menu } from "lucide-react";
 
 const Navbar = () => {
   return (

@@ -1686,21 +1686,21 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {/* End time selector */}
+              {/* Duration selector */}
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-foreground shrink-0">終了:</span>
+                <span className="text-xs font-bold text-foreground shrink-0">時間:</span>
                 <div className="flex gap-1 overflow-x-auto flex-1 scrollbar-none">
-                  {endTimeOptions.slice(0, 8).map(et => (
+                  {DURATION_OPTIONS.map(dur => (
                     <button
-                      key={et}
-                      onClick={() => setWalkInEndTime(et)}
+                      key={dur}
+                      onClick={() => setWalkInDuration(dur)}
                       className={`flex-shrink-0 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
-                        walkInEndTime === et
+                        walkInDuration === dur
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted text-foreground"
                       }`}
                     >
-                      {formatTime(et)}
+                      {dur >= 60 ? `${Math.floor(dur / 60)}h${dur % 60 > 0 ? (dur % 60) + 'm' : ''}` : `${dur}m`}
                     </button>
                   ))}
                 </div>
