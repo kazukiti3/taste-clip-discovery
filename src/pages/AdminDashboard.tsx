@@ -4,9 +4,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
+} from "@/components/ui/dialog";
+import {
   Loader2, LogOut, RefreshCw, Store, Clock, Users,
-  CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera, Smartphone, Image,
-  ChevronRight, Lightbulb, FileText, GripVertical
+  CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera, Smartphone,
+  ChevronRight, ChevronLeft, Lightbulb, FileText, GripVertical, CalendarDays, Settings
 } from "lucide-react";
 import CameraCapturePage from "@/components/CameraCapturePage";
 import CameraDeviceManager from "@/components/CameraDeviceManager";
@@ -51,6 +54,18 @@ const computeEndTime = (startTime: string): string => {
   return `${Math.floor(total / 60).toString().padStart(2, "0")}:${(total % 60).toString().padStart(2, "0")}`;
 };
 
+const dateToStr = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+const dateLabel = (d: Date) =>
+  `${d.getMonth() + 1}/${d.getDate()} (${DAY_NAMES[d.getDay()]})`;
+
+const addDays = (d: Date, n: number) => {
+  const r = new Date(d);
+  r.setDate(r.getDate() + n);
+  return r;
+};
+
 interface DbSeat {
   id: string;
   seat_name: string;
@@ -93,10 +108,10 @@ const seatStatusLabel: Record<SeatDisplayStatus, string> = {
   unavailable: "利用不可",
 };
 
-const generateTimeSlots = () => {
-  const slots: number[] = [];
-  for (let m = 11 * 60; m <= 23 * 60; m += 30) slots.push(m);
-  return slots;
+const SEAT_TYPE_LABELS: Record<string, string> = {
+  counter: "カウンター",
+  table: "テーブル",
+  private: "個室",
 };
 
 const generateLaterSlots = (openTime?: string, closeTime?: string) => {
@@ -152,8 +167,7 @@ const AdminDashboard = () => {
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getJSTMinutes);
-  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "gallery" | "submissions">("seats");
-  const [availableShops, setAvailableShops] = useState<{ id: string; name: string }[]>([]);
+  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "submissions" | "hours">("seats");
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
   const [showLayoutEditor, setShowLayoutEditor] = useState(false);
@@ -162,15 +176,35 @@ const AdminDashboard = () => {
   const [shopOpenTime, setShopOpenTime] = useState<string | undefined>();
   const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
 
-  const today = getJSTDate();
-  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const todayLabel = `${today.getMonth() + 1}/${today.getDate()} (${DAY_NAMES[today.getDay()]})`;
+  // Date switching
+  const [selectedDate, setSelectedDate] = useState<Date>(() => getJSTDate());
+  const selectedDateStr = dateToStr(selectedDate);
+  const isToday = selectedDateStr === dateToStr(getJSTDate());
 
-  const timeSlots = useMemo(() => generateTimeSlots(), []);
+  // Business hours modal
+  const [showHoursModal, setShowHoursModal] = useState(false);
+  const [editOpenTime, setEditOpenTime] = useState("");
+  const [editCloseTime, setEditCloseTime] = useState("");
+  const [savingHours, setSavingHours] = useState(false);
+
+  // Timetable reservation edit modal
+  const [editingReservation, setEditingReservation] = useState<Reservation | null>(null);
+  const [editResName, setEditResName] = useState("");
+  const [editResStart, setEditResStart] = useState("");
+  const [editResEnd, setEditResEnd] = useState("");
+  const [editResPartySize, setEditResPartySize] = useState(1);
+  const [savingRes, setSavingRes] = useState(false);
+
+  // Timetable collapsible categories
+  const [expandedTypes, setExpandedTypes] = useState<Set<string>>(new Set(["counter", "table", "private"]));
+
   const laterSlots = useMemo(() => generateLaterSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
   const positions = useMemo(() => mapPositions(seats), [seats]);
 
-  // Live clock — updates every 15s
+  const openMinutes = shopOpenTime ? timeToMinutes(shopOpenTime) : null;
+  const closeMinutes = shopCloseTime ? timeToMinutes(shopCloseTime) : null;
+
+  // Live clock
   useEffect(() => {
     const iv = setInterval(() => setLiveMinutes(getJSTMinutes()), 15000);
     return () => clearInterval(iv);
@@ -183,12 +217,10 @@ const AdminDashboard = () => {
     if (!user) { navigate("/admin/login"); return; }
     setAdminUserId(user.id);
 
-    // Route protection: check shop_admins linkage
     const { data: adminData } = await supabase
       .from("shop_admins").select("shop_id").eq("user_id", user.id).maybeSingle();
 
     if (!adminData?.shop_id) {
-      // User is not a shop admin — deny access
       setAccessDenied(true);
       setLoading(false);
       return;
@@ -197,10 +229,9 @@ const AdminDashboard = () => {
     const resolvedShopId = adminData.shop_id;
     setShopId(resolvedShopId);
 
-    const [shopRes, seatsRes, resRes] = await Promise.all([
+    const [shopRes, seatsRes] = await Promise.all([
       supabase.from("shops").select("name, open_time, close_time").eq("id", resolvedShopId).single(),
       supabase.from("seats").select("*").eq("shop_id", resolvedShopId).eq("is_active", true).order("display_order"),
-      supabase.from("reservations").select("*").eq("shop_id", resolvedShopId).eq("reservation_date", todayStr).order("start_time"),
     ]);
 
     if (shopRes.data) {
@@ -209,30 +240,31 @@ const AdminDashboard = () => {
       setShopCloseTime(shopRes.data.close_time || undefined);
     }
     if (seatsRes.data) setSeats(seatsRes.data as DbSeat[]);
-    if (resRes.data) setReservations(resRes.data as Reservation[]);
-    setLastSynced(nowTimeString());
     setLoading(false);
-  }, [todayStr, navigate, toast]);
+  }, [navigate]);
 
   useEffect(() => { init(); }, [init]);
 
+  // Fetch reservations for selected date
   const refreshReservations = useCallback(async () => {
     if (!shopId) return;
     const { data } = await supabase.from("reservations").select("*")
-      .eq("shop_id", shopId).eq("reservation_date", todayStr).order("start_time");
+      .eq("shop_id", shopId).eq("reservation_date", selectedDateStr).order("start_time");
     if (data) setReservations(data as Reservation[]);
     setLiveMinutes(getJSTMinutes());
     setLastSynced(nowTimeString());
-  }, [shopId, todayStr]);
+  }, [shopId, selectedDateStr]);
+
+  useEffect(() => { if (shopId) refreshReservations(); }, [shopId, selectedDateStr, refreshReservations]);
 
   // Auto-refresh in NOW mode every 60s
   const refreshRef = useRef(refreshReservations);
   refreshRef.current = refreshReservations;
   useEffect(() => {
-    if (!isNowMode || !shopId) return;
+    if (!isNowMode || !shopId || !isToday) return;
     const iv = setInterval(() => refreshRef.current(), 60000);
     return () => clearInterval(iv);
-  }, [isNowMode, shopId]);
+  }, [isNowMode, shopId, isToday]);
 
   /* ── remaining minutes helper ──────────────── */
   const getRemainingMinutes = useCallback((reservation: Reservation): number => {
@@ -248,10 +280,16 @@ const AdminDashboard = () => {
     return m > 0 ? `残り${h}時間${m}分` : `残り${h}時間`;
   };
 
+  /* ── check if time is within open hours ────── */
+  const isWithinOpenHours = useCallback((startMin: number, endMin: number): boolean => {
+    if (openMinutes === null || closeMinutes === null) return true;
+    return startMin >= openMinutes && endMin <= closeMinutes;
+  }, [openMinutes, closeMinutes]);
+
   /* ── seat status at selected time / now ────── */
   const getSeatStatus = useCallback((seatId: string): { status: SeatDisplayStatus; reservation?: Reservation } => {
-    const activeStart = isNowMode ? liveMinutes : selectedTime;
-    const activeEnd = isNowMode ? liveMinutes + 1 : selectedTime + 120;
+    const activeStart = isNowMode && isToday ? liveMinutes : selectedTime;
+    const activeEnd = isNowMode && isToday ? liveMinutes + 1 : selectedTime + 120;
 
     const matching = reservations.filter(r =>
       r.seat_id === seatId &&
@@ -269,7 +307,7 @@ const AdminDashboard = () => {
       }
     }
     return { status: "available" };
-  }, [reservations, selectedTime, isNowMode, liveMinutes]);
+  }, [reservations, selectedTime, isNowMode, liveMinutes, isToday]);
 
   /* ── update status ─────────────────────────── */
   const updateStatus = async (reservationId: string, newStatus: string) => {
@@ -287,21 +325,39 @@ const AdminDashboard = () => {
   /* ── walk-in ───────────────────────────────── */
   const handleWalkIn = async (seatId: string) => {
     if (!shopId) return;
+
+    // Determine start/end based on mode
+    let start: string, end: string;
+    if (isNowMode && isToday) {
+      start = nowTimeString();
+      end = computeEndTime(start);
+    } else {
+      start = formatTime(selectedTime);
+      end = computeEndTime(start);
+    }
+
+    const startMin = timeToMinutes(start);
+    const endMin = timeToMinutes(end);
+
+    // Enforce open hours
+    if (!isWithinOpenHours(startMin, endMin)) {
+      toast({ title: "営業時間外です", description: `営業時間: ${shopOpenTime || "未設定"} 〜 ${shopCloseTime || "未設定"}`, variant: "destructive" });
+      return;
+    }
+
     setIsInserting(true);
-    const start = nowTimeString();
-    const end = computeEndTime(start);
 
     const payload = {
       shop_id: shopId,
       seat_id: seatId,
-      reservation_date: todayStr,
+      reservation_date: selectedDateStr,
       start_time: start,
       end_time: end,
       party_size: walkInSize,
       animal_icon: "🚶",
       passphrase: "ウォークイン",
       reservation_name: "ウォークイン",
-      status: "checked_in",
+      status: isToday && isNowMode ? "checked_in" : "confirmed",
       source: "walk_in" as string,
     };
 
@@ -309,10 +365,8 @@ const AdminDashboard = () => {
     if (error) {
       toast({ title: "登録に失敗しました", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "ウォークインを登録しました" });
+      toast({ title: "登録しました" });
       setWalkInSize(1);
-      setIsNowMode(true);
-      setLiveMinutes(getJSTMinutes());
       await refreshReservations();
       setSelectedSeatId(seatId);
     }
@@ -330,6 +384,59 @@ const AdminDashboard = () => {
       await refreshReservations();
     }
     setUpdatingId(null);
+  };
+
+  /* ── save business hours ───────────────────── */
+  const saveBusinessHours = async () => {
+    if (!shopId) return;
+    setSavingHours(true);
+    const { error } = await supabase.from("shops").update({
+      open_time: editOpenTime || null,
+      close_time: editCloseTime || null,
+    }).eq("id", shopId);
+    if (error) {
+      toast({ title: "保存に失敗しました", description: error.message, variant: "destructive" });
+    } else {
+      setShopOpenTime(editOpenTime || undefined);
+      setShopCloseTime(editCloseTime || undefined);
+      toast({ title: "営業時間を更新しました" });
+      setShowHoursModal(false);
+    }
+    setSavingHours(false);
+  };
+
+  /* ── save reservation edit ─────────────────── */
+  const saveReservationEdit = async () => {
+    if (!editingReservation) return;
+
+    const startMin = timeToMinutes(editResStart);
+    const endMin = timeToMinutes(editResEnd);
+
+    if (endMin <= startMin) {
+      toast({ title: "終了時間は開始時間より後にしてください", variant: "destructive" });
+      return;
+    }
+    if (!isWithinOpenHours(startMin, endMin)) {
+      toast({ title: "営業時間外です", description: `営業時間: ${shopOpenTime || "未設定"} 〜 ${shopCloseTime || "未設定"}`, variant: "destructive" });
+      return;
+    }
+
+    setSavingRes(true);
+    const { error } = await supabase.from("reservations").update({
+      reservation_name: editResName || null,
+      start_time: editResStart,
+      end_time: editResEnd,
+      party_size: editResPartySize,
+    }).eq("id", editingReservation.id);
+
+    if (error) {
+      toast({ title: "更新に失敗しました", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "予約を更新しました" });
+      setEditingReservation(null);
+      await refreshReservations();
+    }
+    setSavingRes(false);
   };
 
   const handleLogout = async () => {
@@ -353,20 +460,14 @@ const AdminDashboard = () => {
     return { available, reserved, occupied, unavailable, total: seats.length };
   }, [seats, getSeatStatus]);
 
-  /* ── toggle status filter ──────────────────── */
   const toggleFilter = (status: SeatDisplayStatus) => {
     setStatusFilter(prev => {
       const next = new Set(prev);
-      if (next.has(status)) {
-        next.delete(status);
-      } else {
-        next.add(status);
-      }
+      if (next.has(status)) next.delete(status); else next.add(status);
       return next;
     });
   };
 
-  /* ── filtered seats for map ────────────────── */
   const filteredSeats = useMemo(() => {
     return seats.filter(s => {
       const { status } = getSeatStatus(s.id);
@@ -374,7 +475,6 @@ const AdminDashboard = () => {
     });
   }, [seats, getSeatStatus, statusFilter]);
 
-  /* ── smart seat suggestions ────────────────── */
   const suggestedSeats = useMemo(() => {
     if (walkInSize < 1) return [];
     return seats
@@ -386,9 +486,8 @@ const AdminDashboard = () => {
       .slice(0, 3);
   }, [seats, getSeatStatus, walkInSize]);
 
-  /* ── upcoming reservations ─────────────────── */
   const upcomingReservations = useMemo(() => {
-    const now = liveMinutes;
+    const now = isToday ? liveMinutes : 0;
     return reservations
       .filter(r => {
         const rStart = timeToMinutes(r.start_time);
@@ -396,7 +495,26 @@ const AdminDashboard = () => {
       })
       .sort((a, b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time))
       .slice(0, 10);
-  }, [reservations, liveMinutes]);
+  }, [reservations, liveMinutes, isToday]);
+
+  // Group seats by type for timetable
+  const seatsByType = useMemo(() => {
+    const groups: Record<string, DbSeat[]> = {};
+    seats.forEach(s => {
+      const type = s.seat_type || "table";
+      if (!groups[type]) groups[type] = [];
+      groups[type].push(s);
+    });
+    return groups;
+  }, [seats]);
+
+  const toggleSeatType = (type: string) => {
+    setExpandedTypes(prev => {
+      const next = new Set(prev);
+      if (next.has(type)) next.delete(type); else next.add(type);
+      return next;
+    });
+  };
 
   if (loading) {
     return (
@@ -426,7 +544,7 @@ const AdminDashboard = () => {
     );
   }
 
-  /* ── Seat Detail Panel (shared between mobile & desktop) ── */
+  /* ── Seat Detail Panel ── */
   const renderSeatDetail = () => {
     if (!selectedSeatId || !selectedSeat || !selectedSeatInfo) {
       return (
@@ -440,7 +558,6 @@ const AdminDashboard = () => {
 
     return (
       <div className="bg-card rounded-xl border border-border p-4 md:p-5 space-y-4">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <h3 className="text-base font-black text-foreground">{selectedSeat.seat_name}</h3>
           <button onClick={() => setSelectedSeatId(null)} className="p-2 rounded-lg hover:bg-muted">
@@ -456,13 +573,12 @@ const AdminDashboard = () => {
             <Users className="w-3 h-3" />{selectedSeat.capacity}名
           </span>
           <span className="text-xs text-muted-foreground">
-            {isNowMode ? `現在 ${formatTime(liveMinutes)}` : `${formatTime(selectedTime)}`}
+            {isNowMode && isToday ? `現在 ${formatTime(liveMinutes)}` : `${formatTime(selectedTime)}`}
           </span>
         </div>
 
         {selectedSeatInfo.reservation ? (
           <div className="space-y-4">
-            {/* Remaining time */}
             {selectedSeatInfo.status === "occupied" && (
               <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-center">
                 <p className="text-2xl font-black text-red-600">
@@ -474,7 +590,6 @@ const AdminDashboard = () => {
               </div>
             )}
 
-            {/* Reservation details */}
             <div className="bg-muted/50 rounded-xl p-4 space-y-2">
               <div className="flex items-center gap-3">
                 <span className="text-3xl">{selectedSeatInfo.reservation.animal_icon}</span>
@@ -505,13 +620,12 @@ const AdminDashboard = () => {
             </div>
           </div>
         ) : (
-          /* Available seat — walk-in (inline for desktop, bottom bar for mobile) */
           !isMobile && (
             <div className="space-y-4">
               <div className="bg-green-50 rounded-xl p-4 text-center border border-green-200">
                 <p className="text-sm font-bold text-green-700">空席です</p>
                 <p className="text-[10px] text-green-600 mt-1">
-                  {isNowMode ? `現在 ${formatTime(liveMinutes)}` : `${formatTime(selectedTime)} 〜 ${formatTime(selectedTime + 120)}`}
+                  {isNowMode && isToday ? `現在 ${formatTime(liveMinutes)}` : `${formatTime(selectedTime)} 〜 ${formatTime(selectedTime + 120)}`}
                 </p>
               </div>
 
@@ -535,7 +649,6 @@ const AdminDashboard = () => {
                     ))}
                   </div>
                 </div>
-                {/* Smart suggestion */}
                 {suggestedSeats.length > 0 && (
                   <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
                     <div className="flex items-center gap-1.5 mb-2">
@@ -575,7 +688,7 @@ const AdminDashboard = () => {
     );
   };
 
-  /* ── Action buttons (shared) ──────────────── */
+  /* ── Action buttons ──────────────── */
   const renderActions = () => {
     if (!selectedSeatId || !selectedSeatInfo) return null;
 
@@ -639,7 +752,9 @@ const AdminDashboard = () => {
       <div className="bg-card rounded-xl border border-border p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-muted-foreground" />
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">本日の予約</span>
+          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            {isToday ? "本日の予約" : `${dateLabel(selectedDate)}の予約`}
+          </span>
           <span className="ml-auto text-xs text-muted-foreground">{upcomingReservations.length}件</span>
         </div>
         <div className="space-y-2">
@@ -648,9 +763,7 @@ const AdminDashboard = () => {
             return (
               <button
                 key={r.id}
-                onClick={() => {
-                  if (r.seat_id) setSelectedSeatId(r.seat_id);
-                }}
+                onClick={() => { if (r.seat_id) setSelectedSeatId(r.seat_id); }}
                 className="w-full flex items-center gap-3 p-3 rounded-xl border border-border bg-background hover:bg-accent transition-colors text-left"
               >
                 <span className="text-2xl">{r.animal_icon}</span>
@@ -672,6 +785,212 @@ const AdminDashboard = () => {
     );
   };
 
+  /* ── Timetable with collapsible categories ──── */
+  const renderTimetable = () => {
+    const types = Object.keys(seatsByType);
+    return (
+      <div className="bg-card rounded-xl border border-border overflow-hidden">
+        <div className="px-3 py-2 border-b border-border bg-muted/30 flex items-center justify-between">
+          <span className="text-xs font-bold text-foreground">📅 {dateLabel(selectedDate)} タイムテーブル</span>
+          <span className="text-[10px] text-muted-foreground">{seats.length}席</span>
+        </div>
+
+        {types.map(type => {
+          const typeSeats = seatsByType[type];
+          const isExpanded = expandedTypes.has(type);
+          const label = SEAT_TYPE_LABELS[type] || type;
+
+          return (
+            <div key={type}>
+              <button
+                onClick={() => toggleSeatType(type)}
+                className="w-full flex items-center gap-2 px-3 py-2 bg-muted/50 border-b border-border hover:bg-muted transition-colors"
+              >
+                <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${isExpanded ? "rotate-90" : ""}`} />
+                <span className="text-xs font-bold text-foreground">{label}</span>
+                <span className="text-[10px] text-muted-foreground">({typeSeats.length}席)</span>
+              </button>
+
+              {isExpanded && (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse" style={{ minWidth: `${80 + laterSlots.length * 44}px` }}>
+                    {type === types.find(t => expandedTypes.has(t)) && (
+                      <thead>
+                        <tr>
+                          <th className="sticky left-0 z-20 bg-card px-2 py-2 text-left text-[10px] font-bold text-muted-foreground border-b border-r border-border" style={{ minWidth: "72px" }}>
+                            座席
+                          </th>
+                          {laterSlots.map(slot => {
+                            const isNow = isToday && liveMinutes >= slot && liveMinutes < slot + 30;
+                            const isHourStart = slot % 60 === 0;
+                            return (
+                              <th
+                                key={slot}
+                                className={`px-0 py-2 text-center text-[9px] font-bold border-b border-border ${
+                                  isNow ? "bg-red-50 text-red-600" : isHourStart ? "text-foreground" : "text-muted-foreground/60"
+                                }`}
+                                style={{ minWidth: "40px", borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
+                              >
+                                {isHourStart ? formatTime(slot) : ":30"}
+                              </th>
+                            );
+                          })}
+                        </tr>
+                      </thead>
+                    )}
+                    <tbody>
+                      {typeSeats.map((seat, seatIdx) => {
+                        const slotCells: React.ReactNode[] = [];
+                        let skipUntil = -1;
+
+                        laterSlots.forEach((slot, slotIdx) => {
+                          if (slotIdx < skipUntil) return;
+
+                          const matchingRes = reservations.find(r => {
+                            if (r.seat_id !== seat.id || r.status === "cancelled" || r.status === "completed") return false;
+                            const rStart = timeToMinutes(r.start_time);
+                            const rEnd = timeToMinutes(r.end_time);
+                            return rStart <= slot && rEnd > slot;
+                          });
+
+                          const isHourStart = slot % 60 === 0;
+
+                          if (matchingRes) {
+                            const rStart = timeToMinutes(matchingRes.start_time);
+                            const rEnd = timeToMinutes(matchingRes.end_time);
+                            const firstCoveredIdx = laterSlots.findIndex(s => s >= rStart && s < rEnd);
+                            if (slotIdx === firstCoveredIdx || (slotIdx === 0 && rStart < laterSlots[0])) {
+                              const endSlotIdx = laterSlots.findIndex(s => s >= rEnd);
+                              const span = (endSlotIdx === -1 ? laterSlots.length : endSlotIdx) - slotIdx;
+                              skipUntil = slotIdx + span;
+
+                              const isOccupied = matchingRes.status === "checked_in" || matchingRes.status === "occupied";
+                              const bgColor = isOccupied ? "hsl(0, 72%, 92%)" : "hsl(45, 85%, 88%)";
+                              const textColor = isOccupied ? "hsl(0, 60%, 35%)" : "hsl(35, 60%, 28%)";
+                              const borderColor = isOccupied ? "hsl(0, 60%, 75%)" : "hsl(40, 60%, 70%)";
+
+                              slotCells.push(
+                                <td
+                                  key={slot}
+                                  colSpan={span}
+                                  className="py-0.5 px-0.5 border-b border-border"
+                                  style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
+                                >
+                                  <button
+                                    onClick={() => {
+                                      setEditingReservation(matchingRes);
+                                      setEditResName(matchingRes.reservation_name || "");
+                                      setEditResStart(matchingRes.start_time?.slice(0, 5) || "");
+                                      setEditResEnd(matchingRes.end_time?.slice(0, 5) || "");
+                                      setEditResPartySize(matchingRes.party_size);
+                                    }}
+                                    className="w-full rounded-md px-1 py-1 text-left transition-opacity hover:opacity-80"
+                                    style={{ background: bgColor, border: `1px solid ${borderColor}` }}
+                                  >
+                                    <div className="text-[9px] font-bold truncate" style={{ color: textColor }}>
+                                      {matchingRes.animal_icon} {matchingRes.reservation_name || "名前なし"}
+                                    </div>
+                                    <div className="text-[8px] font-medium" style={{ color: textColor, opacity: 0.7 }}>
+                                      {matchingRes.party_size}名
+                                    </div>
+                                  </button>
+                                </td>
+                              );
+                            }
+                            return;
+                          }
+
+                          slotCells.push(
+                            <td
+                              key={slot}
+                              className="py-0.5 px-0.5 text-center border-b border-border hover:bg-green-50/80 cursor-pointer transition-colors"
+                              style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
+                              onClick={() => { setSelectedSeatId(seat.id); setSelectedTime(slot); setIsNowMode(false); }}
+                            >
+                              <span className="text-[9px] text-green-500 font-bold">◯</span>
+                            </td>
+                          );
+                        });
+
+                        return (
+                          <tr key={seat.id} className={seatIdx % 2 === 0 ? "" : "bg-muted/20"}>
+                            <td className="sticky left-0 z-10 bg-card px-2 py-1.5 border-r border-b border-border whitespace-nowrap">
+                              <div className="text-[10px] font-bold text-foreground">{seat.seat_name}</div>
+                              <div className="text-[8px] text-muted-foreground">{seat.capacity}名</div>
+                            </td>
+                            {slotCells}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        <div className="px-3 py-2 border-t border-border bg-muted/20 flex items-center gap-4">
+          <div className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm" style={{ background: "hsl(45, 85%, 88%)", border: "1px solid hsl(40, 60%, 70%)" }} />
+            <span className="text-[10px] text-muted-foreground">予約済</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm" style={{ background: "hsl(0, 72%, 92%)", border: "1px solid hsl(0, 60%, 75%)" }} />
+            <span className="text-[10px] text-muted-foreground">使用中</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[9px] text-green-500 font-bold">◯</span>
+            <span className="text-[10px] text-muted-foreground">空席</span>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  /* ── Business Hours Tab ─────────────────────── */
+  const renderBusinessHoursTab = () => (
+    <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20">
+      <h2 className="text-lg font-black text-foreground mb-4">営業時間設定</h2>
+      <div className="bg-card rounded-xl border border-border p-5 space-y-5">
+        <div className="space-y-3">
+          <label className="text-sm font-bold text-foreground">開店時間</label>
+          <input
+            type="time"
+            value={editOpenTime}
+            onChange={e => setEditOpenTime(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm"
+          />
+        </div>
+        <div className="space-y-3">
+          <label className="text-sm font-bold text-foreground">閉店時間</label>
+          <input
+            type="time"
+            value={editCloseTime}
+            onChange={e => setEditCloseTime(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm"
+          />
+        </div>
+        <div className="bg-muted/50 rounded-xl p-4">
+          <p className="text-xs text-muted-foreground">
+            現在の営業時間: {shopOpenTime || "未設定"} 〜 {shopCloseTime || "未設定"}
+          </p>
+          <p className="text-[10px] text-muted-foreground mt-1">
+            ※ この設定は座席管理のタイムテーブルと予約可能時間に反映されます
+          </p>
+        </div>
+        <Button
+          onClick={saveBusinessHours}
+          disabled={savingHours}
+          className="w-full font-bold"
+        >
+          {savingHours ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+          保存する
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Header */}
@@ -684,13 +1003,13 @@ const AdminDashboard = () => {
             <div>
               <h1 className="text-base font-black text-foreground">{shopName || "管理画面"}</h1>
               <div className="flex items-center gap-2">
-                <p className="text-[10px] text-muted-foreground">📅 {todayLabel}</p>
+                <p className="text-[10px] text-muted-foreground">📅 {dateLabel(selectedDate)}</p>
                 <span className="text-[9px] text-muted-foreground/70">Last synced: {lastSynced}</span>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            {isNowMode && (
+            {isNowMode && isToday && (
               <span className="flex items-center gap-1 px-2 md:px-3 py-1.5 rounded-full bg-red-100 border border-red-300 text-red-700 text-[10px] md:text-xs font-bold animate-pulse">
                 <Radio className="w-3 h-3" />
                 LIVE {formatTime(liveMinutes)}
@@ -698,7 +1017,6 @@ const AdminDashboard = () => {
             )}
             <Button variant="ghost" size="sm" onClick={refreshReservations} className="gap-1 text-xs px-2">
               <RefreshCw className="w-3.5 h-3.5" />
-              {!isMobile && "更新"}
             </Button>
             <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-1 text-xs text-muted-foreground px-2">
               <LogOut className="w-3.5 h-3.5" />
@@ -707,19 +1025,25 @@ const AdminDashboard = () => {
         </div>
       </header>
 
-      {/* Fixed Bottom Tab Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-[0_-2px_10px_rgba(0,0,0,0.08)]">
+      {/* Fixed Bottom Tab Navigation - ALWAYS visible */}
+      <nav className="fixed bottom-0 left-0 right-0 z-[60] bg-card border-t border-border shadow-[0_-2px_10px_rgba(0,0,0,0.08)]">
         <div className="max-w-6xl mx-auto flex items-center justify-around h-14">
           {([
             { id: "seats" as const, label: "座席管理", icon: Store },
             { id: "capture" as const, label: "Camera", icon: Camera },
             { id: "devices" as const, label: "Devices", icon: Smartphone },
-            { id: "gallery" as const, label: "Gallery", icon: Image },
             { id: "submissions" as const, label: "投稿審査", icon: FileText },
+            { id: "hours" as const, label: "営業時間", icon: Settings },
           ]).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
-              onClick={() => setActiveTab(id)}
+              onClick={() => {
+                setActiveTab(id);
+                if (id === "hours") {
+                  setEditOpenTime(shopOpenTime || "");
+                  setEditCloseTime(shopCloseTime || "");
+                }
+              }}
               className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg transition-all ${
                 activeTab === id ? "text-primary" : "text-muted-foreground"
               }`}
@@ -745,25 +1069,100 @@ const AdminDashboard = () => {
         />
       )}
 
+      {/* Reservation Edit Modal */}
+      <Dialog open={!!editingReservation} onOpenChange={(open) => { if (!open) setEditingReservation(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-base font-black">予約を編集</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">予約情報を変更できます</DialogDescription>
+          </DialogHeader>
+          {editingReservation && (
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span className="text-2xl">{editingReservation.animal_icon}</span>
+                <span className="text-xs">合言葉: {editingReservation.passphrase}</span>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-foreground">予約名</label>
+                <input
+                  value={editResName}
+                  onChange={e => setEditResName(e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-foreground">開始時間</label>
+                  <input
+                    type="time"
+                    value={editResStart}
+                    onChange={e => setEditResStart(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-foreground">終了時間</label>
+                  <input
+                    type="time"
+                    value={editResEnd}
+                    onChange={e => setEditResEnd(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-foreground">人数</label>
+                <div className="flex gap-1.5">
+                  {[1, 2, 3, 4, 5, 6].map(n => (
+                    <button
+                      key={n}
+                      onClick={() => setEditResPartySize(n)}
+                      className={`flex-1 h-10 rounded-lg text-sm font-bold transition-all ${
+                        editResPartySize === n
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex gap-2 pt-2">
+                <Button variant="outline" onClick={() => setEditingReservation(null)} className="flex-1">
+                  キャンセル
+                </Button>
+                <Button onClick={saveReservationEdit} disabled={savingRes} className="flex-1 font-bold">
+                  {savingRes && <Loader2 className="w-4 h-4 animate-spin mr-1" />}
+                  保存
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       {activeTab === "capture" ? (
-        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
+        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20">
           <CameraCapturePage shopId={shopId || ""} shopName={shopName || "Shop"} />
         </div>
       ) : activeTab === "devices" ? (
-        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
+        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20 space-y-6">
           <CameraDeviceManager shopId={shopId || ""} />
-        </div>
-      ) : activeTab === "gallery" ? (
-        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
-          <CaptureGallery shopId={shopId || ""} />
+          <div className="border-t border-border pt-4">
+            <h3 className="text-base font-black text-foreground mb-3">📸 Gallery</h3>
+            <CaptureGallery shopId={shopId || ""} />
+          </div>
         </div>
       ) : activeTab === "submissions" ? (
-        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4">
+        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20">
           <h2 className="text-lg font-black text-foreground mb-4">コントリビューター投稿審査</h2>
           <AdminSubmissionReview adminUserId={adminUserId || ""} />
         </div>
+      ) : activeTab === "hours" ? (
+        renderBusinessHoursTab()
       ) : (
-      <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 pb-20 ${selectedSeatId && isMobile ? "pb-64" : ""}`}>
+      <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 pb-20 ${selectedSeatId && isMobile ? "pb-52" : ""}`}>
 
         {/* Top action buttons */}
         <div className="flex items-center justify-between gap-2">
@@ -782,11 +1181,41 @@ const AdminDashboard = () => {
             className="gap-2 text-xs font-bold"
             size="sm"
           >
-            <GripVertical className="w-4 h-4" /> 座席レイアウトを編集
+            <GripVertical className="w-4 h-4" /> 座席レイアウト編集
           </Button>
         </div>
 
-        {/* ── 2. TIME SELECTOR: LATER / NOW ──────────── */}
+        {/* ── DATE SWITCHER ──────────────────────── */}
+        <div className="bg-card rounded-xl border border-border p-3">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={() => setSelectedDate(addDays(selectedDate, -1))}
+              className="p-2 rounded-lg hover:bg-muted transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5 text-foreground" />
+            </button>
+            <div className="flex items-center gap-2">
+              <CalendarDays className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm font-black text-foreground">{dateLabel(selectedDate)}</span>
+              {!isToday && (
+                <button
+                  onClick={() => setSelectedDate(getJSTDate())}
+                  className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold hover:bg-primary/20 transition-colors"
+                >
+                  今日
+                </button>
+              )}
+            </div>
+            <button
+              onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+              className="p-2 rounded-lg hover:bg-muted transition-colors"
+            >
+              <ChevronRight className="w-5 h-5 text-foreground" />
+            </button>
+          </div>
+        </div>
+
+        {/* ── TIME SELECTOR: LATER / NOW ──────────── */}
         <div className="bg-card rounded-xl border border-border p-3">
           <div className="flex items-center gap-2 mb-2">
             <Clock className="w-4 h-4 text-muted-foreground" />
@@ -807,10 +1236,10 @@ const AdminDashboard = () => {
             </button>
 
             <button
-              onClick={() => { setIsNowMode(true); setLiveMinutes(getJSTMinutes()); }}
+              onClick={() => { setIsNowMode(true); setLiveMinutes(getJSTMinutes()); setSelectedDate(getJSTDate()); }}
               className={`
                 relative flex-1 px-5 py-3 rounded-xl text-sm font-black transition-all
-                ${isNowMode
+                ${isNowMode && isToday
                   ? "bg-red-500 text-white shadow-lg shadow-red-500/30 ring-2 ring-red-300"
                   : "bg-muted/50 text-foreground hover:bg-red-50 hover:text-red-600"
                 }
@@ -820,7 +1249,7 @@ const AdminDashboard = () => {
                 <Radio className="w-3.5 h-3.5" />
                 NOW
               </span>
-              {isNowMode && (
+              {isNowMode && isToday && (
                 <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-white border-2 border-red-500 animate-pulse" />
               )}
             </button>
@@ -830,7 +1259,7 @@ const AdminDashboard = () => {
           {!isNowMode && (
             <div className="flex gap-1.5 overflow-x-auto pb-1 mt-3 scrollbar-none">
               {laterSlots.map(slot => {
-                const isCurrentSlot = liveMinutes >= slot && liveMinutes < slot + 30;
+                const isCurrentSlot = isToday && liveMinutes >= slot && liveMinutes < slot + 30;
                 const isSelected = selectedTime === slot;
                 return (
                   <button
@@ -855,7 +1284,7 @@ const AdminDashboard = () => {
           )}
         </div>
 
-        {/* ── 3. STATUS FILTER BOXES ─────────────────── */}
+        {/* ── STATUS FILTER BOXES ─────────────────── */}
         <div className="grid grid-cols-4 gap-2">
           {([
             { key: "available" as SeatDisplayStatus, label: "空席", count: stats.available, dot: "bg-green-400", text: "text-green-700", bg: "bg-green-50 border-green-200", activeBg: "bg-green-200 border-green-500" },
@@ -880,149 +1309,16 @@ const AdminDashboard = () => {
           })}
         </div>
 
-        {/* ── TIMETABLE VIEW (Tabelog style) ────────── */}
-        {viewMode === "timetable" ? (
-          <div className="bg-card rounded-xl border border-border overflow-hidden">
-            <div className="px-3 py-2 border-b border-border bg-muted/30 flex items-center justify-between">
-              <span className="text-xs font-bold text-foreground">📅 本日のタイムテーブル</span>
-              <span className="text-[10px] text-muted-foreground">{seats.length}席</span>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse" style={{ minWidth: `${80 + laterSlots.length * 48}px` }}>
-                <thead>
-                  <tr>
-                    <th className="sticky left-0 z-20 bg-card px-3 py-2.5 text-left text-[11px] font-bold text-muted-foreground border-b border-r border-border" style={{ minWidth: "90px" }}>
-                      座席名
-                    </th>
-                    {laterSlots.map((slot, i) => {
-                      const isNow = liveMinutes >= slot && liveMinutes < slot + 30;
-                      const isHourStart = slot % 60 === 0;
-                      return (
-                        <th
-                          key={slot}
-                          className={`px-0 py-2.5 text-center text-[10px] font-bold border-b border-border ${
-                            isNow ? "bg-red-50 text-red-600" : isHourStart ? "text-foreground" : "text-muted-foreground/60"
-                          }`}
-                          style={{ minWidth: "44px", borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
-                        >
-                          {isHourStart ? formatTime(slot) : ":30"}
-                        </th>
-                      );
-                    })}
-                  </tr>
-                </thead>
-                <tbody>
-                  {seats.map((seat, seatIdx) => {
-                    // Pre-compute which slots are covered by reservations
-                    const slotCells: React.ReactNode[] = [];
-                    let skipUntil = -1;
-
-                    laterSlots.forEach((slot, slotIdx) => {
-                      if (slotIdx < skipUntil) return; // skip cells covered by colspan
-
-                      const matchingRes = reservations.find(r => {
-                        if (r.seat_id !== seat.id || r.status === "cancelled" || r.status === "completed") return false;
-                        const rStart = timeToMinutes(r.start_time);
-                        const rEnd = timeToMinutes(r.end_time);
-                        return rStart <= slot && rEnd > slot;
-                      });
-
-                      const isHourStart = slot % 60 === 0;
-
-                      if (matchingRes) {
-                        const rStart = timeToMinutes(matchingRes.start_time);
-                        const rEnd = timeToMinutes(matchingRes.end_time);
-                        // Only render at the first slot this reservation covers
-                        const firstCoveredIdx = laterSlots.findIndex(s => s >= rStart && s < rEnd);
-                        if (slotIdx === firstCoveredIdx || (slotIdx === 0 && rStart < laterSlots[0])) {
-                          const endSlotIdx = laterSlots.findIndex(s => s >= rEnd);
-                          const span = (endSlotIdx === -1 ? laterSlots.length : endSlotIdx) - slotIdx;
-                          skipUntil = slotIdx + span;
-
-                          const isOccupied = matchingRes.status === "checked_in" || matchingRes.status === "occupied";
-                          const bgColor = isOccupied ? "hsl(0, 72%, 92%)" : "hsl(45, 85%, 88%)";
-                          const textColor = isOccupied ? "hsl(0, 60%, 35%)" : "hsl(35, 60%, 28%)";
-                          const borderColor = isOccupied ? "hsl(0, 60%, 75%)" : "hsl(40, 60%, 70%)";
-
-                          slotCells.push(
-                            <td
-                              key={slot}
-                              colSpan={span}
-                              className="py-0.5 px-0.5 border-b border-border"
-                              style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
-                            >
-                              <button
-                                onClick={() => setSelectedSeatId(seat.id)}
-                                className="w-full rounded-md px-1.5 py-1.5 text-left transition-opacity hover:opacity-80"
-                                style={{ background: bgColor, border: `1px solid ${borderColor}` }}
-                              >
-                                <div className="text-[10px] font-bold truncate" style={{ color: textColor }}>
-                                  {matchingRes.animal_icon} {matchingRes.reservation_name || "名前なし"}
-                                </div>
-                                <div className="text-[8px] font-medium" style={{ color: textColor, opacity: 0.7 }}>
-                                  {matchingRes.party_size}名 {matchingRes.start_time?.slice(0, 5)}–{matchingRes.end_time?.slice(0, 5)}
-                                </div>
-                              </button>
-                            </td>
-                          );
-                        }
-                        return;
-                      }
-
-                      // Empty / available slot
-                      slotCells.push(
-                        <td
-                          key={slot}
-                          className="py-0.5 px-0.5 text-center border-b border-border hover:bg-green-50/80 cursor-pointer transition-colors"
-                          style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
-                          onClick={() => { setSelectedSeatId(seat.id); setSelectedTime(slot); setIsNowMode(false); }}
-                        >
-                          <span className="text-[10px] text-green-500 font-bold">◯</span>
-                        </td>
-                      );
-                    });
-
-                    return (
-                      <tr key={seat.id} className={seatIdx % 2 === 0 ? "" : "bg-muted/20"}>
-                        <td className="sticky left-0 z-10 bg-card px-3 py-2 border-r border-b border-border whitespace-nowrap">
-                          <div className="text-[11px] font-bold text-foreground">{seat.seat_name}</div>
-                          <div className="text-[9px] text-muted-foreground flex items-center gap-0.5">
-                            <Users className="w-2.5 h-2.5" />{seat.capacity}名 · {seat.seat_type === "private" ? "個室" : seat.seat_type === "counter" ? "カウンター" : "テーブル"}
-                          </div>
-                        </td>
-                        {slotCells}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            <div className="px-3 py-2 border-t border-border bg-muted/20 flex items-center gap-4">
-              <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm" style={{ background: "hsl(45, 85%, 88%)", border: "1px solid hsl(40, 60%, 70%)" }} />
-                <span className="text-[10px] text-muted-foreground">予約済</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm" style={{ background: "hsl(0, 72%, 92%)", border: "1px solid hsl(0, 60%, 75%)" }} />
-                <span className="text-[10px] text-muted-foreground">使用中</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-green-500 font-bold">◯</span>
-                <span className="text-[10px] text-muted-foreground">空席</span>
-              </div>
-            </div>
-          </div>
-        ) : (
+        {/* ── TIMETABLE or LAYOUT VIEW ──────────── */}
+        {viewMode === "timetable" ? renderTimetable() : (
         isMobile ? (
-          /* ── MOBILE: vertical stack ────────────────── */
           <div className="flex flex-col gap-3">
-            {/* 4. FLOOR MAP — full width, scrollable */}
             <div className={`rounded-xl border-2 p-3 relative transition-colors ${
-              isNowMode ? "bg-card border-red-200" : "bg-card border-border"
+              isNowMode && isToday ? "bg-card border-red-200" : "bg-card border-border"
             }`}>
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">フロアマップ</span>
-                {isNowMode ? (
+                {isNowMode && isToday ? (
                   <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">
                     <Radio className="w-2.5 h-2.5" /> LIVE
                   </span>
@@ -1050,7 +1346,7 @@ const AdminDashboard = () => {
                         className={`
                           absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
                           ${seatStatusColor[status]}
-                          ${isOccupied && isNowMode ? "animate-pulse" : ""}
+                          ${isOccupied && isNowMode && isToday ? "animate-pulse" : ""}
                           ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
                         `}
                         style={{
@@ -1064,7 +1360,7 @@ const AdminDashboard = () => {
                         }}
                       >
                         <span className="text-[11px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
-                        {isOccupied && remaining !== null && isNowMode ? (
+                        {isOccupied && remaining !== null && isNowMode && isToday ? (
                           <span className="text-[9px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
                         ) : (
                           <span className="text-[9px] font-bold opacity-60 flex items-center gap-0.5">
@@ -1079,16 +1375,13 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* 5. SEAT DETAIL PANEL — below map */}
             {selectedSeatId && selectedSeat && selectedSeatInfo && (
               <div className="space-y-3">
                 {renderSeatDetail()}
-                {/* Actions inline on mobile */}
                 {selectedSeatInfo.reservation && renderActions()}
               </div>
             )}
 
-            {/* Smart seat suggestion for walk-in (mobile) */}
             {selectedSeatId && selectedSeatInfo && !selectedSeatInfo.reservation && (
               <div className="bg-card rounded-xl border border-border p-4 space-y-3">
                 <div className="bg-green-50 rounded-xl p-3 text-center border border-green-200">
@@ -1120,19 +1413,16 @@ const AdminDashboard = () => {
               </div>
             )}
 
-            {/* 7. RESERVATION LIST */}
             {renderUpcomingReservations()}
           </div>
         ) : (
-          /* ── DESKTOP/TABLET: 2-column layout ──────── */
           <div className="flex-1 flex gap-4 min-h-0">
-            {/* Seat map */}
             <div className={`flex-1 rounded-xl border-2 p-4 relative overflow-hidden transition-colors ${
-              isNowMode ? "bg-card border-red-200" : "bg-card border-border"
+              isNowMode && isToday ? "bg-card border-red-200" : "bg-card border-border"
             }`}>
               <div className="absolute top-3 left-4 flex items-center gap-2">
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">フロアマップ</span>
-                {isNowMode ? (
+                {isNowMode && isToday ? (
                   <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">
                     <Radio className="w-2.5 h-2.5" /> LIVE {formatTime(liveMinutes)}
                   </span>
@@ -1159,7 +1449,7 @@ const AdminDashboard = () => {
                       className={`
                         absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
                         ${seatStatusColor[status]}
-                        ${isOccupied && isNowMode ? "animate-pulse" : ""}
+                        ${isOccupied && isNowMode && isToday ? "animate-pulse" : ""}
                         ${isSelected ? "ring-4 ring-primary/50 scale-105 z-10 shadow-lg" : "hover:shadow-md"}
                       `}
                       style={{
@@ -1171,7 +1461,7 @@ const AdminDashboard = () => {
                       }}
                     >
                       <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
-                      {isOccupied && remaining !== null && isNowMode ? (
+                      {isOccupied && remaining !== null && isNowMode && isToday ? (
                         <span className="text-[8px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
                       ) : (
                         <span className="text-[8px] font-bold opacity-60 flex items-center gap-0.5">
@@ -1185,7 +1475,6 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* Detail panel — desktop right column */}
             <div className="w-80 flex-shrink-0 space-y-3">
               <div className="sticky top-20 space-y-3">
                 {renderSeatDetail()}
@@ -1199,9 +1488,9 @@ const AdminDashboard = () => {
       </div>
       )}
 
-      {/* ── 6. MOBILE STICKY BOTTOM ACTION BAR ────── */}
+      {/* ── MOBILE STICKY BOTTOM ACTION BAR ────── */}
       {isMobile && activeTab === "seats" && selectedSeatId && selectedSeatInfo && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-card border-t-2 border-border px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
+        <div className="fixed bottom-14 left-0 right-0 z-[55] bg-card border-t-2 border-border px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
           {selectedSeatInfo.status === "available" ? (
             <div className="space-y-3">
               <div className="flex items-center gap-2">
