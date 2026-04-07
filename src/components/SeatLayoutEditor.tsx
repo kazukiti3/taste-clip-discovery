@@ -350,7 +350,7 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
               <button
                 onClick={() => {
                   const def = getDefaultSize(selectedSeat.seat_type, selectedSeat.capacity);
-                  updateSeatLocal(selectedSeat.id, { width: def.width, height: def.height });
+                  updateSeatLocal(selectedSeat.id, { width: snap(def.width), height: snap(def.height) });
                 }}
                 className="flex-1 h-9 rounded-lg text-xs font-bold bg-accent text-accent-foreground transition-all"
               >
