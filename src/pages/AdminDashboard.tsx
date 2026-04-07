@@ -199,7 +199,8 @@ const AdminDashboard = () => {
   const [savingRes, setSavingRes] = useState(false);
 
   // Timetable collapsible categories
-  const [expandedTypes, setExpandedTypes] = useState<Set<string>>(new Set(["counter", "table", "private"]));
+  const [expandedTypes, setExpandedTypes] = useState<Set<string>>(new Set());
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const laterSlots = useMemo(() => generateLaterSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
   const positions = useMemo(() => mapPositions(seats), [seats]);
