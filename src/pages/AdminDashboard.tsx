@@ -341,10 +341,11 @@ const AdminDashboard = () => {
     let start: string, end: string;
     if (isNowMode && isToday) {
       start = nowTimeString();
-      end = walkInEndTime ? formatTime(walkInEndTime) : computeEndTime(start);
+      const startMin = timeToMinutes(start);
+      end = formatTime(startMin + walkInDuration);
     } else {
       start = formatTime(selectedTime);
-      end = walkInEndTime ? formatTime(walkInEndTime) : computeEndTime(start);
+      end = formatTime(selectedTime + walkInDuration);
     }
 
     const startMin = timeToMinutes(start);
