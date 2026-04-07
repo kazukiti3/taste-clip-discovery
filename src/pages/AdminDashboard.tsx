@@ -394,7 +394,7 @@ const AdminDashboard = () => {
     setIsInserting(false);
   };
 
-  /* ── release seat ──────────────────────────── */
+  /* ── release seat (supports multi-seat) ──────── */
   const releaseSeat = async (reservationId: string) => {
     setUpdatingId(reservationId);
     const { error } = await supabase.from("reservations").update({ status: "completed" }).eq("id", reservationId);
@@ -404,6 +404,32 @@ const AdminDashboard = () => {
       toast({ title: "座席を解放しました" });
       await refreshReservations();
     }
+    setUpdatingId(null);
+  };
+
+  const releaseMultipleSeats = async () => {
+    if (selectedSeatIds.size === 0) return;
+    const reservationIds: string[] = [];
+    for (const seatId of selectedSeatIds) {
+      const { reservation } = getSeatStatus(seatId);
+      if (reservation && (reservation.status === "checked_in" || reservation.status === "confirmed")) {
+        reservationIds.push(reservation.id);
+      }
+    }
+    if (reservationIds.length === 0) return;
+    setUpdatingId("multi-release");
+    let hasError = false;
+    for (const rid of reservationIds) {
+      const { error } = await supabase.from("reservations").update({ status: "completed" }).eq("id", rid);
+      if (error) hasError = true;
+    }
+    if (hasError) {
+      toast({ title: "一部の解放に失敗しました", variant: "destructive" });
+    } else {
+      toast({ title: `${reservationIds.length}席を解放しました` });
+    }
+    await refreshReservations();
+    setSelectedSeatIds(new Set());
     setUpdatingId(null);
   };
 
@@ -777,10 +803,27 @@ const AdminDashboard = () => {
   const renderActions = () => {
     if (!selectedSeatId || !selectedSeatInfo) return null;
 
+    // Multi-seat release: show bulk release button when multiple occupied/reserved seats selected
+    const multiReleaseCount = selectedSeatIds.size > 1
+      ? Array.from(selectedSeatIds).filter(id => {
+          const { status, reservation } = getSeatStatus(id);
+          return reservation && (status === "occupied" || status === "reserved");
+        }).length
+      : 0;
+
     if (selectedSeatInfo.reservation) {
       return (
         <div className="space-y-2">
-          {(selectedSeatInfo.status === "occupied" || selectedSeatInfo.status === "reserved") && (
+          {selectedSeatIds.size > 1 && multiReleaseCount > 1 ? (
+            <button
+              onClick={() => releaseMultipleSeats()}
+              disabled={updatingId === "multi-release"}
+              className="w-full flex items-center gap-3 px-4 py-4 rounded-xl border-2 text-sm font-bold transition-colors disabled:opacity-50 text-blue-600 border-blue-200 bg-blue-50 active:bg-blue-100"
+            >
+              {updatingId === "multi-release" ? <Loader2 className="w-5 h-5 animate-spin" /> : <Unlock className="w-5 h-5" />}
+              {multiReleaseCount}席をまとめて解放する
+            </button>
+          ) : (selectedSeatInfo.status === "occupied" || selectedSeatInfo.status === "reserved") && (
             <button
               onClick={() => releaseSeat(selectedSeatInfo.reservation!.id)}
               disabled={updatingId === selectedSeatInfo.reservation!.id}
@@ -1437,8 +1480,12 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
-                <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }}>
+              <div className="overflow-x-auto" onClick={(e) => {
+                if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
+              }}>
+                <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }} onClick={(e) => {
+                  if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
+                }}>
                   {filteredSeats.map(seat => {
                     const pos = positions[seat.id];
                     if (!pos) return null;
@@ -1549,7 +1596,9 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              <div className="relative w-full mt-7" style={{ paddingBottom: "68%" }}>
+              <div className="relative w-full mt-7" style={{ paddingBottom: "68%" }} onClick={(e) => {
+                if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
+              }}>
                 {filteredSeats.map(seat => {
                   const pos = positions[seat.id];
                   if (!pos) return null;
