@@ -168,6 +168,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     if (shopRes.data) {
       setShopOpenTime(shopRes.data.open_time || undefined);
       setShopCloseTime(shopRes.data.close_time || undefined);
+      setTotalSeats(shopRes.data.total_seats || dbSeats.reduce((sum, s) => sum + s.capacity, 0) || 20);
     }
     setLoading(false);
   }, [shopId, reservationDate]);
