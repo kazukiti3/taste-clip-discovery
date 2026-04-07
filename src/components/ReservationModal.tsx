@@ -558,7 +558,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               {[
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
-                { label: "人数", value: `${selectedSeat?.capacity || 1}名` },
+                { label: "人数", value: `${partySize}名` },
               ].map(({ label, value }) => (
                 <div key={label} className="text-sm">
                   <span className="text-muted-foreground text-xs">{label}</span>
