@@ -158,7 +158,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         .in("status", ["confirmed", "checked_in", "occupied"]),
       supabase
         .from("shops")
-        .select("open_time, close_time")
+        .select("open_time, close_time, total_seats")
         .eq("id", shopId)
         .single(),
     ]);
