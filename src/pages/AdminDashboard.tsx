@@ -1381,7 +1381,7 @@ const AdminDashboard = () => {
                           minWidth: "48px",
                           minHeight: "44px",
                           animationDuration: isOccupied ? "3s" : undefined,
-                        }
+                        }}
                       >
                         <span className="text-[11px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
                         {isOccupied && remaining !== null && isNowMode && isToday ? (
