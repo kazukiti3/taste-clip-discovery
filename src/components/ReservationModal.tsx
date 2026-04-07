@@ -356,25 +356,15 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
             {/* Date picker + Time selector */}
             <div className="px-4 pb-2 space-y-2">
-              {/* Mini calendar */}
-              <div className="flex items-center gap-2">
-                <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                  <PopoverTrigger asChild>
-                    <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-muted/60 border border-border hover:bg-muted transition-colors">
-                      <CalendarDays className="w-4 h-4 text-primary" />
-                      <span className="text-sm font-black text-foreground">{formatDateLabel(selectedDate)}</span>
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 z-[70]" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={selectedDate}
-                      onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
-                      disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                      className={cn("p-3 pointer-events-auto")}
-                    />
-                  </PopoverContent>
-                </Popover>
+              {/* Inline mini calendar */}
+              <div className="border border-border rounded-xl overflow-hidden">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => { if (date) setSelectedDate(date); }}
+                  disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                  className={cn("p-2 pointer-events-auto w-full")}
+                />
               </div>
 
               {/* Time slots */}

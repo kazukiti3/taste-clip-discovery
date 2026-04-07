@@ -768,49 +768,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
               );
             })}
 
-          {/* ===== CATEGORY BUTTONS with image icons (between primary & secondary) ===== */}
-          <div className="px-3 mt-4">
-            <div className="grid grid-cols-4 gap-2">
-              {[
-                { img: iconPopular, label: "人気", ranking: "人気ランキング" },
-                { img: iconCospa, label: "コスパ", ranking: "コスパ最強" },
-                { img: iconCharging, label: "充電", ranking: "充電コンセント" },
-                { img: iconCouple, label: "カップル", ranking: "カップルに人気" },
-                { img: iconBudget, label: "3000円", ranking: "3,000円で満足" },
-                { img: iconFamily, label: "家族", ranking: "家族に人気" },
-                { img: iconStaff, label: "店員多め", ranking: "安心の\"店員多め\"" },
-              ].map(({ img, label, ranking }) => {
-                const isActive = highlightRanking === ranking;
-                return (
-                  <button
-                    key={label}
-                    onClick={() => {
-                      const newVal = isActive ? null : ranking;
-                      setHighlightRanking(newVal);
-                      if (newVal) {
-                        const matchKey = Object.keys(rankingRefs.current).find(k => k.includes(newVal));
-                        const el = matchKey ? rankingRefs.current[matchKey] : null;
-                        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-                      }
-                    }}
-                    className="flex flex-col items-center gap-1 py-2.5 rounded-xl transition-all"
-                    style={{
-                      background: isActive ? "hsla(45, 100%, 50%, 0.2)" : isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)",
-                      border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
-                    }}
-                  >
-                    <img src={img} alt={label} className="w-8 h-8 object-contain" loading="lazy" />
-                    <span
-                      className="text-[10px] font-bold"
-                      style={{ color: isActive ? "hsl(45, 100%, 60%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}
-                    >
-                      {label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           {/* ===== SECONDARY RANKINGS (all others) ===== */}
           {currentRankings
