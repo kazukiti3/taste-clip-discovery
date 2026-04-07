@@ -390,7 +390,7 @@ const AdminDashboard = () => {
 
     toast({ title: `${seatIdArray.length}席を登録しました` });
     setWalkInSize(1);
-    setWalkInEndTime(null);
+    setWalkInDuration(120);
     setSelectedSeatIds(new Set());
     await refreshReservations();
     setIsInserting(false);
