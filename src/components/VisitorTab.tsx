@@ -685,6 +685,37 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </div>
           </div>
 
+          {/* ===== GOROICHI QUICK BOOKING RANKING ===== */}
+          {(() => {
+            const goroichi = allShops.find(r => r.name === "Goroichi");
+            if (!goroichi) return null;
+            return (
+              <div className="px-3 mt-3">
+                <h3 className="text-sm font-black mb-2" style={{ color: isLunchMode ? "hsl(0, 0%, 15%)" : "hsl(0, 0%, 100%)" }}>
+                  今すぐ五郎一を予約 🔥
+                </h3>
+                <button
+                  onClick={() => handleThumbnailClick(goroichi)}
+                  className="w-full rounded-xl overflow-hidden relative"
+                  style={{ height: 120 }}
+                >
+                  <img src={goroichi.image} alt={goroichi.name} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-3 flex items-end justify-between">
+                    <div>
+                      <p className="text-white text-sm font-black">{goroichi.name}</p>
+                      <p className="text-white/60 text-[10px]">{goroichi.area}</p>
+                    </div>
+                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-full" style={{ background: "hsla(0, 80%, 55%, 0.9)" }}>
+                      <CalendarCheck className="w-3 h-3 text-white" />
+                      <span className="text-[10px] font-bold text-white">予約する</span>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            );
+          })()}
+
           {/* ===== HISTORY & FAVORITES BUTTONS ===== */}
           <div className="flex items-center gap-1.5 px-3 mt-2">
             <button onClick={() => setHistoryModal("everyone")} className="flex items-center justify-center gap-1 py-2 rounded-full text-[10px] font-bold transition-all whitespace-nowrap" style={{ flex: "1 1 0", background: isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)", color: isLunchMode ? "hsla(0, 0%, 0%, 0.7)" : "hsla(0, 0%, 100%, 0.7)", border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.12)" : "hsla(0, 0%, 100%, 0.12)"}` }}>
@@ -749,8 +780,8 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
           {/* ===== QUICK FILTER CIRCLES (below video) ===== */}
           <div className="px-3 mt-3">
-            <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
-              {/* 今すぐ入れるお店 button */}
+            <div className="grid grid-cols-4 gap-2">
+              {/* 今すぐ入れるお店 */}
               {(() => {
                 const availableShops = shops ? shops.filter(s => {
                   if (!s.open_time || !s.close_time) return true;
@@ -767,15 +798,15 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                       const results = availableShops.map((s, i) => shopToRestaurant(s, i));
                       setQuickFilterModal({ label: "今すぐ入れるお店 🔥", restaurants: results });
                     }}
-                    className="flex flex-col items-center gap-1.5 shrink-0"
+                    className="flex flex-col items-center gap-1 py-2.5 rounded-xl transition-all"
+                    style={{
+                      background: isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)",
+                      border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                    }}
                   >
-                    <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(0, 80%, 55%), hsl(45, 100%, 50%), hsl(30, 100%, 50%))", padding: "2.5px" }}>
-                      <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
-                        🔥
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>今すぐ</span>
-                    <span className="text-[8px] font-bold -mt-1" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}>{count}件</span>
+                    <span className="text-xl">🔥</span>
+                    <span className="text-[10px] font-bold" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>今すぐ</span>
+                    <span className="text-[8px] font-bold -mt-0.5" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}>{count}件</span>
                   </button>
                 );
               })()}
@@ -796,15 +827,15 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                       const results = filtered.map((s, i) => shopToRestaurant(s, i));
                       setQuickFilterModal({ label, restaurants: results });
                     }}
-                    className="flex flex-col items-center gap-1.5 shrink-0"
+                    className="flex flex-col items-center gap-1 py-2.5 rounded-xl transition-all"
+                    style={{
+                      background: isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)",
+                      border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                    }}
                   >
-                    <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(330, 80%, 55%), hsl(45, 100%, 50%), hsl(280, 80%, 55%))", padding: "2.5px" }}>
-                      <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
-                        {emoji}
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>{label}</span>
-                    <span className="text-[8px] font-bold -mt-1" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}>{count}件</span>
+                    <span className="text-xl">{emoji}</span>
+                    <span className="text-[10px] font-bold" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>{label}</span>
+                    <span className="text-[8px] font-bold -mt-0.5" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.3)" : "hsla(0, 0%, 100%, 0.3)" }}>{count}件</span>
                   </button>
                 );
               })}
