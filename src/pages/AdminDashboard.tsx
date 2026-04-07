@@ -1596,7 +1596,9 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              <div className="relative w-full mt-7" style={{ paddingBottom: "68%" }}>
+              <div className="relative w-full mt-7" style={{ paddingBottom: "68%" }} onClick={(e) => {
+                if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
+              }}>
                 {filteredSeats.map(seat => {
                   const pos = positions[seat.id];
                   if (!pos) return null;
