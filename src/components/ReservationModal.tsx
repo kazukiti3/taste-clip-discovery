@@ -115,6 +115,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   // Seat selection
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const [reservationName, setReservationName] = useState("");
+  const [partySize, setPartySize] = useState<number>(1);
   const [step, setStep] = useState<"map" | "confirm" | "naming" | "done">("map");
   const [assignedAnimal, setAssignedAnimal] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -213,6 +214,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
       return;
     }
     setSelectedSeatId(seat.id);
+    setPartySize(Math.min(seat.capacity, seat.capacity)); // default to capacity
     setAssignedAnimal(Math.floor(Math.random() * ANIMAL_ICONS.length));
   };
 
@@ -240,7 +242,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     setIsSubmitting(true);
     const animal = ANIMAL_ICONS[assignedAnimal];
     const endTime = computeEndTime(selectedTime);
-    const partySize = selectedSeat?.capacity || 1;
+    const finalPartySize = partySize || selectedSeat?.capacity || 1;
 
     try {
       // Conflict check
@@ -285,7 +287,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         reservation_date: reservationDate,
         start_time: selectedTime,
         end_time: endTime,
-        party_size: partySize,
+        party_size: finalPartySize,
         animal_icon: animal.name,
         passphrase: `${animal.name}・${reservationName}`,
         reservation_name: reservationName,
@@ -358,9 +360,9 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               <div className="flex items-center gap-2">
                 <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                   <PopoverTrigger asChild>
-                    <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/60 border border-border hover:bg-muted transition-colors">
-                      <CalendarDays className="w-3.5 h-3.5 text-primary" />
-                      <span className="text-xs font-bold text-foreground">{formatDateLabel(selectedDate)}</span>
+                    <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-muted/60 border border-border hover:bg-muted transition-colors">
+                      <CalendarDays className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-black text-foreground">{formatDateLabel(selectedDate)}</span>
                     </button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0 z-[70]" align="start">
@@ -461,15 +463,31 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
             {/* Bottom bar */}
             <div className="px-4 py-3">
               {selectedSeatId && selectedSeat ? (
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 flex items-center gap-3 text-xs">
-                    <span className="text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
-                    <span className="text-muted-foreground">人数: <span className="font-bold text-foreground">{selectedSeat.capacity}名</span></span>
-                    <span className="text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
+                    <span className="text-xs text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
                   </div>
-                  <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
-                    予約
-                  </Button>
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-muted-foreground">人数:</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setPartySize(Math.max(1, partySize - 1))}
+                          className="w-7 h-7 rounded-lg bg-muted border border-border flex items-center justify-center text-sm font-bold text-foreground hover:bg-muted/80"
+                        >−</button>
+                        <span className="w-8 text-center text-sm font-black text-foreground">{partySize}</span>
+                        <button
+                          onClick={() => setPartySize(Math.min(selectedSeat.capacity, partySize + 1))}
+                          className="w-7 h-7 rounded-lg bg-muted border border-border flex items-center justify-center text-sm font-bold text-foreground hover:bg-muted/80"
+                        >+</button>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground">/ {selectedSeat.capacity}名</span>
+                    </div>
+                    <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0 ml-auto">
+                      予約
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <p className="text-[10px] text-muted-foreground text-center">
@@ -490,7 +508,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               {[
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
-                { label: "人数", value: `${selectedSeat?.capacity || 1}名` },
+                { label: "人数", value: `${partySize}名` },
                 { label: "席", value: selectedSeat?.seat_name || "" },
               ].map(({ label, value }) => (
                 <div key={label} className="flex justify-between text-sm">
@@ -540,7 +558,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               {[
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
-                { label: "人数", value: `${selectedSeat?.capacity || 1}名` },
+                { label: "人数", value: `${partySize}名` },
               ].map(({ label, value }) => (
                 <div key={label} className="text-sm">
                   <span className="text-muted-foreground text-xs">{label}</span>
@@ -581,7 +599,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
                 { label: "席", value: selectedSeat?.seat_name || "" },
-                { label: "人数", value: `${selectedSeat?.capacity || 1}名` },
+                { label: "人数", value: `${partySize}名` },
               ].map(({ label, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label}</span>

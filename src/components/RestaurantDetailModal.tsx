@@ -415,11 +415,12 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
         <div className="px-4 pt-4 flex gap-2">
           <Button
             onClick={() => setReservationOpen(true)}
-            className="flex-1 py-4 rounded-xl text-sm font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
+            className="flex-1 h-12 rounded-xl text-sm font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
           >
             今すぐ予約
           </Button>
-          <button
+          <Button
+            variant="outline"
             onClick={() => {
               if (!user) {
                 setAuthOpen(true);
@@ -429,7 +430,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
                 toggleFavorite.mutate(restaurant.shopId);
               }
             }}
-            className="flex-1 py-4 rounded-xl flex items-center justify-center gap-2 border-2 text-sm font-black transition-all"
+            className="flex-1 h-12 rounded-xl text-sm font-black transition-all"
             style={{
               background: restaurant.shopId && isFavorited(restaurant.shopId) ? "hsla(0, 80%, 55%, 0.1)" : "transparent",
               borderColor: restaurant.shopId && isFavorited(restaurant.shopId) ? "hsl(0, 80%, 55%)" : "hsl(var(--border))",
@@ -440,7 +441,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               className={`w-5 h-5 transition-all ${restaurant.shopId && isFavorited(restaurant.shopId) ? "fill-red-500 text-red-500" : "text-muted-foreground"}`}
             />
             LIKE
-          </button>
+          </Button>
         </div>
 
         {/* Tab navigation */}
