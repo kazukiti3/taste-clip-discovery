@@ -356,17 +356,48 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               </div>
             </div>
 
-            {/* Date picker + Time selector */}
+            {/* Date & Party Size row */}
             <div className="px-4 pb-2 space-y-2">
-              {/* Inline mini calendar */}
-              <div className="border border-border rounded-xl overflow-hidden">
+              {/* Compact inline calendar */}
+              <div className="border border-border rounded-xl overflow-hidden bg-background">
                 <Calendar
                   mode="single"
                   selected={selectedDate}
                   onSelect={(date) => { if (date) setSelectedDate(date); }}
                   disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                  className={cn("p-2 pointer-events-auto w-full")}
+                  className={cn("p-1 pointer-events-auto w-full [&_.rdp-month]:w-full [&_.rdp-table]:w-full [&_.rdp-head_cell]:w-full [&_.rdp-cell]:w-full [&_.rdp-day]:w-full [&_.rdp-day]:h-8 [&_.rdp-head_cell]:text-[11px] [&_.rdp-caption_label]:text-xs [&_.rdp-nav_button]:h-6 [&_.rdp-nav_button]:w-6")}
                 />
+              </div>
+
+              {/* Party size selector */}
+              <div className="flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span className="text-xs font-bold text-foreground shrink-0">人数:</span>
+                <div className="flex gap-1 flex-1">
+                  {[1, 2, 3, 4].map(n => (
+                    <button
+                      key={n}
+                      onClick={() => setPartySize(n)}
+                      className={`flex-1 h-8 rounded-lg text-xs font-bold transition-all ${
+                        partySize === n
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground hover:bg-muted/80"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => setShowLargePartyModal(true)}
+                    className={`flex-1 h-8 rounded-lg text-xs font-bold transition-all ${
+                      partySize >= 5
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-foreground hover:bg-muted/80"
+                    }`}
+                  >
+                    {partySize >= 5 ? `${partySize}` : "5+"}
+                  </button>
+                </div>
               </div>
 
               {/* Time slots */}
