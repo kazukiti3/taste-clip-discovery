@@ -1463,8 +1463,12 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
-                <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }}>
+              <div className="overflow-x-auto" onClick={(e) => {
+                if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
+              }}>
+                <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }} onClick={(e) => {
+                  if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
+                }}>
                   {filteredSeats.map(seat => {
                     const pos = positions[seat.id];
                     if (!pos) return null;
