@@ -1334,32 +1334,32 @@ const AdminDashboard = () => {
               <Clock className="w-4 h-4" />
               {viewMode === "layout" ? "タイムテーブル表示" : "レイアウト表示"}
             </Button>
-            <div className="flex items-center gap-2">
-              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                <PopoverTrigger asChild>
-                  <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/60 border border-border hover:bg-muted transition-colors">
-                    <CalendarDays className="w-3.5 h-3.5 text-primary" />
-                    <span className="text-xs font-bold text-foreground">{dateLabel(selectedDate)}</span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 z-[70]" align="end">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                </PopoverContent>
-              </Popover>
-              <Button
-                variant="outline"
-                onClick={() => setShowLayoutEditor(true)}
-                className="gap-2 text-xs font-bold"
-                size="sm"
-              >
-                <GripVertical className="w-4 h-4" /> 座席レイアウト編集
-              </Button>
-            </div>
+            <Button
+              variant="outline"
+              onClick={() => setShowLayoutEditor(true)}
+              className="gap-2 text-xs font-bold"
+              size="sm"
+            >
+              <GripVertical className="w-4 h-4" /> 座席レイアウト編集
+            </Button>
+          </div>
+          <div className="flex items-center gap-2">
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+              <PopoverTrigger asChild>
+                <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/60 border border-border hover:bg-muted transition-colors">
+                  <CalendarDays className="w-3.5 h-3.5 text-primary" />
+                  <span className="text-xs font-bold text-foreground">{dateLabel(selectedDate)}</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 z-[70]" align="start">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
+                  className={cn("p-3 pointer-events-auto")}
+                />
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
 
