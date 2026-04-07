@@ -1743,19 +1743,60 @@ const AdminDashboard = () => {
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-foreground">人数:</span>
                 <div className="flex gap-1 flex-1">
-                  {Array.from({ length: Math.min(totalSelectedCapacity, 8) }, (_, i) => i + 1).map(n => (
-                    <button
-                      key={n}
-                      onClick={() => setWalkInSize(n)}
-                      className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
-                        walkInSize === n
-                          ? "bg-primary text-primary-foreground shadow-md"
-                          : "bg-muted text-foreground"
-                      }`}
-                    >
-                      {n}
-                    </button>
-                  ))}
+                  {(() => {
+                    const maxQuickButtons = Math.min(totalSelectedCapacity, 5);
+                    const showPlusButton = totalSelectedCapacity > maxQuickButtons;
+                    return (
+                      <>
+                        {Array.from({ length: maxQuickButtons }, (_, i) => i + 1).map(n => (
+                          <button
+                            key={n}
+                            onClick={() => setWalkInSize(n)}
+                            className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
+                              walkInSize === n
+                                ? "bg-primary text-primary-foreground shadow-md"
+                                : "bg-muted text-foreground"
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                        {showPlusButton && (
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <button
+                                className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
+                                  walkInSize > maxQuickButtons
+                                    ? "bg-primary text-primary-foreground shadow-md"
+                                    : "bg-muted text-foreground"
+                                }`}
+                              >
+                                {walkInSize > maxQuickButtons ? walkInSize : `${maxQuickButtons + 1}+`}
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-56 p-3 z-[70]" align="end">
+                              <p className="text-xs font-bold text-foreground mb-2">人数を選択</p>
+                              <div className="grid grid-cols-4 gap-1.5">
+                                {Array.from({ length: totalSelectedCapacity - maxQuickButtons }, (_, i) => i + maxQuickButtons + 1).map(n => (
+                                  <button
+                                    key={n}
+                                    onClick={() => setWalkInSize(n)}
+                                    className={`h-9 rounded-lg text-xs font-bold transition-all ${
+                                      walkInSize === n
+                                        ? "bg-primary text-primary-foreground"
+                                        : "bg-muted text-foreground hover:bg-muted/80"
+                                    }`}
+                                  >
+                                    {n}
+                                  </button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -1782,10 +1823,17 @@ const AdminDashboard = () => {
               <button
                 onClick={() => handleWalkIn()}
                 disabled={isInserting}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-primary text-primary-foreground text-sm font-black transition-all disabled:opacity-50 shadow-md active:scale-95"
+                className={`w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-black transition-all disabled:opacity-50 shadow-md active:scale-95 ${
+                  !isNowMode
+                    ? "bg-yellow-400 text-yellow-900"
+                    : "bg-primary text-primary-foreground"
+                }`}
               >
                 {isInserting ? <Loader2 className="w-5 h-5 animate-spin" /> : <UserPlus className="w-5 h-5" />}
-                {selectedSeatIds.size > 1 ? `${selectedSeatIds.size}席に案内する` : "この座席に案内する"}
+                {!isNowMode
+                  ? (selectedSeatIds.size > 1 ? `${selectedSeatIds.size}席を確保する` : "この座席を確保する")
+                  : (selectedSeatIds.size > 1 ? `${selectedSeatIds.size}席に案内する` : "この座席に案内する")
+                }
               </button>
             </div>
           ) : (selectedSeatInfo.status === "reserved" || selectedSeatInfo.status === "occupied") && selectedSeatInfo.reservation ? (
