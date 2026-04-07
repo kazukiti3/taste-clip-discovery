@@ -1526,7 +1526,7 @@ const AdminDashboard = () => {
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-foreground">人数:</span>
                 <div className="flex gap-1.5 flex-1">
-                  {[1, 2, 3, 4, 5, 6].map(n => (
+                  {Array.from({ length: Math.min(selectedSeat?.capacity || 6, 6) }, (_, i) => i + 1).map(n => (
                     <button
                       key={n}
                       onClick={() => setWalkInSize(n)}
