@@ -1485,13 +1485,58 @@ const AdminDashboard = () => {
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-muted/60 border border-border">
-                  <Clock className="w-3 h-3 text-primary" />
-                  <span className="text-[10px] font-bold text-foreground">
-                    {currentStartTime}〜{currentEndTime}
-                  </span>
-                </div>
+                <Popover open={showClockTimePopover} onOpenChange={setShowClockTimePopover}>
+                  <PopoverTrigger asChild>
+                    <button className="flex items-center gap-1 px-2 py-1 rounded-lg bg-muted/60 border border-border hover:bg-muted transition-colors">
+                      <Clock className="w-3 h-3 text-primary" />
+                      <span className="text-[10px] font-bold text-foreground">
+                        {currentStartTime}〜{currentEndTime}
+                      </span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-64 p-3 z-[70]" align="end">
+                    <p className="text-xs font-bold text-foreground mb-2">時間を変更</p>
+                    <div className="flex gap-1.5 flex-wrap max-h-40 overflow-y-auto">
+                      {laterSlots.map(slot => (
+                        <button
+                          key={slot}
+                          onClick={() => { setSelectedTime(slot); setIsNowMode(false); setShowClockTimePopover(false); }}
+                          className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
+                            selectedTime === slot && !isNowMode
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-foreground hover:bg-muted/80"
+                          }`}
+                        >
+                          {formatTime(slot)}
+                        </button>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
+
+              {/* Seat type tabs for floor map */}
+              {Object.keys(seatsByType).length > 1 && (
+                <div className="flex border-b border-border mb-2">
+                  {Object.keys(seatsByType).map(type => {
+                    const label = SEAT_TYPE_LABELS[type] || type;
+                    const isActive = floorMapActiveType === type;
+                    return (
+                      <button
+                        key={type}
+                        onClick={() => setFloorMapActiveType(type)}
+                        className={`flex-1 px-2 py-1.5 text-[10px] font-bold transition-all border-b-2 ${
+                          isActive
+                            ? "text-primary border-primary"
+                            : "text-muted-foreground border-transparent hover:bg-muted/50"
+                        }`}
+                      >
+                        {label} ({seatsByType[type].length})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="overflow-x-auto" onClick={(e) => {
                 if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
@@ -1499,48 +1544,54 @@ const AdminDashboard = () => {
                 <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }} onClick={(e) => {
                   if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
                 }}>
-                  {filteredSeats.map(seat => {
-                    const pos = positions[seat.id];
-                    if (!pos) return null;
-                    const { status, reservation } = getSeatStatus(seat.id);
-                    const isSelected = selectedSeatIds.has(seat.id);
-                    const isOccupied = status === "occupied";
-                    const remaining = reservation && isOccupied ? getRemainingMinutes(reservation) : null;
+                  {(() => {
+                    const floorSeats = floorMapActiveType && seatsByType[floorMapActiveType]
+                      ? filteredSeats.filter(s => s.seat_type === floorMapActiveType)
+                      : filteredSeats;
+                    const floorPositions = mapPositions(floorSeats as DbSeat[]);
+                    return floorSeats.map(seat => {
+                      const pos = floorPositions[seat.id];
+                      if (!pos) return null;
+                      const { status, reservation } = getSeatStatus(seat.id);
+                      const isSelected = selectedSeatIds.has(seat.id);
+                      const isOccupied = status === "occupied";
+                      const remaining = reservation && isOccupied ? getRemainingMinutes(reservation) : null;
 
-                    return (
-                      <button
-                        key={seat.id}
-                        onClick={() => {
-                          toggleSeatSelection(seat.id, status, seat.capacity);
-                        }}
-                        className={`
-                          absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
-                          ${seatStatusColor[status]}
-                          ${isOccupied && isNowMode && isToday ? "animate-pulse" : ""}
-                          ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
-                        `}
-                        style={{
-                          left: `${pos.x}%`,
-                          top: `${pos.y}%`,
-                          width: `${Math.max(pos.w, 14)}%`,
-                          height: `${Math.max(pos.h, 12)}%`,
-                          minWidth: "48px",
-                          minHeight: "44px",
-                          animationDuration: isOccupied ? "3s" : undefined,
-                        }}
-                      >
-                        <span className="text-[11px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
-                        {isOccupied && remaining !== null && isNowMode && isToday ? (
-                          <span className="text-[9px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
-                        ) : (
-                          <span className="text-[9px] font-bold opacity-60 flex items-center gap-0.5">
-                            <Users className="w-2.5 h-2.5" />{seat.capacity}
-                          </span>
-                        )}
-                        {reservation && <span className="text-xs leading-none">{reservation.animal_icon}</span>}
-                      </button>
-                    );
-                  })}
+                      return (
+                        <button
+                          key={seat.id}
+                          onClick={() => {
+                            toggleSeatSelection(seat.id, status, seat.capacity);
+                          }}
+                          className={`
+                            absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
+                            ${seatStatusColor[status]}
+                            ${isOccupied && isNowMode && isToday ? "animate-pulse" : ""}
+                            ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
+                          `}
+                          style={{
+                            left: `${pos.x}%`,
+                            top: `${pos.y}%`,
+                            width: `${Math.max(pos.w, 14)}%`,
+                            height: `${Math.max(pos.h, 12)}%`,
+                            minWidth: "48px",
+                            minHeight: "44px",
+                            animationDuration: isOccupied ? "3s" : undefined,
+                          }}
+                        >
+                          <span className="text-[11px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                          {isOccupied && remaining !== null && isNowMode && isToday ? (
+                            <span className="text-[9px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
+                          ) : (
+                            <span className="text-[9px] font-bold opacity-60 flex items-center gap-0.5">
+                              <Users className="w-2.5 h-2.5" />{seat.capacity}
+                            </span>
+                          )}
+                          {reservation && <span className="text-xs leading-none">{reservation.animal_icon}</span>}
+                        </button>
+                      );
+                    });
+                  })()}
                 </div>
               </div>
             </div>
