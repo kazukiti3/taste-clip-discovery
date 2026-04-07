@@ -287,7 +287,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         reservation_date: reservationDate,
         start_time: selectedTime,
         end_time: endTime,
-        party_size: partySize,
+        party_size: finalPartySize,
         animal_icon: animal.name,
         passphrase: `${animal.name}・${reservationName}`,
         reservation_name: reservationName,
