@@ -203,9 +203,11 @@ const AdminDashboard = () => {
   // Timetable active category tab
   const [timetableActiveType, setTimetableActiveType] = useState<string>("");
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [showClockTimePopover, setShowClockTimePopover] = useState(false);
 
   // Walk-in duration selector (in minutes)
   const [walkInDuration, setWalkInDuration] = useState<number>(120);
+  const [floorMapActiveType, setFloorMapActiveType] = useState<string>("");
 
   const laterSlots = useMemo(() => generateLaterSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
   const positions = useMemo(() => mapPositions(seats), [seats]);
