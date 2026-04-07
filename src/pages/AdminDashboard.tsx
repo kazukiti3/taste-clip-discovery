@@ -1198,9 +1198,23 @@ const AdminDashboard = () => {
             >
               <ChevronLeft className="w-5 h-5 text-foreground" />
             </button>
-            <div className="flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-black text-foreground">{dateLabel(selectedDate)}</span>
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+              <PopoverTrigger asChild>
+                <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-muted transition-colors">
+                  <CalendarDays className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-sm font-black text-foreground">{dateLabel(selectedDate)}</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 z-[70]" align="center">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
+                  className={cn("p-3 pointer-events-auto")}
+                />
+              </PopoverContent>
+            </Popover>
+            <div className="flex items-center gap-1">
               {!isToday && (
                 <button
                   onClick={() => setSelectedDate(getJSTDate())}
@@ -1209,13 +1223,13 @@ const AdminDashboard = () => {
                   今日
                 </button>
               )}
+              <button
+                onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+                className="p-2 rounded-lg hover:bg-muted transition-colors"
+              >
+                <ChevronRight className="w-5 h-5 text-foreground" />
+              </button>
             </div>
-            <button
-              onClick={() => setSelectedDate(addDays(selectedDate, 1))}
-              className="p-2 rounded-lg hover:bg-muted transition-colors"
-            >
-              <ChevronRight className="w-5 h-5 text-foreground" />
-            </button>
           </div>
         </div>
 
