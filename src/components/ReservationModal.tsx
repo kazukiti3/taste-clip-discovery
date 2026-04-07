@@ -360,9 +360,9 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               <div className="flex items-center gap-2">
                 <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
                   <PopoverTrigger asChild>
-                    <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/60 border border-border hover:bg-muted transition-colors">
-                      <CalendarDays className="w-3.5 h-3.5 text-primary" />
-                      <span className="text-xs font-bold text-foreground">{formatDateLabel(selectedDate)}</span>
+                    <button className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-muted/60 border border-border hover:bg-muted transition-colors">
+                      <CalendarDays className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-black text-foreground">{formatDateLabel(selectedDate)}</span>
                     </button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0 z-[70]" align="start">
