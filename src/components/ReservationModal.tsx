@@ -242,7 +242,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     setIsSubmitting(true);
     const animal = ANIMAL_ICONS[assignedAnimal];
     const endTime = computeEndTime(selectedTime);
-    const partySize = selectedSeat?.capacity || 1;
+    const finalPartySize = partySize || selectedSeat?.capacity || 1;
 
     try {
       // Conflict check
