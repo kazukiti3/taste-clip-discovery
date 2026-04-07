@@ -538,10 +538,9 @@ const AdminDashboard = () => {
       return next;
     });
 
-    // Set default end time when first seat selected
+    // Reset duration when first seat selected
     if (!selectedSeatIds.has(seatId) && selectedSeatIds.size === 0) {
-      const startMin = isNowMode && isToday ? getJSTMinutes() : selectedTime;
-      setWalkInEndTime(startMin + 120);
+      setWalkInDuration(120);
     }
   };
 
