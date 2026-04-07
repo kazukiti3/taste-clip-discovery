@@ -418,6 +418,11 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                     const isSelected = selectedSeatId === seat.id;
                     const isAvailable = status === "available";
 
+                    // Find the animal icon component for reserved seats
+                    const animalEntry = reservation ? ANIMAL_ICONS.find(a => a.name === reservation.animal_icon) : null;
+                    const AnimalSeatIcon = animalEntry?.icon;
+                    const animalSeatColor = animalEntry?.color;
+
                     return (
                       <button
                         key={seat.id}
@@ -439,8 +444,13 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                         }}
                       >
                         <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
-                        <span className="text-[9px] font-bold opacity-60">{seat.capacity}名</span>
-                        {reservation && <span className="text-xs leading-none">{reservation.animal_icon}</span>}
+                        {AnimalSeatIcon ? (
+                          <AnimalSeatIcon className="w-4 h-4" style={{ color: animalSeatColor }} />
+                        ) : reservation ? (
+                          <span className="text-xs leading-none">{reservation.animal_icon}</span>
+                        ) : (
+                          <span className="text-[9px] font-bold opacity-60">{seat.capacity}名</span>
+                        )}
                       </button>
                     );
                   })}
