@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2, CalendarDays, Users } from "lucide-react";
+import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2, CalendarDays, Users, ChevronLeft, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -107,11 +107,8 @@ const generateTimeSlots = (openTime?: string, closeTime?: string) => {
 const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: ReservationModalProps) => {
   const { toast } = useToast();
 
-  // Date & time selection
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [selectedTime, setSelectedTime] = useState("19:00");
-
-  // Seat selection
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
   const [reservationName, setReservationName] = useState("");
   const [partySize, setPartySize] = useState<number>(1);
@@ -119,6 +116,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [assignedAnimal, setAssignedAnimal] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showLargePartyModal, setShowLargePartyModal] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const [dbSeats, setDbSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
@@ -130,7 +128,6 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const reservationDate = formatDateForDb(selectedDate);
   const timeSlots = useMemo(() => generateTimeSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
 
-  // Filter time slots: for today, only show future times
   const availableTimeSlots = useMemo(() => {
     const now = new Date();
     const todayStr = formatDateForDb(now);
@@ -144,23 +141,9 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     setLoading(true);
 
     const [seatsRes, reservationsRes, shopRes] = await Promise.all([
-      supabase
-        .from("seats")
-        .select("*")
-        .eq("is_active", true)
-        .eq("shop_id", shopId)
-        .order("display_order", { ascending: true }),
-      supabase
-        .from("reservations")
-        .select("*")
-        .eq("reservation_date", reservationDate)
-        .eq("shop_id", shopId)
-        .in("status", ["confirmed", "checked_in", "occupied"]),
-      supabase
-        .from("shops")
-        .select("open_time, close_time, total_seats")
-        .eq("id", shopId)
-        .single(),
+      supabase.from("seats").select("*").eq("is_active", true).eq("shop_id", shopId).order("display_order", { ascending: true }),
+      supabase.from("reservations").select("*").eq("reservation_date", reservationDate).eq("shop_id", shopId).in("status", ["confirmed", "checked_in", "occupied"]),
+      supabase.from("shops").select("open_time, close_time, total_seats").eq("id", shopId).single(),
     ]);
 
     if (seatsRes.data) setDbSeats(seatsRes.data as DbSeat[]);
@@ -177,7 +160,6 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     if (open && shopId) fetchData();
   }, [open, shopId, fetchData]);
 
-  // Real-time subscription
   useEffect(() => {
     if (!open || !shopId) return;
     const channel = supabase
@@ -187,7 +169,6 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     return () => { supabase.removeChannel(channel); };
   }, [open, shopId, reservationDate, fetchData]);
 
-  // Get seat status at selected time
   const getSeatStatus = useCallback((seatId: string): { status: SeatDisplayStatus; reservation?: any } => {
     const selected = timeToMinutes(selectedTime);
     const selectedEnd = selected + 120;
@@ -210,36 +191,20 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const handleSeatClick = (seat: DbSeat) => {
     const { status } = getSeatStatus(seat.id);
     if (status !== "available") return;
-
-    if (selectedSeatId === seat.id) {
-      setSelectedSeatId(null);
-      return;
-    }
+    if (selectedSeatId === seat.id) { setSelectedSeatId(null); return; }
     setSelectedSeatId(seat.id);
-    setPartySize(Math.min(seat.capacity, seat.capacity)); // default to capacity
+    setPartySize(Math.min(seat.capacity, seat.capacity));
     setAssignedAnimal(Math.floor(Math.random() * ANIMAL_ICONS.length));
   };
 
   const selectedSeat = dbSeats.find(s => s.id === selectedSeatId);
 
-  const handleReserve = () => {
-    if (!selectedSeatId) return;
-    setStep("confirm");
-  };
-
-  const handleConfirmToNaming = () => {
-    setStep("naming");
-  };
+  const handleReserve = () => { if (!selectedSeatId) return; setStep("confirm"); };
+  const handleConfirmToNaming = () => { setStep("naming"); };
 
   const handleFinalConfirm = async () => {
-    if (!reservationName.trim()) {
-      toast({ title: "予約名を入力してください", variant: "destructive" });
-      return;
-    }
-    if (!selectedSeatId) {
-      toast({ title: "席が選択されていません", variant: "destructive" });
-      return;
-    }
+    if (!reservationName.trim()) { toast({ title: "予約名を入力してください", variant: "destructive" }); return; }
+    if (!selectedSeatId) { toast({ title: "席が選択されていません", variant: "destructive" }); return; }
 
     setIsSubmitting(true);
     const animal = ANIMAL_ICONS[assignedAnimal];
@@ -247,20 +212,11 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     const finalPartySize = partySize || selectedSeat?.capacity || 1;
 
     try {
-      // Conflict check
       const { data: latestReservations, error: checkError } = await supabase
-        .from("reservations")
-        .select("*")
-        .eq("shop_id", shopId!)
-        .eq("seat_id", selectedSeatId)
-        .eq("reservation_date", reservationDate)
-        .in("status", ["confirmed", "checked_in", "occupied"]);
+        .from("reservations").select("*").eq("shop_id", shopId!).eq("seat_id", selectedSeatId)
+        .eq("reservation_date", reservationDate).in("status", ["confirmed", "checked_in", "occupied"]);
 
-      if (checkError) {
-        toast({ title: "予約状況の確認に失敗しました", variant: "destructive" });
-        setIsSubmitting(false);
-        return;
-      }
+      if (checkError) { toast({ title: "予約状況の確認に失敗しました", variant: "destructive" }); setIsSubmitting(false); return; }
 
       const requestStart = timeToMinutes(selectedTime);
       const requestEnd = timeToMinutes(endTime);
@@ -271,65 +227,46 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
       });
 
       if (conflicting.length > 0) {
-        toast({
-          title: "この席はすでに予約されています",
-          description: "別の席または時間をお選びください。",
-          variant: "destructive",
-        });
-        await fetchData();
-        setStep("map");
-        setSelectedSeatId(null);
-        setIsSubmitting(false);
-        return;
+        toast({ title: "この席はすでに予約されています", description: "別の席または時間をお選びください。", variant: "destructive" });
+        await fetchData(); setStep("map"); setSelectedSeatId(null); setIsSubmitting(false); return;
       }
 
-      const insertData = {
-        shop_id: shopId || null,
-        seat_id: selectedSeatId,
-        reservation_date: reservationDate,
-        start_time: selectedTime,
-        end_time: endTime,
-        party_size: finalPartySize,
-        animal_icon: animal.name,
-        passphrase: `${animal.name}・${reservationName}`,
-        reservation_name: reservationName,
-        status: "confirmed",
-      };
+      const { data, error } = await supabase.from("reservations").insert({
+        shop_id: shopId || null, seat_id: selectedSeatId, reservation_date: reservationDate,
+        start_time: selectedTime, end_time: endTime, party_size: finalPartySize,
+        animal_icon: animal.name, passphrase: `${animal.name}・${reservationName}`,
+        reservation_name: reservationName, status: "confirmed",
+      }).select().single();
 
-      const { data, error } = await supabase
-        .from("reservations")
-        .insert(insertData)
-        .select()
-        .single();
-
-      if (error) {
-        toast({ title: "予約に失敗しました", description: error.message, variant: "destructive" });
-        setIsSubmitting(false);
-        return;
-      }
-
+      if (error) { toast({ title: "予約に失敗しました", description: error.message, variant: "destructive" }); setIsSubmitting(false); return; }
       toast({ title: "予約が完了しました！" });
-      await fetchData();
-      setStep("done");
+      await fetchData(); setStep("done");
     } catch (err) {
       toast({ title: "エラーが発生しました", variant: "destructive" });
-    } finally {
-      setIsSubmitting(false);
-    }
+    } finally { setIsSubmitting(false); }
   };
 
   const handleClose = (o: boolean) => {
-    if (!o) {
-      setStep("map");
-      setSelectedSeatId(null);
-      setReservationName("");
-    }
+    if (!o) { setStep("map"); setSelectedSeatId(null); setReservationName(""); setCalendarOpen(false); }
     onOpenChange(o);
   };
 
   const AnimalIcon = ANIMAL_ICONS[assignedAnimal].icon;
   const animalColor = ANIMAL_ICONS[assignedAnimal].color;
   const dateStr = `${formatDateLabel(selectedDate)} ${selectedTime}`;
+
+  // Navigate date
+  const goToPrevDay = () => {
+    const prev = new Date(selectedDate);
+    prev.setDate(prev.getDate() - 1);
+    const today = new Date(); today.setHours(0,0,0,0);
+    if (prev >= today) setSelectedDate(prev);
+  };
+  const goToNextDay = () => {
+    const next = new Date(selectedDate);
+    next.setDate(next.getDate() + 1);
+    setSelectedDate(next);
+  };
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -356,18 +293,33 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               </div>
             </div>
 
-            {/* Date & Party Size row */}
-            <div className="px-4 pb-2 space-y-2">
-              {/* Compact inline calendar */}
-              <div className="border border-border rounded-xl overflow-hidden bg-background">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={(date) => { if (date) setSelectedDate(date); }}
-                  disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                  className={cn("p-1 pointer-events-auto w-full [&_.rdp-month]:w-full [&_.rdp-table]:w-full [&_.rdp-head_cell]:w-full [&_.rdp-cell]:w-full [&_.rdp-day]:w-full [&_.rdp-day]:h-8 [&_.rdp-head_cell]:text-[11px] [&_.rdp-caption_label]:text-xs [&_.rdp-nav_button]:h-6 [&_.rdp-nav_button]:w-6")}
-                />
-              </div>
+            <div className="px-4 pb-2 space-y-2 overflow-y-auto flex-1">
+              {/* Date row - full width, tappable to open calendar */}
+              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                <PopoverTrigger asChild>
+                  <button className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-muted border border-border hover:bg-muted/80 transition-colors">
+                    <button onClick={(e) => { e.stopPropagation(); goToPrevDay(); }} className="p-1 rounded-lg hover:bg-background">
+                      <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+                    </button>
+                    <div className="flex items-center gap-2">
+                      <CalendarDays className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-black text-foreground">{formatDateLabel(selectedDate)}</span>
+                    </div>
+                    <button onClick={(e) => { e.stopPropagation(); goToNextDay(); }} className="p-1 rounded-lg hover:bg-background">
+                      <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                    </button>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 z-[70]" align="center">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
+                    disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
 
               {/* Party size selector */}
               <div className="flex items-center gap-1.5">
@@ -423,86 +375,81 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               <div className="flex flex-col gap-0.5 pl-5">
                 <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime} 〜 {computeEndTime(selectedTime)}）</p>
               </div>
-            </div>
 
-            {/* Floor plan - same pattern as admin */}
-            <div className="px-4 flex-1 min-h-0">
-              {loading ? (
-                <div className="flex items-center justify-center h-full">
-                  <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                </div>
-              ) : dbSeats.length === 0 ? (
-                <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
-                  席データがありません
-                </div>
-              ) : (
-                <div className="relative bg-muted/30 rounded-xl border border-border w-full" style={{ aspectRatio: "4/3" }}>
-                  {dbSeats.map(seat => {
-                    const pos = mapPosition(seat, dbSeats);
-                    const { status, reservation } = getSeatStatus(seat.id);
-                    const isSelected = selectedSeatId === seat.id;
-                    const isAvailable = status === "available";
-
-                    // Find the animal icon component for reserved seats
-                    const animalEntry = reservation ? ANIMAL_ICONS.find(a => a.name === reservation.animal_icon) : null;
-                    const AnimalSeatIcon = animalEntry?.icon;
-                    const animalSeatColor = animalEntry?.color;
-
-                    return (
-                      <button
-                        key={seat.id}
-                        onClick={() => handleSeatClick(seat)}
-                        disabled={!isAvailable && !isSelected}
-                        className={`
-                          absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
-                          ${seatStatusColor[status]}
-                          ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
-                          ${!isAvailable && !isSelected ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}
-                        `}
-                        style={{
-                          left: `${pos.x}%`,
-                          top: `${pos.y}%`,
-                          width: `${pos.w}%`,
-                          height: `${pos.h}%`,
-                          minWidth: "48px",
-                          minHeight: "44px",
-                        }}
-                      >
-                        <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
-                        {AnimalSeatIcon ? (
-                          <AnimalSeatIcon className="w-4 h-4" style={{ color: animalSeatColor }} />
-                        ) : reservation ? (
-                          <span className="text-xs leading-none">{reservation.animal_icon}</span>
-                        ) : (
-                          <span className="text-[9px] font-bold opacity-60">{seat.capacity}名</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Bottom bar */}
-            <div className="px-4 py-3">
-              {selectedSeatId && selectedSeat ? (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
-                      <span className="text-xs text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
-                      <span className="text-xs text-muted-foreground">人数: <span className="font-bold text-foreground">{partySize}名</span></span>
-                    </div>
-                    <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
-                      予約
-                    </Button>
+              {/* Floor plan */}
+              <div className="w-full">
+                {loading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="w-6 h-6 animate-spin text-primary" />
                   </div>
-                </div>
-              ) : (
-                <p className="text-[10px] text-muted-foreground text-center">
-                  👆 予約したい席をタップしてください
-                </p>
-              )}
+                ) : dbSeats.length === 0 ? (
+                  <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
+                    席データがありません
+                  </div>
+                ) : (
+                  <div className="relative bg-muted/30 rounded-xl border border-border w-full" style={{ aspectRatio: "4/3" }}>
+                    {dbSeats.map(seat => {
+                      const pos = mapPosition(seat, dbSeats);
+                      const { status, reservation } = getSeatStatus(seat.id);
+                      const isSelected = selectedSeatId === seat.id;
+                      const isAvailable = status === "available";
+
+                      const animalEntry = reservation ? ANIMAL_ICONS.find(a => a.name === reservation.animal_icon) : null;
+                      const AnimalSeatIcon = animalEntry?.icon;
+                      const animalSeatColor = animalEntry?.color;
+
+                      return (
+                        <button
+                          key={seat.id}
+                          onClick={() => handleSeatClick(seat)}
+                          disabled={!isAvailable && !isSelected}
+                          className={`
+                            absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
+                            ${seatStatusColor[status]}
+                            ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
+                            ${!isAvailable && !isSelected ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}
+                          `}
+                          style={{
+                            left: `${pos.x}%`, top: `${pos.y}%`, width: `${pos.w}%`, height: `${pos.h}%`,
+                            minWidth: "48px", minHeight: "44px",
+                          }}
+                        >
+                          <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                          {AnimalSeatIcon ? (
+                            <AnimalSeatIcon className="w-4 h-4" style={{ color: animalSeatColor }} />
+                          ) : reservation ? (
+                            <span className="text-xs leading-none">{reservation.animal_icon}</span>
+                          ) : (
+                            <span className="text-[9px] font-bold opacity-60">{seat.capacity}名</span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Bottom bar */}
+              <div className="pb-2">
+                {selectedSeatId && selectedSeat ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
+                        <span className="text-xs text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
+                        <span className="text-xs text-muted-foreground">人数: <span className="font-bold text-foreground">{partySize}名</span></span>
+                      </div>
+                      <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
+                        予約
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-[10px] text-muted-foreground text-center">
+                    👆 予約したい席をタップしてください
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -548,10 +495,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 </div>
               ))}
             </div>
-            <Button
-              onClick={handleConfirmToNaming}
-              className="w-full bg-primary text-primary-foreground font-bold rounded-xl h-12"
-            >
+            <Button onClick={handleConfirmToNaming} className="w-full bg-primary text-primary-foreground font-bold rounded-xl h-12">
               予約を確定する
             </Button>
           </div>
@@ -565,26 +509,19 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
             <div className="text-center space-y-1">
               <h2 className="text-lg font-black text-foreground">予約名を入力</h2>
             </div>
-
             <div className="flex items-center gap-4 bg-muted/30 rounded-xl p-4 border border-border">
-              <div
-                className="w-20 h-20 rounded-xl border-2 flex items-center justify-center shrink-0"
-                style={{ borderColor: animalColor, background: `${animalColor}15` }}
-              >
+              <div className="w-20 h-20 rounded-xl border-2 flex items-center justify-center shrink-0" style={{ borderColor: animalColor, background: `${animalColor}15` }}>
                 <AnimalIcon className="w-12 h-12" style={{ color: animalColor }} />
               </div>
               <div className="flex-1 space-y-2">
                 <p className="text-sm text-muted-foreground">あなたの予約名に名前を付けてください</p>
                 <input
-                  type="text"
-                  value={reservationName}
-                  onChange={(e) => setReservationName(e.target.value)}
+                  type="text" value={reservationName} onChange={(e) => setReservationName(e.target.value)}
                   placeholder="予約名を入力"
                   className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
             </div>
-
             <div className="bg-muted/50 rounded-xl p-4 grid grid-cols-2 gap-2">
               {[
                 { label: "店名", value: restaurantName },
@@ -597,12 +534,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 </div>
               ))}
             </div>
-
-            <Button
-              onClick={handleFinalConfirm}
-              disabled={!reservationName.trim() || isSubmitting}
-              className="w-full bg-primary text-primary-foreground font-bold rounded-xl h-12"
-            >
+            <Button onClick={handleFinalConfirm} disabled={!reservationName.trim() || isSubmitting} className="w-full bg-primary text-primary-foreground font-bold rounded-xl h-12">
               {isSubmitting ? "予約中..." : "予約確定"}
             </Button>
           </div>
@@ -612,18 +544,11 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
           <div className="p-6 space-y-4 text-center">
             <div className="text-4xl">✅</div>
             <h2 className="text-lg font-black text-foreground">予約が確定しました！</h2>
-            <p className="text-sm text-muted-foreground">
-              店頭でこのアイコンと予約名をスタッフにお伝えください
-            </p>
-
-            <div
-              className="mx-auto w-24 h-24 rounded-2xl flex items-center justify-center"
-              style={{ borderColor: animalColor, background: `${animalColor}15`, borderWidth: 3, borderStyle: "solid" }}
-            >
+            <p className="text-sm text-muted-foreground">店頭でこのアイコンと予約名をスタッフにお伝えください</p>
+            <div className="mx-auto w-24 h-24 rounded-2xl flex items-center justify-center" style={{ borderColor: animalColor, background: `${animalColor}15`, borderWidth: 3, borderStyle: "solid" }}>
               <AnimalIcon className="w-14 h-14" style={{ color: animalColor }} />
             </div>
             <p className="text-base font-black text-foreground">「{reservationName}」</p>
-
             <div className="bg-muted/50 rounded-xl p-4 space-y-2 text-left">
               {[
                 { label: "予約名", value: reservationName },
@@ -638,13 +563,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 </div>
               ))}
             </div>
-            <Button
-              onClick={() => handleClose(false)}
-              className="w-full rounded-xl h-12"
-              variant="outline"
-            >
-              閉じる
-            </Button>
+            <Button onClick={() => handleClose(false)} className="w-full rounded-xl h-12" variant="outline">閉じる</Button>
           </div>
         )}
       </DialogContent>

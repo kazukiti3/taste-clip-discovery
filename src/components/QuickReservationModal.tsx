@@ -29,6 +29,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
   const [partySize, setPartySize] = useState<number | null>(null);
   const [timePickerOpen, setTimePickerOpen] = useState(false);
   const [timePickerType, setTimePickerType] = useState<"lunch" | "dinner">("lunch");
+  const [showLargePartyModal, setShowLargePartyModal] = useState(false);
 
   const navigate = useNavigate();
   const calendarScrollRef = useRef<HTMLDivElement>(null);
@@ -71,6 +72,7 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
       setSelectedTime(null);
       setPartySize(null);
       setTimePickerOpen(false);
+      setShowLargePartyModal(false);
     }
     onOpenChange(o);
   };
@@ -152,16 +154,15 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                   <span className="text-sm font-bold text-white">日付 / 人数</span>
                 </div>
                 <div className="flex gap-2">
-                  {/* Calendar - 70% width */}
+                  {/* Calendar - fills remaining space */}
                   <div
                     ref={calendarScrollRef}
-                    className="rounded-xl overflow-hidden"
+                    className="rounded-xl overflow-hidden flex-1 min-w-0"
                     style={{
                       background: "hsl(0, 0%, 100%)",
                       border: "1px solid hsla(0, 0%, 0%, 0.1)",
                       maxHeight: "220px",
                       overflowY: "auto",
-                      width: "70%",
                     }}
                   >
                     <CalendarComponent
@@ -170,11 +171,11 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                       onSelect={(date) => setSelectedDate(date)}
                       disabled={(date) => date < today}
                       numberOfMonths={4}
-                      className="p-0.5 pointer-events-auto origin-top-left scale-[0.80] [&_.rdp-months]:flex-col [&_.rdp-months]:space-x-0 [&_.rdp-months]:space-y-0.5 [&_.rdp-day]:text-gray-800 [&_.rdp-day]:h-6 [&_.rdp-day]:w-6 [&_.rdp-day]:text-[9px] [&_.rdp-head_cell]:text-gray-500 [&_.rdp-head_cell]:w-6 [&_.rdp-head_cell]:text-[8px] [&_.rdp-caption_label]:text-gray-900 [&_.rdp-caption_label]:font-bold [&_.rdp-caption_label]:text-[10px] [&_.rdp-nav_button]:text-gray-700 [&_.rdp-nav_button]:border-gray-300 [&_.rdp-nav_button]:h-5 [&_.rdp-nav_button]:w-5 [&_.rdp-day_selected]:!bg-amber-500 [&_.rdp-day_selected]:!text-white [&_.rdp-day_today]:bg-amber-100 [&_.rdp-day_today]:text-amber-800 [&_.rdp-row]:mt-0 [&_.rdp-cell]:h-6 [&_.rdp-cell]:w-6 [&_.rdp-table]:space-y-0 [&_.rdp-caption]:pt-0.5 [&_.rdp-month]:space-y-0.5"
+                      className="p-0.5 pointer-events-auto origin-top-left scale-[0.78] [&_.rdp-months]:flex-col [&_.rdp-months]:space-x-0 [&_.rdp-months]:space-y-0.5 [&_.rdp-day]:text-gray-800 [&_.rdp-day]:h-6 [&_.rdp-day]:w-6 [&_.rdp-day]:text-[9px] [&_.rdp-head_cell]:text-gray-500 [&_.rdp-head_cell]:w-6 [&_.rdp-head_cell]:text-[8px] [&_.rdp-caption_label]:text-gray-900 [&_.rdp-caption_label]:font-bold [&_.rdp-caption_label]:text-[10px] [&_.rdp-nav_button]:text-gray-700 [&_.rdp-nav_button]:border-gray-300 [&_.rdp-nav_button]:h-5 [&_.rdp-nav_button]:w-5 [&_.rdp-day_selected]:!bg-amber-500 [&_.rdp-day_selected]:!text-white [&_.rdp-day_today]:bg-amber-100 [&_.rdp-day_today]:text-amber-800 [&_.rdp-row]:mt-0 [&_.rdp-cell]:h-6 [&_.rdp-cell]:w-6 [&_.rdp-table]:space-y-0 [&_.rdp-caption]:pt-0.5 [&_.rdp-month]:space-y-0.5"
                     />
                   </div>
-                  {/* Party size - 30% width */}
-                  <div style={{ width: "30%" }}>
+                  {/* Party size */}
+                  <div className="w-[72px] shrink-0">
                     <div className="flex items-center gap-1 mb-1.5">
                       <Users className="w-3 h-3" style={{ color: "hsl(45, 100%, 50%)" }} />
                       <span className="text-[11px] font-bold text-white">人数</span>
@@ -197,6 +198,18 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                           </button>
                         );
                       })}
+                      {/* 5+ button */}
+                      <button
+                        onClick={() => setShowLargePartyModal(true)}
+                        className="py-2 rounded-lg text-[11px] font-bold transition-all w-full"
+                        style={{
+                          background: partySize && partySize >= 5 ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.06)",
+                          color: partySize && partySize >= 5 ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.7)",
+                          border: `1px solid ${partySize && partySize >= 5 ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)"}`,
+                        }}
+                      >
+                        {partySize && partySize >= 5 ? `${partySize}名` : "5+"}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -290,6 +303,42 @@ const QuickReservationModal = ({ open, onOpenChange, onSelectShop }: QuickReserv
                     }}
                   >
                     {time}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Large party modal (5-20) */}
+      <Dialog open={showLargePartyModal} onOpenChange={setShowLargePartyModal}>
+        <DialogContent className="max-w-xs p-0 gap-0 rounded-2xl border-none overflow-hidden" style={{ background: "hsl(0, 0%, 10%)" }}>
+          <div className="px-5 pt-5 pb-2 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Users className="w-5 h-5" style={{ color: "hsl(45, 100%, 50%)" }} />
+              <h3 className="text-base font-black text-white">人数を選択</h3>
+            </div>
+            <button onClick={() => setShowLargePartyModal(false)} className="p-1 rounded-full" style={{ background: "hsla(0, 0%, 100%, 0.1)" }}>
+              <X className="w-4 h-4 text-white" />
+            </button>
+          </div>
+          <div className="px-5 pb-5 pt-2">
+            <div className="grid grid-cols-4 gap-2">
+              {Array.from({ length: 16 }, (_, i) => i + 5).map(n => {
+                const isActive = partySize === n;
+                return (
+                  <button
+                    key={n}
+                    onClick={() => { setPartySize(n); setShowLargePartyModal(false); }}
+                    className="py-2.5 rounded-xl text-sm font-bold transition-all"
+                    style={{
+                      background: isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.08)",
+                      color: isActive ? "hsl(0, 0%, 7%)" : "hsla(0, 0%, 100%, 0.8)",
+                      border: `1.5px solid ${isActive ? "hsl(45, 100%, 50%)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                    }}
+                  >
+                    {n}名
                   </button>
                 );
               })}

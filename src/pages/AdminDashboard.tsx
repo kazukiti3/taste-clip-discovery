@@ -171,7 +171,8 @@ const AdminDashboard = () => {
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getJSTMinutes);
-  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "devices" | "submissions" | "hours">("seats");
+  const [activeTab, setActiveTab] = useState<"seats" | "capture" | "submissions" | "hours">("seats");
+  const [cameraSubTab, setCameraSubTab] = useState<"camera" | "devices" | "gallery">("camera");
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
   const [showLayoutEditor, setShowLayoutEditor] = useState(false);
@@ -202,9 +203,11 @@ const AdminDashboard = () => {
   // Timetable active category tab
   const [timetableActiveType, setTimetableActiveType] = useState<string>("");
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [showClockTimePopover, setShowClockTimePopover] = useState(false);
 
   // Walk-in duration selector (in minutes)
   const [walkInDuration, setWalkInDuration] = useState<number>(120);
+  const [floorMapActiveType, setFloorMapActiveType] = useState<string>("");
 
   const laterSlots = useMemo(() => generateLaterSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
   const positions = useMemo(() => mapPositions(seats), [seats]);
@@ -619,10 +622,9 @@ const AdminDashboard = () => {
   // Auto-select first type for timetable tab
   useEffect(() => {
     const types = Object.keys(seatsByType);
-    if (types.length > 0 && !timetableActiveType) {
-      setTimetableActiveType(types[0]);
-    }
-  }, [seatsByType, timetableActiveType]);
+    if (types.length > 0 && !timetableActiveType) setTimetableActiveType(types[0]);
+    if (types.length > 0 && !floorMapActiveType) setFloorMapActiveType(types[0]);
+  }, [seatsByType, timetableActiveType, floorMapActiveType]);
 
   // Duration options for walk-in (in minutes)
   const DURATION_OPTIONS = [60, 90, 120, 150, 180, 210, 240];
@@ -1178,7 +1180,6 @@ const AdminDashboard = () => {
           {([
             { id: "seats" as const, label: "座席管理", icon: Store },
             { id: "capture" as const, label: "Camera", icon: Camera },
-            { id: "devices" as const, label: "Devices", icon: Smartphone },
             { id: "submissions" as const, label: "投稿審査", icon: FileText },
             { id: "hours" as const, label: "営業時間", icon: Settings },
           ]).map(({ id, label, icon: Icon }) => (
@@ -1291,15 +1292,36 @@ const AdminDashboard = () => {
 
       {activeTab === "capture" ? (
         <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20">
-          <CameraCapturePage shopId={shopId || ""} shopName={shopName || "Shop"} />
-        </div>
-      ) : activeTab === "devices" ? (
-        <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20 space-y-6">
-          <CameraDeviceManager shopId={shopId || ""} />
-          <div className="border-t border-border pt-4">
-            <h3 className="text-base font-black text-foreground mb-3">📸 Gallery</h3>
-            <CaptureGallery shopId={shopId || ""} />
+          {/* Sub-tabs for Camera/Devices/Gallery */}
+          <div className="flex border-b border-border mb-4">
+            {([
+              { id: "camera" as const, label: "Camera", icon: Camera },
+              { id: "devices" as const, label: "Devices", icon: Smartphone },
+              { id: "gallery" as const, label: "Gallery", icon: FileText },
+            ]).map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                onClick={() => setCameraSubTab(id)}
+                className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold transition-all border-b-2 ${
+                  cameraSubTab === id
+                    ? "text-primary border-primary"
+                    : "text-muted-foreground border-transparent hover:bg-muted/50"
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {label}
+              </button>
+            ))}
           </div>
+          {cameraSubTab === "camera" && (
+            <CameraCapturePage shopId={shopId || ""} shopName={shopName || "Shop"} />
+          )}
+          {cameraSubTab === "devices" && (
+            <CameraDeviceManager shopId={shopId || ""} />
+          )}
+          {cameraSubTab === "gallery" && (
+            <CaptureGallery shopId={shopId || ""} />
+          )}
         </div>
       ) : activeTab === "submissions" ? (
         <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20">
@@ -1463,13 +1485,58 @@ const AdminDashboard = () => {
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-muted/60 border border-border">
-                  <Clock className="w-3 h-3 text-primary" />
-                  <span className="text-[10px] font-bold text-foreground">
-                    {currentStartTime}〜{currentEndTime}
-                  </span>
-                </div>
+                <Popover open={showClockTimePopover} onOpenChange={setShowClockTimePopover}>
+                  <PopoverTrigger asChild>
+                    <button className="flex items-center gap-1 px-2 py-1 rounded-lg bg-muted/60 border border-border hover:bg-muted transition-colors">
+                      <Clock className="w-3 h-3 text-primary" />
+                      <span className="text-[10px] font-bold text-foreground">
+                        {currentStartTime}〜{currentEndTime}
+                      </span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-64 p-3 z-[70]" align="end">
+                    <p className="text-xs font-bold text-foreground mb-2">時間を変更</p>
+                    <div className="flex gap-1.5 flex-wrap max-h-40 overflow-y-auto">
+                      {laterSlots.map(slot => (
+                        <button
+                          key={slot}
+                          onClick={() => { setSelectedTime(slot); setIsNowMode(false); setShowClockTimePopover(false); }}
+                          className={`px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
+                            selectedTime === slot && !isNowMode
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-foreground hover:bg-muted/80"
+                          }`}
+                        >
+                          {formatTime(slot)}
+                        </button>
+                      ))}
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
+
+              {/* Seat type tabs for floor map */}
+              {Object.keys(seatsByType).length > 1 && (
+                <div className="flex border-b border-border mb-2">
+                  {Object.keys(seatsByType).map(type => {
+                    const label = SEAT_TYPE_LABELS[type] || type;
+                    const isActive = floorMapActiveType === type;
+                    return (
+                      <button
+                        key={type}
+                        onClick={() => setFloorMapActiveType(type)}
+                        className={`flex-1 px-2 py-1.5 text-[10px] font-bold transition-all border-b-2 ${
+                          isActive
+                            ? "text-primary border-primary"
+                            : "text-muted-foreground border-transparent hover:bg-muted/50"
+                        }`}
+                      >
+                        {label} ({seatsByType[type].length})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="overflow-x-auto" onClick={(e) => {
                 if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
@@ -1477,48 +1544,54 @@ const AdminDashboard = () => {
                 <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }} onClick={(e) => {
                   if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
                 }}>
-                  {filteredSeats.map(seat => {
-                    const pos = positions[seat.id];
-                    if (!pos) return null;
-                    const { status, reservation } = getSeatStatus(seat.id);
-                    const isSelected = selectedSeatIds.has(seat.id);
-                    const isOccupied = status === "occupied";
-                    const remaining = reservation && isOccupied ? getRemainingMinutes(reservation) : null;
+                  {(() => {
+                    const floorSeats = floorMapActiveType && seatsByType[floorMapActiveType]
+                      ? filteredSeats.filter(s => s.seat_type === floorMapActiveType)
+                      : filteredSeats;
+                    const floorPositions = mapPositions(floorSeats as DbSeat[]);
+                    return floorSeats.map(seat => {
+                      const pos = floorPositions[seat.id];
+                      if (!pos) return null;
+                      const { status, reservation } = getSeatStatus(seat.id);
+                      const isSelected = selectedSeatIds.has(seat.id);
+                      const isOccupied = status === "occupied";
+                      const remaining = reservation && isOccupied ? getRemainingMinutes(reservation) : null;
 
-                    return (
-                      <button
-                        key={seat.id}
-                        onClick={() => {
-                          toggleSeatSelection(seat.id, status, seat.capacity);
-                        }}
-                        className={`
-                          absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
-                          ${seatStatusColor[status]}
-                          ${isOccupied && isNowMode && isToday ? "animate-pulse" : ""}
-                          ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
-                        `}
-                        style={{
-                          left: `${pos.x}%`,
-                          top: `${pos.y}%`,
-                          width: `${Math.max(pos.w, 14)}%`,
-                          height: `${Math.max(pos.h, 12)}%`,
-                          minWidth: "48px",
-                          minHeight: "44px",
-                          animationDuration: isOccupied ? "3s" : undefined,
-                        }}
-                      >
-                        <span className="text-[11px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
-                        {isOccupied && remaining !== null && isNowMode && isToday ? (
-                          <span className="text-[9px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
-                        ) : (
-                          <span className="text-[9px] font-bold opacity-60 flex items-center gap-0.5">
-                            <Users className="w-2.5 h-2.5" />{seat.capacity}
-                          </span>
-                        )}
-                        {reservation && <span className="text-xs leading-none">{reservation.animal_icon}</span>}
-                      </button>
-                    );
-                  })}
+                      return (
+                        <button
+                          key={seat.id}
+                          onClick={() => {
+                            toggleSeatSelection(seat.id, status, seat.capacity);
+                          }}
+                          className={`
+                            absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
+                            ${seatStatusColor[status]}
+                            ${isOccupied && isNowMode && isToday ? "animate-pulse" : ""}
+                            ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
+                          `}
+                          style={{
+                            left: `${pos.x}%`,
+                            top: `${pos.y}%`,
+                            width: `${Math.max(pos.w, 14)}%`,
+                            height: `${Math.max(pos.h, 12)}%`,
+                            minWidth: "48px",
+                            minHeight: "44px",
+                            animationDuration: isOccupied ? "3s" : undefined,
+                          }}
+                        >
+                          <span className="text-[11px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                          {isOccupied && remaining !== null && isNowMode && isToday ? (
+                            <span className="text-[9px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
+                          ) : (
+                            <span className="text-[9px] font-bold opacity-60 flex items-center gap-0.5">
+                              <Users className="w-2.5 h-2.5" />{seat.capacity}
+                            </span>
+                          )}
+                          {reservation && <span className="text-xs leading-none">{reservation.animal_icon}</span>}
+                        </button>
+                      );
+                    });
+                  })()}
                 </div>
               </div>
             </div>
@@ -1670,19 +1743,60 @@ const AdminDashboard = () => {
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-foreground">人数:</span>
                 <div className="flex gap-1 flex-1">
-                  {Array.from({ length: Math.min(totalSelectedCapacity, 8) }, (_, i) => i + 1).map(n => (
-                    <button
-                      key={n}
-                      onClick={() => setWalkInSize(n)}
-                      className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
-                        walkInSize === n
-                          ? "bg-primary text-primary-foreground shadow-md"
-                          : "bg-muted text-foreground"
-                      }`}
-                    >
-                      {n}
-                    </button>
-                  ))}
+                  {(() => {
+                    const maxQuickButtons = Math.min(totalSelectedCapacity, 5);
+                    const showPlusButton = totalSelectedCapacity > maxQuickButtons;
+                    return (
+                      <>
+                        {Array.from({ length: maxQuickButtons }, (_, i) => i + 1).map(n => (
+                          <button
+                            key={n}
+                            onClick={() => setWalkInSize(n)}
+                            className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
+                              walkInSize === n
+                                ? "bg-primary text-primary-foreground shadow-md"
+                                : "bg-muted text-foreground"
+                            }`}
+                          >
+                            {n}
+                          </button>
+                        ))}
+                        {showPlusButton && (
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <button
+                                className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
+                                  walkInSize > maxQuickButtons
+                                    ? "bg-primary text-primary-foreground shadow-md"
+                                    : "bg-muted text-foreground"
+                                }`}
+                              >
+                                {walkInSize > maxQuickButtons ? walkInSize : `${maxQuickButtons + 1}+`}
+                              </button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-56 p-3 z-[70]" align="end">
+                              <p className="text-xs font-bold text-foreground mb-2">人数を選択</p>
+                              <div className="grid grid-cols-4 gap-1.5">
+                                {Array.from({ length: totalSelectedCapacity - maxQuickButtons }, (_, i) => i + maxQuickButtons + 1).map(n => (
+                                  <button
+                                    key={n}
+                                    onClick={() => setWalkInSize(n)}
+                                    className={`h-9 rounded-lg text-xs font-bold transition-all ${
+                                      walkInSize === n
+                                        ? "bg-primary text-primary-foreground"
+                                        : "bg-muted text-foreground hover:bg-muted/80"
+                                    }`}
+                                  >
+                                    {n}
+                                  </button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -1709,10 +1823,17 @@ const AdminDashboard = () => {
               <button
                 onClick={() => handleWalkIn()}
                 disabled={isInserting}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-primary text-primary-foreground text-sm font-black transition-all disabled:opacity-50 shadow-md active:scale-95"
+                className={`w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-sm font-black transition-all disabled:opacity-50 shadow-md active:scale-95 ${
+                  !isNowMode
+                    ? "bg-yellow-400 text-yellow-900"
+                    : "bg-primary text-primary-foreground"
+                }`}
               >
                 {isInserting ? <Loader2 className="w-5 h-5 animate-spin" /> : <UserPlus className="w-5 h-5" />}
-                {selectedSeatIds.size > 1 ? `${selectedSeatIds.size}席に案内する` : "この座席に案内する"}
+                {!isNowMode
+                  ? (selectedSeatIds.size > 1 ? `${selectedSeatIds.size}席を確保する` : "この座席を確保する")
+                  : (selectedSeatIds.size > 1 ? `${selectedSeatIds.size}席に案内する` : "この座席に案内する")
+                }
               </button>
             </div>
           ) : (selectedSeatInfo.status === "reserved" || selectedSeatInfo.status === "occupied") && selectedSeatInfo.reservation ? (
