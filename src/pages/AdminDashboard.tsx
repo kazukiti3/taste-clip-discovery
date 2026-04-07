@@ -1179,7 +1179,6 @@ const AdminDashboard = () => {
           {([
             { id: "seats" as const, label: "座席管理", icon: Store },
             { id: "capture" as const, label: "Camera", icon: Camera },
-            { id: "devices" as const, label: "Devices", icon: Smartphone },
             { id: "submissions" as const, label: "投稿審査", icon: FileText },
             { id: "hours" as const, label: "営業時間", icon: Settings },
           ]).map(({ id, label, icon: Icon }) => (
