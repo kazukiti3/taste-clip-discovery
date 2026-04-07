@@ -109,7 +109,6 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
   // Date & time selection
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [selectedTime, setSelectedTime] = useState("19:00");
 
   // Seat selection
@@ -119,12 +118,14 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [step, setStep] = useState<"map" | "confirm" | "naming" | "done">("map");
   const [assignedAnimal, setAssignedAnimal] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showLargePartyModal, setShowLargePartyModal] = useState(false);
 
   const [dbSeats, setDbSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [shopOpenTime, setShopOpenTime] = useState<string | undefined>();
   const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
+  const [totalSeats, setTotalSeats] = useState<number>(20);
 
   const reservationDate = formatDateForDb(selectedDate);
   const timeSlots = useMemo(() => generateTimeSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
