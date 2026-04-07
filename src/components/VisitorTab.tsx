@@ -624,40 +624,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 );
               })}
             </div>
-            {/* Options filter row */}
-            <div className="flex items-center gap-1.5 mb-2 overflow-x-auto no-scrollbar">
-              <span className="text-[10px] font-bold shrink-0" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.4)" : "hsla(0, 0%, 100%, 0.4)" }}>Options</span>
-              {[
-                { key: "個室", emoji: "🚪" },
-                { key: "1人", emoji: "🧑" },
-                { key: "会食", emoji: "🍻" },
-                { key: "家族", emoji: "👨‍👩‍👧‍👦" },
-              ].map(opt => {
-                const isActive = activeOptions.has(opt.key);
-                return (
-                  <button
-                    key={opt.key}
-                    onClick={() => {
-                      setActiveOptions(prev => {
-                        const next = new Set(prev);
-                        if (next.has(opt.key)) next.delete(opt.key);
-                        else next.add(opt.key);
-                        return next;
-                      });
-                    }}
-                    className="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold transition-all flex items-center gap-1"
-                    style={{
-                      background: isActive ? "hsla(45, 100%, 50%, 0.2)" : isLunchMode ? "hsla(0, 0%, 0%, 0.06)" : "hsla(0, 0%, 100%, 0.08)",
-                      color: isActive ? "hsl(45, 100%, 50%)" : isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)",
-                      border: `1px solid ${isActive ? "hsla(45, 100%, 50%, 0.4)" : isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
-                    }}
-                  >
-                    <span>{opt.emoji}</span>
-                    {opt.key}
-                  </button>
-                );
-              })}
-            </div>
+            {/* Options filter row removed */}
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
               {/* 個室 (private room) button */}
               <button
