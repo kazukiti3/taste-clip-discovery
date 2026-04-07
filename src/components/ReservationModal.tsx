@@ -1,11 +1,15 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2 } from "lucide-react";
+import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2, CalendarDays } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
 
-type SeatStatus = "available" | "reserved";
+type SeatStatus = "available" | "reserved" | "occupied" | "blocked";
+type SeatDisplayStatus = "available" | "reserved" | "occupied";
 
 interface DbSeat {
   id: string;
@@ -19,19 +23,6 @@ interface DbSeat {
   height: number;
   is_active: boolean;
   display_order: number;
-}
-
-interface TableData {
-  id: string;
-  dbSeatId: string;
-  label: string;
-  seats: SeatStatus[];
-  capacity: number;
-  type: "table" | "counter" | "booth";
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 }
 
 interface ReservationModalProps {
@@ -52,12 +43,10 @@ const ANIMAL_ICONS = [
   { icon: Bug, name: "ムシ", color: "hsl(60, 60%, 45%)" },
 ];
 
-const statusColor = (s: SeatStatus) =>
-  s === "available" ? "hsl(0, 0%, 95%)" : "hsl(45, 93%, 47%)";
-
-const tableColor = (seats: SeatStatus[]) => {
-  const hasAvailable = seats.some(s => s === "available");
-  return hasAvailable ? "hsl(0, 0%, 95%)" : "hsl(45, 93%, 47%)";
+const seatStatusColor: Record<SeatDisplayStatus, string> = {
+  available: "bg-green-100 border-green-400 text-green-800",
+  reserved: "bg-yellow-100 border-yellow-400 text-yellow-800",
+  occupied: "bg-red-200 border-red-500 text-red-900",
 };
 
 const timeToMinutes = (t: string) => {
@@ -65,30 +54,20 @@ const timeToMinutes = (t: string) => {
   return h * 60 + m;
 };
 
-const mapSeatType = (dbType: string): "table" | "counter" | "booth" => {
-  if (dbType === "box") return "booth";
-  if (dbType === "counter") return "counter";
-  return "table";
-};
-
-// Map DB positions (pixel-based) to percentage positions for the floor plan
 const mapPosition = (seat: DbSeat, allSeats: DbSeat[]) => {
-  // Find bounds
   const minX = Math.min(...allSeats.map(s => s.x));
   const maxX = Math.max(...allSeats.map(s => s.x + s.width));
   const minY = Math.min(...allSeats.map(s => s.y));
   const maxY = Math.max(...allSeats.map(s => s.y + s.height));
   const rangeX = maxX - minX || 1;
   const rangeY = maxY - minY || 1;
-
-  const padding = 8;
+  const padding = 4;
   const usable = 100 - padding * 2;
-
   return {
     x: padding + ((seat.x - minX) / rangeX) * usable,
-    y: 18 + ((seat.y - minY) / rangeY) * (usable - 10), // offset for header labels
-    w: Math.max(15, (seat.width / rangeX) * usable),
-    h: Math.max(8, (seat.height / rangeY) * (usable - 10)),
+    y: padding + ((seat.y - minY) / rangeY) * usable,
+    w: Math.max(14, (seat.width / rangeX) * usable),
+    h: Math.max(12, (seat.height / rangeY) * usable),
   };
 };
 
@@ -113,59 +92,28 @@ const formatDateLabel = (date: Date) => {
   return `${date.getMonth() + 1}/${date.getDate()} (${DAY_NAMES[date.getDay()]})`;
 };
 
-interface TimeSlotItem {
-  time: string;
-  date: Date;
-  dateDb: string;
-  label: string;
-  dayLabel: "today" | "tomorrow";
-}
-
-const buildTimeSlots = (): TimeSlotItem[] => {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const tomorrow = new Date(today);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-
-  const baseTimes = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"];
-  const slots: TimeSlotItem[] = [];
-
-  for (const t of baseTimes) {
-    const [h, m] = t.split(":").map(Number);
-    // Today slots: only if the time is in the future
-    const slotDate = new Date(today);
-    slotDate.setHours(h, m, 0, 0);
-    if (slotDate > now) {
-      slots.push({
-        time: t,
-        date: today,
-        dateDb: formatDateForDb(today),
-        label: `${formatDateLabel(today)} ${t}`,
-        dayLabel: "today",
-      });
-    }
+const generateTimeSlots = (openTime?: string, closeTime?: string) => {
+  const startMin = openTime ? timeToMinutes(openTime) : 11 * 60;
+  const endMin = closeTime ? timeToMinutes(closeTime) : 23 * 60;
+  const slots: string[] = [];
+  for (let m = startMin; m < endMin; m += 30) {
+    const h = Math.floor(m / 60);
+    const min = m % 60;
+    slots.push(`${h.toString().padStart(2, "0")}:${min.toString().padStart(2, "0")}`);
   }
-
-  for (const t of baseTimes) {
-    slots.push({
-      time: t,
-      date: tomorrow,
-      dateDb: formatDateForDb(tomorrow),
-      label: `${formatDateLabel(tomorrow)} ${t}`,
-      dayLabel: "tomorrow",
-    });
-  }
-
   return slots;
 };
 
 const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: ReservationModalProps) => {
   const { toast } = useToast();
-  const allTimeSlots = useMemo(() => buildTimeSlots(), []);
-  const [selectedSlotIdx, setSelectedSlotIdx] = useState(0);
-  const [selectedTable, setSelectedTable] = useState<string | null>(null);
+
+  // Date & time selection
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [selectedTime, setSelectedTime] = useState("19:00");
+
+  // Seat selection
   const [selectedSeatId, setSelectedSeatId] = useState<string | null>(null);
-  const [selectedSeats, setSelectedSeats] = useState<Set<number>>(new Set());
   const [reservationName, setReservationName] = useState("");
   const [step, setStep] = useState<"map" | "confirm" | "naming" | "done">("map");
   const [assignedAnimal, setAssignedAnimal] = useState<number>(0);
@@ -174,19 +122,26 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [dbSeats, setDbSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [shopOpenTime, setShopOpenTime] = useState<string | undefined>();
+  const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
 
-  const selectedSlot = allTimeSlots[selectedSlotIdx] || allTimeSlots[0];
-  const selectedTime = selectedSlot?.time || "19:00";
-  const reservationDate = selectedSlot?.dateDb || formatDateForDb(new Date());
-  const dateStr = selectedSlot?.label || "";
-  const todaySlots = allTimeSlots.filter(s => s.dayLabel === "today");
-  const tomorrowSlots = allTimeSlots.filter(s => s.dayLabel === "tomorrow");
+  const reservationDate = formatDateForDb(selectedDate);
+  const timeSlots = useMemo(() => generateTimeSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
+
+  // Filter time slots: for today, only show future times
+  const availableTimeSlots = useMemo(() => {
+    const now = new Date();
+    const todayStr = formatDateForDb(now);
+    if (reservationDate !== todayStr) return timeSlots;
+    const currentMin = now.getHours() * 60 + now.getMinutes();
+    return timeSlots.filter(t => timeToMinutes(t) > currentMin);
+  }, [timeSlots, reservationDate]);
 
   const fetchData = useCallback(async () => {
     if (!shopId) return;
     setLoading(true);
 
-    const [seatsRes, reservationsRes] = await Promise.all([
+    const [seatsRes, reservationsRes, shopRes] = await Promise.all([
       supabase
         .from("seats")
         .select("*")
@@ -197,141 +152,74 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         .from("reservations")
         .select("*")
         .eq("reservation_date", reservationDate)
-        .eq("status", "confirmed")
-        .eq("shop_id", shopId),
+        .eq("shop_id", shopId)
+        .in("status", ["confirmed", "checked_in", "occupied"]),
+      supabase
+        .from("shops")
+        .select("open_time, close_time")
+        .eq("id", shopId)
+        .single(),
     ]);
 
-    if (seatsRes.data) {
-      console.log("ReservationModal: Fetched seats:", seatsRes.data);
-      setDbSeats(seatsRes.data as DbSeat[]);
-    }
-    if (reservationsRes.data) {
-      console.log("ReservationModal: Fetched reservations:", reservationsRes.data);
-      setReservations(reservationsRes.data);
+    if (seatsRes.data) setDbSeats(seatsRes.data as DbSeat[]);
+    if (reservationsRes.data) setReservations(reservationsRes.data);
+    if (shopRes.data) {
+      setShopOpenTime(shopRes.data.open_time || undefined);
+      setShopCloseTime(shopRes.data.close_time || undefined);
     }
     setLoading(false);
   }, [shopId, reservationDate]);
 
   useEffect(() => {
-    if (open && shopId) {
-      fetchData();
-    }
+    if (open && shopId) fetchData();
   }, [open, shopId, fetchData]);
 
-  // Real-time subscription for reservation changes (e.g. restaurant-side bookings)
+  // Real-time subscription
   useEffect(() => {
     if (!open || !shopId) return;
     const channel = supabase
       .channel(`reservations-${shopId}-${reservationDate}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "reservations",
-          filter: `shop_id=eq.${shopId}`,
-        },
-        () => {
-          fetchData();
-        }
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "reservations", filter: `shop_id=eq.${shopId}` }, () => fetchData())
       .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return () => { supabase.removeChannel(channel); };
   }, [open, shopId, reservationDate, fetchData]);
 
-  // Build layout from DB seats + reservations
-  const layout = useMemo((): TableData[] => {
-    if (dbSeats.length === 0) return [];
-    const result: TableData[] = [];
+  // Get seat status at selected time
+  const getSeatStatus = useCallback((seatId: string): { status: SeatDisplayStatus; reservation?: any } => {
+    const selected = timeToMinutes(selectedTime);
+    const selectedEnd = selected + 120;
 
-    for (const seat of dbSeats) {
-      const type = mapSeatType(seat.seat_type);
-      const pos = mapPosition(seat, dbSeats);
+    const matching = reservations.filter(r =>
+      r.seat_id === seatId && r.status !== "cancelled" && r.status !== "completed"
+    );
 
-      // Find reservations overlapping selectedTime for this seat
-      const seatReservations = reservations.filter((r) => {
-        if (r.seat_id !== seat.id) return false;
-        const rStart = timeToMinutes(r.start_time);
-        const rEnd = timeToMinutes(r.end_time);
-        const selected = timeToMinutes(selectedTime);
-        return rStart <= selected && rEnd > selected;
-      });
-
-      if (type === "counter") {
-        // Counter: each position is an individual seat
-        const counterWidth = pos.w / seat.capacity;
-        for (let i = 0; i < seat.capacity; i++) {
-          const positionReserved = i < seatReservations.length;
-          const status: SeatStatus = positionReserved ? "reserved" : "available";
-          result.push({
-            id: `${seat.seat_name}-${i + 1}`,
-            dbSeatId: seat.id,
-            label: `カウンター${i + 1}`,
-            seats: [status],
-            capacity: 1,
-            type: "counter",
-            x: pos.x + i * counterWidth,
-            y: pos.y,
-            w: counterWidth - 0.5,
-            h: pos.h,
-          });
-        }
-      } else {
-        const seatStatuses: SeatStatus[] = [];
-        const totalReserved = seatReservations.reduce((sum: number, r: any) => sum + r.party_size, 0);
-        for (let i = 0; i < seat.capacity; i++) {
-          seatStatuses.push(i < totalReserved ? "reserved" : "available");
-        }
-        result.push({
-          id: seat.seat_name,
-          dbSeatId: seat.id,
-          label: seat.seat_name,
-          seats: seatStatuses,
-          capacity: seat.capacity,
-          type,
-          ...pos,
-        });
+    for (const r of matching) {
+      const rStart = timeToMinutes(r.start_time);
+      const rEnd = timeToMinutes(r.end_time);
+      if (rStart < selectedEnd && rEnd > selected) {
+        if (r.status === "checked_in" || r.status === "occupied") return { status: "occupied", reservation: r };
+        return { status: "reserved", reservation: r };
       }
     }
-    return result;
-  }, [dbSeats, reservations, selectedTime]);
+    return { status: "available" };
+  }, [reservations, selectedTime]);
 
-  const isTableAvailable = (table: TableData) => table.seats.some(s => s === "available");
+  const handleSeatClick = (seat: DbSeat) => {
+    const { status } = getSeatStatus(seat.id);
+    if (status !== "available") return;
 
-  const selectedTableData = layout.find(t => t.id === selectedTable);
-
-  const handleTableClick = (table: TableData) => {
-    if (!isTableAvailable(table)) return;
-    if (selectedTable === table.id) {
-      setSelectedTable(null);
+    if (selectedSeatId === seat.id) {
       setSelectedSeatId(null);
-      setSelectedSeats(new Set());
       return;
     }
-    setSelectedTable(table.id);
-    setSelectedSeatId(table.dbSeatId);
-    setSelectedSeats(new Set());
-    const animalIdx = Math.floor(Math.random() * ANIMAL_ICONS.length);
-    setAssignedAnimal(animalIdx);
-    console.log("ReservationModal: Selected seat:", { tableId: table.id, dbSeatId: table.dbSeatId });
+    setSelectedSeatId(seat.id);
+    setAssignedAnimal(Math.floor(Math.random() * ANIMAL_ICONS.length));
   };
 
-  const handleSeatToggle = (e: React.MouseEvent, seatIndex: number) => {
-    e.stopPropagation();
-    if (!selectedTableData) return;
-    if (selectedTableData.seats[seatIndex] !== "available") return;
-    setSelectedSeats(prev => {
-      const next = new Set(prev);
-      if (next.has(seatIndex)) next.delete(seatIndex);
-      else next.add(seatIndex);
-      return next;
-    });
-  };
+  const selectedSeat = dbSeats.find(s => s.id === selectedSeatId);
 
   const handleReserve = () => {
+    if (!selectedSeatId) return;
     setStep("confirm");
   };
 
@@ -352,26 +240,24 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     setIsSubmitting(true);
     const animal = ANIMAL_ICONS[assignedAnimal];
     const endTime = computeEndTime(selectedTime);
-    const partySize = selectedSeats.size || 1;
+    const partySize = selectedSeat?.capacity || 1;
 
     try {
-      // ── Conflict check: re-fetch latest reservations for this seat right before confirming ──
+      // Conflict check
       const { data: latestReservations, error: checkError } = await supabase
         .from("reservations")
         .select("*")
         .eq("shop_id", shopId!)
         .eq("seat_id", selectedSeatId)
         .eq("reservation_date", reservationDate)
-        .eq("status", "confirmed");
+        .in("status", ["confirmed", "checked_in", "occupied"]);
 
       if (checkError) {
-        console.error("Conflict check error:", checkError);
-        toast({ title: "予約状況の確認に失敗しました", description: "もう一度お試しください", variant: "destructive" });
+        toast({ title: "予約状況の確認に失敗しました", variant: "destructive" });
         setIsSubmitting(false);
         return;
       }
 
-      // Check if any existing reservation overlaps with the requested time
       const requestStart = timeToMinutes(selectedTime);
       const requestEnd = timeToMinutes(endTime);
       const conflicting = (latestReservations || []).filter((r: any) => {
@@ -381,23 +267,18 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
       });
 
       if (conflicting.length > 0) {
-        // Seat is already booked — abort
         toast({
           title: "この席はすでに予約されています",
-          description: "他のお客様が先に予約を完了しました。別の席または時間をお選びください。",
+          description: "別の席または時間をお選びください。",
           variant: "destructive",
         });
-        // Refresh the seat map so user sees updated status
         await fetchData();
         setStep("map");
-        setSelectedTable(null);
         setSelectedSeatId(null);
-        setSelectedSeats(new Set());
         setIsSubmitting(false);
         return;
       }
 
-      // ── No conflict — proceed with insertion ──
       const insertData = {
         shop_id: shopId || null,
         seat_id: selectedSeatId,
@@ -411,9 +292,6 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         status: "confirmed",
       };
 
-      console.log("=== RESERVATION MODAL INSERT ===");
-      console.log("Full payload:", JSON.stringify(insertData, null, 2));
-
       const { data, error } = await supabase
         .from("reservations")
         .insert(insertData)
@@ -421,19 +299,15 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         .single();
 
       if (error) {
-        console.error("Reservation error:", error);
         toast({ title: "予約に失敗しました", description: error.message, variant: "destructive" });
         setIsSubmitting(false);
         return;
       }
 
-      console.log("Reservation created successfully:", data);
       toast({ title: "予約が完了しました！" });
-
       await fetchData();
       setStep("done");
     } catch (err) {
-      console.error("Unexpected error:", err);
       toast({ title: "エラーが発生しました", variant: "destructive" });
     } finally {
       setIsSubmitting(false);
@@ -443,9 +317,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const handleClose = (o: boolean) => {
     if (!o) {
       setStep("map");
-      setSelectedTable(null);
       setSelectedSeatId(null);
-      setSelectedSeats(new Set());
       setReservationName("");
     }
     onOpenChange(o);
@@ -453,7 +325,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
   const AnimalIcon = ANIMAL_ICONS[assignedAnimal].icon;
   const animalColor = ANIMAL_ICONS[assignedAnimal].color;
-  const partySize = selectedSeats.size;
+  const dateStr = `${formatDateLabel(selectedDate)} ${selectedTime}`;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -467,11 +339,12 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 <p className="text-xs text-muted-foreground">席マップ・空き状況</p>
                 <div className="flex items-center gap-3">
                   {[
-                    { label: "空き", color: "hsl(0, 0%, 95%)", border: true },
-                    { label: "予約済", color: "hsl(45, 93%, 47%)", border: false },
-                  ].map(({ label, color, border }) => (
+                    { label: "空き", cls: "bg-green-100 border-green-400" },
+                    { label: "予約済", cls: "bg-yellow-100 border-yellow-400" },
+                    { label: "使用中", cls: "bg-red-200 border-red-500" },
+                  ].map(({ label, cls }) => (
                     <div key={label} className="flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ background: color, border: border ? "1px solid hsl(var(--border))" : "none" }} />
+                      <span className={`w-2.5 h-2.5 rounded-full border ${cls}`} />
                       <span className="text-[9px] text-muted-foreground">{label}</span>
                     </div>
                   ))}
@@ -479,147 +352,95 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               </div>
             </div>
 
-            {/* Date & Time row */}
-            <div className="px-4 pb-2 space-y-1.5">
-              {todaySlots.length > 0 && (
-                <div>
-                  <p className="text-[9px] font-bold text-primary mb-1 pl-5">📅 今日 — {formatDateLabel(todaySlots[0].date)}</p>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <div className="flex gap-1 flex-wrap">
-                      {todaySlots.map((slot, i) => {
-                        const globalIdx = allTimeSlots.indexOf(slot);
-                        return (
-                          <button
-                            key={slot.label}
-                            onClick={() => setSelectedSlotIdx(globalIdx)}
-                            className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
-                              selectedSlotIdx === globalIdx
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-primary/10 text-primary hover:bg-primary/20"
-                            }`}
-                          >
-                            {slot.time}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-              <div>
-                <p className="text-[9px] font-bold text-muted-foreground mb-1 pl-5">📅 明日 — {tomorrowSlots.length > 0 ? formatDateLabel(tomorrowSlots[0].date) : ""}</p>
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                  <div className="flex gap-1 flex-wrap">
-                    {tomorrowSlots.map((slot) => {
-                      const globalIdx = allTimeSlots.indexOf(slot);
-                      return (
-                        <button
-                          key={slot.label}
-                          onClick={() => setSelectedSlotIdx(globalIdx)}
-                          className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
-                            selectedSlotIdx === globalIdx
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-muted text-muted-foreground hover:bg-muted/80"
-                          }`}
-                        >
-                          {slot.time}
-                        </button>
-                      );
-                    })}
-                  </div>
+            {/* Date picker + Time selector */}
+            <div className="px-4 pb-2 space-y-2">
+              {/* Mini calendar */}
+              <div className="flex items-center gap-2">
+                <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                  <PopoverTrigger asChild>
+                    <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/60 border border-border hover:bg-muted transition-colors">
+                      <CalendarDays className="w-3.5 h-3.5 text-primary" />
+                      <span className="text-xs font-bold text-foreground">{formatDateLabel(selectedDate)}</span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0 z-[70]" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={selectedDate}
+                      onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
+                      disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                      className={cn("p-3 pointer-events-auto")}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+
+              {/* Time slots */}
+              <div className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
+                <div className="flex gap-1 flex-wrap">
+                  {availableTimeSlots.map(t => (
+                    <button
+                      key={t}
+                      onClick={() => setSelectedTime(t)}
+                      className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                        selectedTime === t
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-primary/10 text-primary hover:bg-primary/20"
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
                 </div>
               </div>
+
               <div className="flex flex-col gap-0.5 pl-5">
-                <p className="text-[9px] text-muted-foreground">⏰ 予約は現在時刻から24時間先まで可能です</p>
-                <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{dateStr} 〜 {computeEndTime(selectedTime)}）</p>
+                <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime} 〜 {computeEndTime(selectedTime)}）</p>
               </div>
             </div>
 
-            {/* Floor plan */}
+            {/* Floor plan - same pattern as admin */}
             <div className="px-4 flex-1 min-h-0">
               {loading ? (
                 <div className="flex items-center justify-center h-full">
                   <Loader2 className="w-6 h-6 animate-spin text-primary" />
                 </div>
-              ) : layout.length === 0 ? (
+              ) : dbSeats.length === 0 ? (
                 <div className="flex items-center justify-center h-full text-sm text-muted-foreground">
                   席データがありません
                 </div>
               ) : (
-                <div className="relative bg-muted/30 rounded-xl border border-border w-full h-full" style={{ aspectRatio: "4/3" }}>
-                  <div className="absolute top-1 left-1/2 -translate-x-1/2 text-[8px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10">
-                    入口 ↓
-                  </div>
-                  <div className="absolute left-1/2 -translate-x-1/2 text-[8px] font-bold text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full z-10" style={{ top: "12%" }}>
-                    🍳 厨房
-                  </div>
-
-                  {layout.map(table => {
-                    const available = isTableAvailable(table);
-                    const isSelected = table.id === selectedTable;
-                    const bgColor = tableColor(table.seats);
+                <div className="relative bg-muted/30 rounded-xl border border-border w-full" style={{ aspectRatio: "4/3" }}>
+                  {dbSeats.map(seat => {
+                    const pos = mapPosition(seat, dbSeats);
+                    const { status, reservation } = getSeatStatus(seat.id);
+                    const isSelected = selectedSeatId === seat.id;
+                    const isAvailable = status === "available";
 
                     return (
                       <button
-                        key={table.id}
-                        onClick={() => available && handleTableClick(table)}
-                        disabled={!available && !isSelected}
-                        className={`absolute rounded-lg border-2 flex flex-col items-center justify-center transition-all ${
-                          isSelected
-                            ? "border-primary ring-2 ring-primary/30 z-20"
-                            : !available
-                            ? "border-border/50 cursor-not-allowed"
-                            : "border-border hover:border-primary hover:shadow-md cursor-pointer"
-                        }`}
+                        key={seat.id}
+                        onClick={() => handleSeatClick(seat)}
+                        disabled={!isAvailable && !isSelected}
+                        className={`
+                          absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
+                          ${seatStatusColor[status]}
+                          ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
+                          ${!isAvailable && !isSelected ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}
+                        `}
                         style={{
-                          left: `${table.x}%`,
-                          top: `${table.y}%`,
-                          width: `${table.w}%`,
-                          height: `${table.h}%`,
-                          background: bgColor,
-                          opacity: !available ? 0.7 : 1,
+                          left: `${pos.x}%`,
+                          top: `${pos.y}%`,
+                          width: `${pos.w}%`,
+                          height: `${pos.h}%`,
+                          minWidth: "48px",
+                          minHeight: "44px",
                         }}
                       >
-                        {isSelected ? (
-                          <div className="flex gap-1 flex-wrap justify-center">
-                            {table.seats.map((s, i) => {
-                              const isChosen = selectedSeats.has(i);
-                              return (
-                                <button
-                                  key={i}
-                                  onClick={(e) => handleSeatToggle(e, i)}
-                                  disabled={s !== "available"}
-                                  className="w-3.5 h-3.5 rounded-full border transition-all"
-                                  style={{
-                                    background: isChosen ? "hsl(142, 70%, 45%)" : statusColor(s),
-                                    borderColor: isChosen ? "hsl(142, 70%, 30%)" : "rgba(0,0,0,0.2)",
-                                    cursor: s === "available" ? "pointer" : "not-allowed",
-                                    transform: isChosen ? "scale(1.15)" : "scale(1)",
-                                  }}
-                                />
-                              );
-                            })}
-                          </div>
-                        ) : (
-                          <>
-                            <span className="text-[8px] text-foreground/70 font-bold">{table.label}</span>
-                            <div className="flex gap-0.5 mt-0.5">
-                              {table.seats.map((s, i) => (
-                                <span
-                                  key={i}
-                                  className="w-2.5 h-2.5 rounded-full border"
-                                  style={{
-                                    background: statusColor(s),
-                                    borderColor: "rgba(0,0,0,0.15)",
-                                  }}
-                                />
-                              ))}
-                            </div>
-                            <span className="text-[7px] text-foreground/50">{table.capacity}名</span>
-                          </>
-                        )}
+                        <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                        <span className="text-[9px] font-bold opacity-60">{seat.capacity}名</span>
+                        {reservation && <span className="text-xs leading-none">{reservation.animal_icon}</span>}
                       </button>
                     );
                   })}
@@ -629,12 +450,12 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
             {/* Bottom bar */}
             <div className="px-4 py-3">
-              {selectedTable && selectedSeats.size > 0 ? (
+              {selectedSeatId && selectedSeat ? (
                 <div className="flex items-center gap-3">
-                  <div className="flex-1 flex items-center gap-4 text-xs">
-                    <span className="text-muted-foreground">店名: <span className="font-bold text-foreground">{restaurantName.length > 8 ? restaurantName.slice(0, 8) + '…' : restaurantName}</span></span>
-                    <span className="text-muted-foreground">日時: <span className="font-bold text-foreground">{dateStr}</span></span>
-                    <span className="text-muted-foreground">人数: <span className="font-bold text-foreground">{partySize}名</span></span>
+                  <div className="flex-1 flex items-center gap-3 text-xs">
+                    <span className="text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
+                    <span className="text-muted-foreground">人数: <span className="font-bold text-foreground">{selectedSeat.capacity}名</span></span>
+                    <span className="text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
                   </div>
                   <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
                     予約
@@ -642,9 +463,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 </div>
               ) : (
                 <p className="text-[10px] text-muted-foreground text-center">
-                  {selectedTable
-                    ? "👆 テーブルの白い丸をクリックして人数を選択"
-                    : "👆 予約したい席をクリックすると確保できる"}
+                  👆 予約したい席をタップしてください
                 </p>
               )}
             </div>
@@ -653,7 +472,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
         {step === "confirm" && (
           <div className="p-6 space-y-4">
-            <button onClick={() => { setStep("map"); }} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <button onClick={() => setStep("map")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
               <ArrowLeft className="w-4 h-4" /> 戻る
             </button>
             <h2 className="text-lg font-black text-foreground text-center">予約確認</h2>
@@ -661,8 +480,8 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               {[
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
-                { label: "人数", value: `${partySize}名` },
-                { label: "席", value: selectedTableData?.label || selectedTable || "" },
+                { label: "人数", value: `${selectedSeat?.capacity || 1}名` },
+                { label: "席", value: selectedSeat?.seat_name || "" },
               ].map(({ label, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label}</span>
@@ -681,7 +500,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
         {step === "naming" && (
           <div className="p-6 space-y-4">
-            <button onClick={() => { setStep("confirm"); }} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <button onClick={() => setStep("confirm")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
               <ArrowLeft className="w-4 h-4" /> 戻る
             </button>
             <div className="text-center space-y-1">
@@ -711,7 +530,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               {[
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
-                { label: "人数", value: `${partySize}名` },
+                { label: "人数", value: `${selectedSeat?.capacity || 1}名` },
               ].map(({ label, value }) => (
                 <div key={label} className="text-sm">
                   <span className="text-muted-foreground text-xs">{label}</span>
@@ -751,8 +570,8 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 { label: "予約名", value: reservationName },
                 { label: "店名", value: restaurantName },
                 { label: "日時", value: dateStr },
-                { label: "席", value: selectedTableData?.label || selectedTable || "" },
-                { label: "人数", value: `${partySize}名` },
+                { label: "席", value: selectedSeat?.seat_name || "" },
+                { label: "人数", value: `${selectedSeat?.capacity || 1}名` },
               ].map(({ label, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label}</span>
