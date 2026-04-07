@@ -616,13 +616,13 @@ const AdminDashboard = () => {
     return groups;
   }, [seats]);
 
-  const toggleSeatType = (type: string) => {
-    setExpandedTypes(prev => {
-      const next = new Set(prev);
-      if (next.has(type)) next.delete(type); else next.add(type);
-      return next;
-    });
-  };
+  // Auto-select first type for timetable tab
+  useEffect(() => {
+    const types = Object.keys(seatsByType);
+    if (types.length > 0 && !timetableActiveType) {
+      setTimetableActiveType(types[0]);
+    }
+  }, [seatsByType, timetableActiveType]);
 
   // Generate end time options for walk-in
   const endTimeOptions = useMemo(() => {
