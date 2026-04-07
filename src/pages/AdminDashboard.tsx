@@ -203,8 +203,8 @@ const AdminDashboard = () => {
   const [timetableActiveType, setTimetableActiveType] = useState<string>("");
   const [calendarOpen, setCalendarOpen] = useState(false);
 
-  // Walk-in end time selector
-  const [walkInEndTime, setWalkInEndTime] = useState<number | null>(null);
+  // Walk-in duration selector (in minutes)
+  const [walkInDuration, setWalkInDuration] = useState<number>(120);
 
   const laterSlots = useMemo(() => generateLaterSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
   const positions = useMemo(() => mapPositions(seats), [seats]);
@@ -341,10 +341,11 @@ const AdminDashboard = () => {
     let start: string, end: string;
     if (isNowMode && isToday) {
       start = nowTimeString();
-      end = walkInEndTime ? formatTime(walkInEndTime) : computeEndTime(start);
+      const startMin = timeToMinutes(start);
+      end = formatTime(startMin + walkInDuration);
     } else {
       start = formatTime(selectedTime);
-      end = walkInEndTime ? formatTime(walkInEndTime) : computeEndTime(start);
+      end = formatTime(selectedTime + walkInDuration);
     }
 
     const startMin = timeToMinutes(start);
@@ -389,7 +390,7 @@ const AdminDashboard = () => {
 
     toast({ title: `${seatIdArray.length}席を登録しました` });
     setWalkInSize(1);
-    setWalkInEndTime(null);
+    setWalkInDuration(120);
     setSelectedSeatIds(new Set());
     await refreshReservations();
     setIsInserting(false);
@@ -537,10 +538,9 @@ const AdminDashboard = () => {
       return next;
     });
 
-    // Set default end time when first seat selected
+    // Reset duration when first seat selected
     if (!selectedSeatIds.has(seatId) && selectedSeatIds.size === 0) {
-      const startMin = isNowMode && isToday ? getJSTMinutes() : selectedTime;
-      setWalkInEndTime(startMin + 120);
+      setWalkInDuration(120);
     }
   };
 
@@ -624,17 +624,8 @@ const AdminDashboard = () => {
     }
   }, [seatsByType, timetableActiveType]);
 
-  // Generate end time options for walk-in
-  const endTimeOptions = useMemo(() => {
-    const startMin = isNowMode && isToday ? getJSTMinutes() : selectedTime;
-    const snapped = Math.ceil(startMin / 30) * 30;
-    const maxEnd = closeMinutes || 25 * 60;
-    const options: number[] = [];
-    for (let m = snapped + 30; m <= maxEnd; m += 30) {
-      options.push(m);
-    }
-    return options;
-  }, [isNowMode, isToday, selectedTime, closeMinutes]);
+  // Duration options for walk-in (in minutes)
+  const DURATION_OPTIONS = [60, 90, 120, 150, 180, 210, 240];
 
   if (loading) {
     return (
@@ -1144,7 +1135,8 @@ const AdminDashboard = () => {
 
   // Current booking time display
   const currentStartTime = isNowMode && isToday ? formatTime(liveMinutes) : formatTime(selectedTime);
-  const currentEndTime = walkInEndTime ? formatTime(walkInEndTime) : computeEndTime(currentStartTime);
+  const currentStartMin = isNowMode && isToday ? liveMinutes : selectedTime;
+  const currentEndTime = formatTime(currentStartMin + walkInDuration);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -1694,21 +1686,21 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {/* End time selector */}
+              {/* Duration selector */}
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-foreground shrink-0">終了:</span>
+                <span className="text-xs font-bold text-foreground shrink-0">時間:</span>
                 <div className="flex gap-1 overflow-x-auto flex-1 scrollbar-none">
-                  {endTimeOptions.slice(0, 8).map(et => (
+                  {DURATION_OPTIONS.map(dur => (
                     <button
-                      key={et}
-                      onClick={() => setWalkInEndTime(et)}
+                      key={dur}
+                      onClick={() => setWalkInDuration(dur)}
                       className={`flex-shrink-0 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
-                        walkInEndTime === et
+                        walkInDuration === dur
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted text-foreground"
                       }`}
                     >
-                      {formatTime(et)}
+                      {dur >= 60 ? `${Math.floor(dur / 60)}h${dur % 60 > 0 ? (dur % 60) + 'm' : ''}` : `${dur}m`}
                     </button>
                   ))}
                 </div>

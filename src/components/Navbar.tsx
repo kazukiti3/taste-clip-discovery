@@ -1,4 +1,4 @@
-import { Search, Menu, Store } from "lucide-react";
+import { Search, Menu } from "lucide-react";
 
 const Navbar = () => {
   return (
@@ -29,9 +29,6 @@ const Navbar = () => {
           <button className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-primary/10 transition-colors">
             <Search className="w-4 h-4 text-primary" />
           </button>
-          <a href="/admin/login" className="hidden md:flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-full text-sm font-bold hover:bg-primary/90 transition-colors shadow-warm">
-            <Store className="w-4 h-4" /> 店舗ログイン
-          </a>
           <button className="md:hidden w-9 h-9 rounded-full flex items-center justify-center hover:bg-primary/10 transition-colors">
             <Menu className="w-5 h-5 text-primary" />
           </button>

@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2, CalendarDays } from "lucide-react";
+import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2, CalendarDays, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -109,7 +109,6 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
   // Date & time selection
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [selectedTime, setSelectedTime] = useState("19:00");
 
   // Seat selection
@@ -119,12 +118,14 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [step, setStep] = useState<"map" | "confirm" | "naming" | "done">("map");
   const [assignedAnimal, setAssignedAnimal] = useState<number>(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showLargePartyModal, setShowLargePartyModal] = useState(false);
 
   const [dbSeats, setDbSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [shopOpenTime, setShopOpenTime] = useState<string | undefined>();
   const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
+  const [totalSeats, setTotalSeats] = useState<number>(20);
 
   const reservationDate = formatDateForDb(selectedDate);
   const timeSlots = useMemo(() => generateTimeSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
@@ -157,7 +158,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         .in("status", ["confirmed", "checked_in", "occupied"]),
       supabase
         .from("shops")
-        .select("open_time, close_time")
+        .select("open_time, close_time, total_seats")
         .eq("id", shopId)
         .single(),
     ]);
@@ -167,6 +168,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     if (shopRes.data) {
       setShopOpenTime(shopRes.data.open_time || undefined);
       setShopCloseTime(shopRes.data.close_time || undefined);
+      setTotalSeats(shopRes.data.total_seats || dbSeats.reduce((sum, s) => sum + s.capacity, 0) || 20);
     }
     setLoading(false);
   }, [shopId, reservationDate]);
@@ -354,17 +356,48 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               </div>
             </div>
 
-            {/* Date picker + Time selector */}
+            {/* Date & Party Size row */}
             <div className="px-4 pb-2 space-y-2">
-              {/* Inline mini calendar */}
-              <div className="border border-border rounded-xl overflow-hidden">
+              {/* Compact inline calendar */}
+              <div className="border border-border rounded-xl overflow-hidden bg-background">
                 <Calendar
                   mode="single"
                   selected={selectedDate}
                   onSelect={(date) => { if (date) setSelectedDate(date); }}
                   disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                  className={cn("p-2 pointer-events-auto w-full")}
+                  className={cn("p-1 pointer-events-auto w-full [&_.rdp-month]:w-full [&_.rdp-table]:w-full [&_.rdp-head_cell]:w-full [&_.rdp-cell]:w-full [&_.rdp-day]:w-full [&_.rdp-day]:h-8 [&_.rdp-head_cell]:text-[11px] [&_.rdp-caption_label]:text-xs [&_.rdp-nav_button]:h-6 [&_.rdp-nav_button]:w-6")}
                 />
+              </div>
+
+              {/* Party size selector */}
+              <div className="flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span className="text-xs font-bold text-foreground shrink-0">人数:</span>
+                <div className="flex gap-1 flex-1">
+                  {[1, 2, 3, 4].map(n => (
+                    <button
+                      key={n}
+                      onClick={() => setPartySize(n)}
+                      className={`flex-1 h-8 rounded-lg text-xs font-bold transition-all ${
+                        partySize === n
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground hover:bg-muted/80"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => setShowLargePartyModal(true)}
+                    className={`flex-1 h-8 rounded-lg text-xs font-bold transition-all ${
+                      partySize >= 5
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-foreground hover:bg-muted/80"
+                    }`}
+                  >
+                    {partySize >= 5 ? `${partySize}` : "5+"}
+                  </button>
+                </div>
               </div>
 
               {/* Time slots */}
@@ -454,27 +487,13 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
             <div className="px-4 py-3">
               {selectedSeatId && selectedSeat ? (
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
-                    <span className="text-xs text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-muted-foreground">人数:</span>
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => setPartySize(Math.max(1, partySize - 1))}
-                          className="w-7 h-7 rounded-lg bg-muted border border-border flex items-center justify-center text-sm font-bold text-foreground hover:bg-muted/80"
-                        >−</button>
-                        <span className="w-8 text-center text-sm font-black text-foreground">{partySize}</span>
-                        <button
-                          onClick={() => setPartySize(Math.min(selectedSeat.capacity, partySize + 1))}
-                          className="w-7 h-7 rounded-lg bg-muted border border-border flex items-center justify-center text-sm font-bold text-foreground hover:bg-muted/80"
-                        >+</button>
-                      </div>
-                      <span className="text-[10px] text-muted-foreground">/ {selectedSeat.capacity}名</span>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
+                      <span className="text-xs text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
+                      <span className="text-xs text-muted-foreground">人数: <span className="font-bold text-foreground">{partySize}名</span></span>
                     </div>
-                    <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0 ml-auto">
+                    <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
                       予約
                     </Button>
                   </div>
@@ -487,6 +506,28 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
             </div>
           </div>
         )}
+
+        {/* Large party size modal */}
+        <Dialog open={showLargePartyModal} onOpenChange={setShowLargePartyModal}>
+          <DialogContent className="max-w-xs rounded-2xl p-4">
+            <h3 className="text-sm font-black text-foreground text-center mb-3">人数を選択</h3>
+            <div className="grid grid-cols-4 gap-2">
+              {Array.from({ length: Math.max(1, totalSeats - 4) }, (_, i) => i + 5).map(n => (
+                <button
+                  key={n}
+                  onClick={() => { setPartySize(n); setShowLargePartyModal(false); }}
+                  className={`h-10 rounded-lg text-sm font-bold transition-all ${
+                    partySize === n
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-foreground hover:bg-muted/80"
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {step === "confirm" && (
           <div className="p-6 space-y-4">
