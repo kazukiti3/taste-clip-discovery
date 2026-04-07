@@ -199,8 +199,8 @@ const AdminDashboard = () => {
   const [editResPartySize, setEditResPartySize] = useState(1);
   const [savingRes, setSavingRes] = useState(false);
 
-  // Timetable collapsible categories
-  const [expandedTypes, setExpandedTypes] = useState<Set<string>>(new Set());
+  // Timetable active category tab
+  const [timetableActiveType, setTimetableActiveType] = useState<string>("");
   const [calendarOpen, setCalendarOpen] = useState(false);
 
   // Walk-in end time selector
@@ -616,13 +616,13 @@ const AdminDashboard = () => {
     return groups;
   }, [seats]);
 
-  const toggleSeatType = (type: string) => {
-    setExpandedTypes(prev => {
-      const next = new Set(prev);
-      if (next.has(type)) next.delete(type); else next.add(type);
-      return next;
-    });
-  };
+  // Auto-select first type for timetable tab
+  useEffect(() => {
+    const types = Object.keys(seatsByType);
+    if (types.length > 0 && !timetableActiveType) {
+      setTimetableActiveType(types[0]);
+    }
+  }, [seatsByType, timetableActiveType]);
 
   // Generate end time options for walk-in
   const endTimeOptions = useMemo(() => {
@@ -939,150 +939,147 @@ const AdminDashboard = () => {
     );
   };
 
-  /* ── Timetable with collapsible categories ──── */
+  /* ── Timetable with tab-based categories ──── */
   const renderTimetable = () => {
     const types = Object.keys(seatsByType);
+    const activeType = timetableActiveType || types[0] || "";
+    const activeSeats = seatsByType[activeType] || [];
+
     return (
       <div className="bg-card rounded-xl border border-border overflow-hidden" onClick={(e) => { if ((e.target as HTMLElement).closest('button, td[class*="cursor-pointer"]')) return; setSelectedSeatIds(new Set()); }}>
-        <div className="px-3 py-2 border-b border-border bg-muted/30 flex items-center justify-between">
-          <span className="text-xs font-bold text-foreground">📅 {dateLabel(selectedDate)} タイムテーブル</span>
-          <span className="text-[10px] text-muted-foreground">{seats.length}席</span>
+        {/* Tab header */}
+        <div className="flex border-b border-border">
+          {types.map(type => {
+            const label = SEAT_TYPE_LABELS[type] || type;
+            const isActive = activeType === type;
+            return (
+              <button
+                key={type}
+                onClick={() => setTimetableActiveType(type)}
+                className={`flex-1 px-3 py-2.5 text-xs font-bold transition-all border-b-2 ${
+                  isActive
+                    ? "text-primary border-primary bg-primary/5"
+                    : "text-muted-foreground border-transparent hover:bg-muted/50"
+                }`}
+              >
+                {label} ({seatsByType[type].length})
+              </button>
+            );
+          })}
         </div>
 
-        {types.map(type => {
-          const typeSeats = seatsByType[type];
-          const isExpanded = expandedTypes.has(type);
-          const label = SEAT_TYPE_LABELS[type] || type;
+        {/* Table for active tab */}
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse" style={{ minWidth: `${80 + laterSlots.length * 44}px` }}>
+            <thead>
+              <tr>
+                <th className="sticky left-0 z-20 bg-card px-2 py-2 text-left text-[10px] font-bold text-muted-foreground border-b border-r border-border" style={{ minWidth: "72px" }}>
+                  座席
+                </th>
+                {laterSlots.map(slot => {
+                  const isNow = isToday && liveMinutes >= slot && liveMinutes < slot + 30;
+                  const isHourStart = slot % 60 === 0;
+                  return (
+                    <th
+                      key={slot}
+                      className={`px-0 py-2 text-center text-[9px] font-bold border-b border-border ${
+                        isNow ? "bg-red-50 text-red-600" : isHourStart ? "text-foreground" : "text-muted-foreground/60"
+                      }`}
+                      style={{ minWidth: "40px", borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
+                    >
+                      {isHourStart ? formatTime(slot) : ":30"}
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {activeSeats.map((seat, seatIdx) => {
+                const slotCells: React.ReactNode[] = [];
+                let skipUntil = -1;
 
-          return (
-            <div key={type}>
-              <button
-                onClick={() => toggleSeatType(type)}
-                className="w-full flex items-center gap-2 px-3 py-2 bg-muted/50 border-b border-border hover:bg-muted transition-colors"
-              >
-                <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${isExpanded ? "rotate-90" : ""}`} />
-                <span className="text-xs font-bold text-foreground">{label}</span>
-                <span className="text-[10px] text-muted-foreground">({typeSeats.length}席)</span>
-              </button>
+                laterSlots.forEach((slot, slotIdx) => {
+                  if (slotIdx < skipUntil) return;
 
-              {isExpanded && (
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse" style={{ minWidth: `${80 + laterSlots.length * 44}px` }}>
-                    {type === types.find(t => expandedTypes.has(t)) && (
-                      <thead>
-                        <tr>
-                          <th className="sticky left-0 z-20 bg-card px-2 py-2 text-left text-[10px] font-bold text-muted-foreground border-b border-r border-border" style={{ minWidth: "72px" }}>
-                            座席
-                          </th>
-                          {laterSlots.map(slot => {
-                            const isNow = isToday && liveMinutes >= slot && liveMinutes < slot + 30;
-                            const isHourStart = slot % 60 === 0;
-                            return (
-                              <th
-                                key={slot}
-                                className={`px-0 py-2 text-center text-[9px] font-bold border-b border-border ${
-                                  isNow ? "bg-red-50 text-red-600" : isHourStart ? "text-foreground" : "text-muted-foreground/60"
-                                }`}
-                                style={{ minWidth: "40px", borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
-                              >
-                                {isHourStart ? formatTime(slot) : ":30"}
-                              </th>
-                            );
-                          })}
-                        </tr>
-                      </thead>
-                    )}
-                    <tbody>
-                      {typeSeats.map((seat, seatIdx) => {
-                        const slotCells: React.ReactNode[] = [];
-                        let skipUntil = -1;
+                  const matchingRes = reservations.find(r => {
+                    if (r.seat_id !== seat.id || r.status === "cancelled" || r.status === "completed") return false;
+                    const rStart = timeToMinutes(r.start_time);
+                    const rEnd = timeToMinutes(r.end_time);
+                    return rStart <= slot && rEnd > slot;
+                  });
 
-                        laterSlots.forEach((slot, slotIdx) => {
-                          if (slotIdx < skipUntil) return;
+                  const isHourStart = slot % 60 === 0;
 
-                          const matchingRes = reservations.find(r => {
-                            if (r.seat_id !== seat.id || r.status === "cancelled" || r.status === "completed") return false;
-                            const rStart = timeToMinutes(r.start_time);
-                            const rEnd = timeToMinutes(r.end_time);
-                            return rStart <= slot && rEnd > slot;
-                          });
+                  if (matchingRes) {
+                    const rStart = timeToMinutes(matchingRes.start_time);
+                    const rEnd = timeToMinutes(matchingRes.end_time);
+                    const firstCoveredIdx = laterSlots.findIndex(s => s >= rStart && s < rEnd);
+                    if (slotIdx === firstCoveredIdx || (slotIdx === 0 && rStart < laterSlots[0])) {
+                      const endSlotIdx = laterSlots.findIndex(s => s >= rEnd);
+                      const span = (endSlotIdx === -1 ? laterSlots.length : endSlotIdx) - slotIdx;
+                      skipUntil = slotIdx + span;
 
-                          const isHourStart = slot % 60 === 0;
+                      const isOccupied = matchingRes.status === "checked_in" || matchingRes.status === "occupied";
+                      const bgColor = isOccupied ? "hsl(0, 72%, 92%)" : "hsl(45, 85%, 88%)";
+                      const textColor = isOccupied ? "hsl(0, 60%, 35%)" : "hsl(35, 60%, 28%)";
+                      const borderColor = isOccupied ? "hsl(0, 60%, 75%)" : "hsl(40, 60%, 70%)";
 
-                          if (matchingRes) {
-                            const rStart = timeToMinutes(matchingRes.start_time);
-                            const rEnd = timeToMinutes(matchingRes.end_time);
-                            const firstCoveredIdx = laterSlots.findIndex(s => s >= rStart && s < rEnd);
-                            if (slotIdx === firstCoveredIdx || (slotIdx === 0 && rStart < laterSlots[0])) {
-                              const endSlotIdx = laterSlots.findIndex(s => s >= rEnd);
-                              const span = (endSlotIdx === -1 ? laterSlots.length : endSlotIdx) - slotIdx;
-                              skipUntil = slotIdx + span;
+                      slotCells.push(
+                        <td
+                          key={slot}
+                          colSpan={span}
+                          className="py-0.5 px-0.5 border-b border-border"
+                          style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
+                        >
+                          <button
+                            onClick={() => {
+                              setEditingReservation(matchingRes);
+                              setEditResName(matchingRes.reservation_name || "");
+                              setEditResStart(matchingRes.start_time?.slice(0, 5) || "");
+                              setEditResEnd(matchingRes.end_time?.slice(0, 5) || "");
+                              setEditResPartySize(matchingRes.party_size);
+                            }}
+                            className="w-full rounded-md px-1 py-1 text-left transition-opacity hover:opacity-80"
+                            style={{ background: bgColor, border: `1px solid ${borderColor}` }}
+                          >
+                            <div className="text-[9px] font-bold truncate" style={{ color: textColor }}>
+                              {matchingRes.animal_icon} {matchingRes.reservation_name || "名前なし"}
+                            </div>
+                            <div className="text-[8px] font-medium" style={{ color: textColor, opacity: 0.7 }}>
+                              {matchingRes.party_size}名
+                            </div>
+                          </button>
+                        </td>
+                      );
+                    }
+                    return;
+                  }
 
-                              const isOccupied = matchingRes.status === "checked_in" || matchingRes.status === "occupied";
-                              const bgColor = isOccupied ? "hsl(0, 72%, 92%)" : "hsl(45, 85%, 88%)";
-                              const textColor = isOccupied ? "hsl(0, 60%, 35%)" : "hsl(35, 60%, 28%)";
-                              const borderColor = isOccupied ? "hsl(0, 60%, 75%)" : "hsl(40, 60%, 70%)";
+                  slotCells.push(
+                    <td
+                      key={slot}
+                      className="py-0.5 px-0.5 text-center border-b border-border hover:bg-green-50/80 cursor-pointer transition-colors"
+                      style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
+                      onClick={() => { setSelectedSeatIds(new Set([seat.id])); setSelectedTime(slot); setIsNowMode(false); }}
+                    >
+                      <span className="text-[9px] text-green-500 font-bold">◯</span>
+                    </td>
+                  );
+                });
 
-                              slotCells.push(
-                                <td
-                                  key={slot}
-                                  colSpan={span}
-                                  className="py-0.5 px-0.5 border-b border-border"
-                                  style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
-                                >
-                                  <button
-                                    onClick={() => {
-                                      setEditingReservation(matchingRes);
-                                      setEditResName(matchingRes.reservation_name || "");
-                                      setEditResStart(matchingRes.start_time?.slice(0, 5) || "");
-                                      setEditResEnd(matchingRes.end_time?.slice(0, 5) || "");
-                                      setEditResPartySize(matchingRes.party_size);
-                                    }}
-                                    className="w-full rounded-md px-1 py-1 text-left transition-opacity hover:opacity-80"
-                                    style={{ background: bgColor, border: `1px solid ${borderColor}` }}
-                                  >
-                                    <div className="text-[9px] font-bold truncate" style={{ color: textColor }}>
-                                      {matchingRes.animal_icon} {matchingRes.reservation_name || "名前なし"}
-                                    </div>
-                                    <div className="text-[8px] font-medium" style={{ color: textColor, opacity: 0.7 }}>
-                                      {matchingRes.party_size}名
-                                    </div>
-                                  </button>
-                                </td>
-                              );
-                            }
-                            return;
-                          }
-
-                          slotCells.push(
-                            <td
-                              key={slot}
-                              className="py-0.5 px-0.5 text-center border-b border-border hover:bg-green-50/80 cursor-pointer transition-colors"
-                              style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}
-                              onClick={() => { setSelectedSeatIds(new Set([seat.id])); setSelectedTime(slot); setIsNowMode(false); }}
-                            >
-                              <span className="text-[9px] text-green-500 font-bold">◯</span>
-                            </td>
-                          );
-                        });
-
-                        return (
-                          <tr key={seat.id} className={seatIdx % 2 === 0 ? "" : "bg-muted/20"}>
-                            <td className="sticky left-0 z-10 bg-card px-2 py-1.5 border-r border-b border-border whitespace-nowrap">
-                              <div className="text-[10px] font-bold text-foreground">{seat.seat_name}</div>
-                              <div className="text-[8px] text-muted-foreground">{seat.capacity}名</div>
-                            </td>
-                            {slotCells}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          );
-        })}
+                return (
+                  <tr key={seat.id} className={seatIdx % 2 === 0 ? "" : "bg-muted/20"}>
+                    <td className="sticky left-0 z-10 bg-card px-2 py-1.5 border-r border-b border-border whitespace-nowrap">
+                      <div className="text-[10px] font-bold text-foreground">{seat.seat_name}</div>
+                      <div className="text-[8px] text-muted-foreground">{seat.capacity}名</div>
+                    </td>
+                    {slotCells}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
 
         <div className="px-3 py-2 border-t border-border bg-muted/20 flex items-center gap-4">
           <div className="flex items-center gap-1.5">
@@ -1324,6 +1321,23 @@ const AdminDashboard = () => {
 
         {/* Sticky top action buttons + date */}
         <div className="sticky top-[57px] z-40 bg-background -mx-4 px-4 pb-2 pt-1 space-y-2 border-b border-border">
+          {/* Full-width date */}
+          <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+            <PopoverTrigger asChild>
+              <button className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-muted/60 border border-border hover:bg-muted transition-colors">
+                <CalendarDays className="w-4 h-4 text-primary" />
+                <span className="text-sm font-black text-foreground">{dateLabel(selectedDate)}</span>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0 z-[70]" align="center">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
+                className={cn("p-3 pointer-events-auto")}
+              />
+            </PopoverContent>
+          </Popover>
           <div className="flex items-center justify-between gap-2">
             <Button
               variant="outline"
@@ -1342,24 +1356,6 @@ const AdminDashboard = () => {
             >
               <GripVertical className="w-4 h-4" /> 座席レイアウト編集
             </Button>
-          </div>
-          <div className="flex items-center gap-2">
-            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-              <PopoverTrigger asChild>
-                <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-muted/60 border border-border hover:bg-muted transition-colors">
-                  <CalendarDays className="w-3.5 h-3.5 text-primary" />
-                  <span className="text-xs font-bold text-foreground">{dateLabel(selectedDate)}</span>
-                </button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0 z-[70]" align="start">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
-                  className={cn("p-3 pointer-events-auto")}
-                />
-              </PopoverContent>
-            </Popover>
           </div>
         </div>
 
