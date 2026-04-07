@@ -263,6 +263,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
   const [authOpen, setAuthOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [activeDetailTab, setActiveDetailTab] = useState<"overview" | "menu" | "reviews">("overview");
   const heroTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { isLiked, toggleLike } = useLikes();
