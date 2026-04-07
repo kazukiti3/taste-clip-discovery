@@ -11,6 +11,9 @@ import {
   CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera, Smartphone,
   ChevronRight, ChevronLeft, Lightbulb, FileText, GripVertical, CalendarDays, Settings
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
 import CameraCapturePage from "@/components/CameraCapturePage";
 import CameraDeviceManager from "@/components/CameraDeviceManager";
 import CaptureGallery from "@/components/CaptureGallery";
@@ -196,7 +199,8 @@ const AdminDashboard = () => {
   const [savingRes, setSavingRes] = useState(false);
 
   // Timetable collapsible categories
-  const [expandedTypes, setExpandedTypes] = useState<Set<string>>(new Set(["counter", "table", "private"]));
+  const [expandedTypes, setExpandedTypes] = useState<Set<string>>(new Set());
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
   const laterSlots = useMemo(() => generateLaterSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
   const positions = useMemo(() => mapPositions(seats), [seats]);
@@ -1194,9 +1198,23 @@ const AdminDashboard = () => {
             >
               <ChevronLeft className="w-5 h-5 text-foreground" />
             </button>
-            <div className="flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-black text-foreground">{dateLabel(selectedDate)}</span>
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+              <PopoverTrigger asChild>
+                <button className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-muted transition-colors">
+                  <CalendarDays className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-sm font-black text-foreground">{dateLabel(selectedDate)}</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 z-[70]" align="center">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={(date) => { if (date) { setSelectedDate(date); setCalendarOpen(false); } }}
+                  className={cn("p-3 pointer-events-auto")}
+                />
+              </PopoverContent>
+            </Popover>
+            <div className="flex items-center gap-1">
               {!isToday && (
                 <button
                   onClick={() => setSelectedDate(getJSTDate())}
@@ -1205,13 +1223,13 @@ const AdminDashboard = () => {
                   今日
                 </button>
               )}
+              <button
+                onClick={() => setSelectedDate(addDays(selectedDate, 1))}
+                className="p-2 rounded-lg hover:bg-muted transition-colors"
+              >
+                <ChevronRight className="w-5 h-5 text-foreground" />
+              </button>
             </div>
-            <button
-              onClick={() => setSelectedDate(addDays(selectedDate, 1))}
-              className="p-2 rounded-lg hover:bg-muted transition-colors"
-            >
-              <ChevronRight className="w-5 h-5 text-foreground" />
-            </button>
           </div>
         </div>
 
@@ -1342,7 +1360,13 @@ const AdminDashboard = () => {
                     return (
                       <button
                         key={seat.id}
-                        onClick={() => setSelectedSeatId(seat.id === selectedSeatId ? null : seat.id)}
+                      onClick={() => {
+                          const newId = seat.id === selectedSeatId ? null : seat.id;
+                          setSelectedSeatId(newId);
+                          if (newId && status === "available") {
+                            setWalkInSize(Math.min(seat.capacity, 6));
+                          }
+                        }}
                         className={`
                           absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
                           ${seatStatusColor[status]}
@@ -1445,7 +1469,13 @@ const AdminDashboard = () => {
                   return (
                     <button
                       key={seat.id}
-                      onClick={() => setSelectedSeatId(seat.id === selectedSeatId ? null : seat.id)}
+                      onClick={() => {
+                          const newId = seat.id === selectedSeatId ? null : seat.id;
+                          setSelectedSeatId(newId);
+                          if (newId && status === "available") {
+                            setWalkInSize(Math.min(seat.capacity, 6));
+                          }
+                        }}
                       className={`
                         absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
                         ${seatStatusColor[status]}
@@ -1496,7 +1526,7 @@ const AdminDashboard = () => {
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-foreground">人数:</span>
                 <div className="flex gap-1.5 flex-1">
-                  {[1, 2, 3, 4, 5, 6].map(n => (
+                  {Array.from({ length: Math.min(selectedSeat?.capacity || 6, 6) }, (_, i) => i + 1).map(n => (
                     <button
                       key={n}
                       onClick={() => setWalkInSize(n)}
