@@ -6,7 +6,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription
 } from "@/components/ui/dialog";
 import {
-  Loader2, Plus, Trash2, Save, GripVertical, Lock, X, Minus
+  Loader2, Plus, Trash2, Save, GripVertical, Lock, X, Minus, ChevronDown, ChevronUp
 } from "lucide-react";
 
 interface Seat {
@@ -63,6 +63,7 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
   const [dragState, setDragState] = useState<{ id: string; startX: number; startY: number; origX: number; origY: number } | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const [hasChanges, setHasChanges] = useState(false);
+  const [panelExpanded, setPanelExpanded] = useState(true);
 
   const fetchSeats = useCallback(async () => {
     setLoading(true);
@@ -220,8 +221,8 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
         </div>
       </div>
 
-      {/* Canvas */}
-      <div className="flex-1 overflow-auto px-3 py-3">
+      {/* Canvas - always visible, scrollable */}
+      <div className="flex-1 min-h-0 overflow-auto px-3 py-2">
         <div
           ref={canvasRef}
           className="relative w-full rounded-xl border-2 border-dashed border-border"
@@ -273,148 +274,162 @@ const SeatLayoutEditor = ({ shopId, onClose, onSaved }: SeatLayoutEditorProps) =
 
       {/* Selected seat editor */}
       {selectedSeat && (
-        <div className="border-t border-border bg-card px-4 py-3 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-black text-foreground">{selectedSeat.seat_name}</span>
-            <button
-              onClick={() => deleteSeat(selectedSeat.id)}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-destructive/10 text-destructive text-xs font-bold hover:bg-destructive/20"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> 削除
-            </button>
-          </div>
-
-          {/* Name */}
-          <div>
-            <label className="text-[10px] font-bold text-muted-foreground mb-1 block">名前</label>
-            <input
-              type="text"
-              value={selectedSeat.seat_name}
-              onChange={e => updateSeatLocal(selectedSeat.id, { seat_name: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground"
-            />
-          </div>
-
-          {/* Type + Capacity */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-[10px] font-bold text-muted-foreground mb-1 block">タイプ</label>
-              <select
-                value={selectedSeat.seat_type}
-                onChange={e => updateSeatLocal(selectedSeat.id, { seat_type: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm text-foreground"
-              >
-                {SEAT_TYPES.map(t => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
-                ))}
-              </select>
+        <div className="border-t border-border bg-card max-h-[45vh] overflow-y-auto">
+          {/* Collapsible header */}
+          <button
+            onClick={() => setPanelExpanded(p => !p)}
+            className="w-full flex items-center justify-between px-4 py-2 sticky top-0 bg-card z-[5] border-b border-border/50"
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-black text-foreground">{selectedSeat.seat_name}</span>
+              <span className="text-[10px] text-muted-foreground">
+                {SEAT_TYPES.find(t => t.value === selectedSeat.seat_type)?.label} · {selectedSeat.capacity}名
+              </span>
             </div>
-            <div>
-              <label className="text-[10px] font-bold text-muted-foreground mb-1 block">定員</label>
-              <div className="flex gap-1">
-                {[1, 2, 3, 4, 5, 6].map(n => (
-                  <button
-                    key={n}
-                    onClick={() => updateSeatLocal(selectedSeat.id, { capacity: n })}
-                    className={`flex-1 h-9 rounded-lg text-sm font-bold transition-all ${
-                      selectedSeat.capacity === n
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-foreground"
-                    }`}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Size presets */}
-          <div>
-            <label className="text-[10px] font-bold text-muted-foreground mb-1 block">サイズプリセット</label>
-            <div className="flex gap-1.5">
-              {SIZE_PRESETS.map(p => {
-                const isMatch = Math.abs(selectedSeat.width - p.width) < 15 && Math.abs(selectedSeat.height - p.height) < 15;
-                return (
-                  <button
-                    key={p.label}
-                    onClick={() => updateSeatLocal(selectedSeat.id, { width: snap(p.width), height: snap(p.height) })}
-                    className={`flex-1 h-9 rounded-lg text-xs font-bold transition-all ${
-                      isMatch ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-2">
               <button
-                onClick={() => {
-                  const def = getDefaultSize(selectedSeat.seat_type, selectedSeat.capacity);
-                  updateSeatLocal(selectedSeat.id, { width: snap(def.width), height: snap(def.height) });
-                }}
-                className="flex-1 h-9 rounded-lg text-xs font-bold bg-accent text-accent-foreground transition-all"
+                onClick={(e) => { e.stopPropagation(); deleteSeat(selectedSeat.id); }}
+                className="flex items-center gap-1 px-2 py-1 rounded-md bg-destructive/10 text-destructive text-[10px] font-bold hover:bg-destructive/20"
               >
-                自動
+                <Trash2 className="w-3 h-3" />
               </button>
+              {panelExpanded ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronUp className="w-4 h-4 text-muted-foreground" />}
             </div>
-          </div>
+          </button>
 
-          {/* Width / Height fine control */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-[10px] font-bold text-muted-foreground mb-1 block">幅</label>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => updateSeatLocal(selectedSeat.id, { width: snap(Math.max(40, selectedSeat.width - GRID_SIZE)) })}
-                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
-                >
-                  <Minus className="w-3.5 h-3.5" />
-                </button>
-                <span className="flex-1 text-center text-sm font-bold text-foreground">{Math.round(selectedSeat.width)}</span>
-                <button
-                  onClick={() => updateSeatLocal(selectedSeat.id, { width: snap(Math.min(400, selectedSeat.width + GRID_SIZE)) })}
-                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
+          {panelExpanded && (
+            <div className="px-4 py-2 space-y-2">
+              {/* Name + Type row */}
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] font-bold text-muted-foreground mb-0.5 block">名前</label>
+                  <input
+                    type="text"
+                    value={selectedSeat.seat_name}
+                    onChange={e => updateSeatLocal(selectedSeat.id, { seat_name: e.target.value })}
+                    className="w-full px-2 py-1.5 rounded-lg border border-border bg-background text-xs text-foreground"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-muted-foreground mb-0.5 block">タイプ</label>
+                  <select
+                    value={selectedSeat.seat_type}
+                    onChange={e => updateSeatLocal(selectedSeat.id, { seat_type: e.target.value })}
+                    className="w-full px-2 py-1.5 rounded-lg border border-border bg-background text-xs text-foreground"
+                  >
+                    {SEAT_TYPES.map(t => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Capacity */}
+              <div>
+                <label className="text-[10px] font-bold text-muted-foreground mb-0.5 block">定員</label>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5, 6].map(n => (
+                    <button
+                      key={n}
+                      onClick={() => updateSeatLocal(selectedSeat.id, { capacity: n })}
+                      className={`flex-1 h-7 rounded-md text-xs font-bold transition-all ${
+                        selectedSeat.capacity === n
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-foreground"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Size presets + W/H in one row */}
+              <div>
+                <label className="text-[10px] font-bold text-muted-foreground mb-0.5 block">サイズ</label>
+                <div className="flex gap-1">
+                  {SIZE_PRESETS.map(p => {
+                    const isMatch = Math.abs(selectedSeat.width - p.width) < 15 && Math.abs(selectedSeat.height - p.height) < 15;
+                    return (
+                      <button
+                        key={p.label}
+                        onClick={() => updateSeatLocal(selectedSeat.id, { width: snap(p.width), height: snap(p.height) })}
+                        className={`flex-1 h-7 rounded-md text-[10px] font-bold transition-all ${
+                          isMatch ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                  <button
+                    onClick={() => {
+                      const def = getDefaultSize(selectedSeat.seat_type, selectedSeat.capacity);
+                      updateSeatLocal(selectedSeat.id, { width: snap(def.width), height: snap(def.height) });
+                    }}
+                    className="flex-1 h-7 rounded-md text-[10px] font-bold bg-accent text-accent-foreground transition-all"
+                  >
+                    自動
+                  </button>
+                </div>
+              </div>
+
+              {/* W/H fine control + Active toggle */}
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <label className="text-[10px] font-bold text-muted-foreground mb-0.5 block">幅</label>
+                  <div className="flex items-center gap-0.5">
+                    <button
+                      onClick={() => updateSeatLocal(selectedSeat.id, { width: snap(Math.max(40, selectedSeat.width - GRID_SIZE)) })}
+                      className="w-7 h-7 rounded-md bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                    >
+                      <Minus className="w-3 h-3" />
+                    </button>
+                    <span className="flex-1 text-center text-xs font-bold text-foreground">{Math.round(selectedSeat.width)}</span>
+                    <button
+                      onClick={() => updateSeatLocal(selectedSeat.id, { width: snap(Math.min(400, selectedSeat.width + GRID_SIZE)) })}
+                      className="w-7 h-7 rounded-md bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                    >
+                      <Plus className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <label className="text-[10px] font-bold text-muted-foreground mb-0.5 block">高さ</label>
+                  <div className="flex items-center gap-0.5">
+                    <button
+                      onClick={() => updateSeatLocal(selectedSeat.id, { height: snap(Math.max(40, selectedSeat.height - GRID_SIZE)) })}
+                      className="w-7 h-7 rounded-md bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                    >
+                      <Minus className="w-3 h-3" />
+                    </button>
+                    <span className="flex-1 text-center text-xs font-bold text-foreground">{Math.round(selectedSeat.height)}</span>
+                    <button
+                      onClick={() => updateSeatLocal(selectedSeat.id, { height: snap(Math.min(300, selectedSeat.height + GRID_SIZE)) })}
+                      className="w-7 h-7 rounded-md bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
+                    >
+                      <Plus className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-col items-center gap-0.5">
+                  <label className="text-[10px] font-bold text-muted-foreground">有効</label>
+                  <button
+                    onClick={() => updateSeatLocal(selectedSeat.id, { is_active: !selectedSeat.is_active })}
+                    className={`relative w-10 h-6 rounded-full transition-colors ${
+                      selectedSeat.is_active ? "bg-primary" : "bg-muted"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                        selectedSeat.is_active ? "translate-x-4" : "translate-x-0.5"
+                      }`}
+                    />
+                  </button>
+                </div>
               </div>
             </div>
-            <div>
-              <label className="text-[10px] font-bold text-muted-foreground mb-1 block">高さ</label>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => updateSeatLocal(selectedSeat.id, { height: snap(Math.max(40, selectedSeat.height - GRID_SIZE)) })}
-                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
-                >
-                  <Minus className="w-3.5 h-3.5" />
-                </button>
-                <span className="flex-1 text-center text-sm font-bold text-foreground">{Math.round(selectedSeat.height)}</span>
-                <button
-                  onClick={() => updateSeatLocal(selectedSeat.id, { height: snap(Math.min(300, selectedSeat.height + GRID_SIZE)) })}
-                  className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-foreground active:bg-muted/70"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Active toggle */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-foreground">有効</span>
-            <button
-              onClick={() => updateSeatLocal(selectedSeat.id, { is_active: !selectedSeat.is_active })}
-              className={`relative w-12 h-7 rounded-full transition-colors ${
-                selectedSeat.is_active ? "bg-primary" : "bg-muted"
-              }`}
-            >
-              <span
-                className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-transform ${
-                  selectedSeat.is_active ? "translate-x-5" : "translate-x-0.5"
-                }`}
-              />
-            </button>
-          </div>
+          )}
         </div>
       )}
 
