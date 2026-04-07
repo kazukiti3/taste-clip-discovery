@@ -43,6 +43,9 @@ const SIZE_PRESETS = [
   { label: "XL", width: 220, height: 130 },
 ];
 
+const GRID_SIZE = 20; // snap grid in canvas units (600x400)
+const snap = (v: number) => Math.round(v / GRID_SIZE) * GRID_SIZE;
+
 const getDefaultSize = (type: string, capacity: number) => {
   if (type === "private") return { width: 180 + capacity * 15, height: 110 + capacity * 10 };
   if (type === "counter") return { width: 70 + capacity * 10, height: 45 };
