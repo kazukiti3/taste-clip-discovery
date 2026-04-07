@@ -463,15 +463,31 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
             {/* Bottom bar */}
             <div className="px-4 py-3">
               {selectedSeatId && selectedSeat ? (
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 flex items-center gap-3 text-xs">
-                    <span className="text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
-                    <span className="text-muted-foreground">人数: <span className="font-bold text-foreground">{selectedSeat.capacity}名</span></span>
-                    <span className="text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
+                    <span className="text-xs text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
                   </div>
-                  <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
-                    予約
-                  </Button>
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-muted-foreground">人数:</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setPartySize(Math.max(1, partySize - 1))}
+                          className="w-7 h-7 rounded-lg bg-muted border border-border flex items-center justify-center text-sm font-bold text-foreground hover:bg-muted/80"
+                        >−</button>
+                        <span className="w-8 text-center text-sm font-black text-foreground">{partySize}</span>
+                        <button
+                          onClick={() => setPartySize(Math.min(selectedSeat.capacity, partySize + 1))}
+                          className="w-7 h-7 rounded-lg bg-muted border border-border flex items-center justify-center text-sm font-bold text-foreground hover:bg-muted/80"
+                        >+</button>
+                      </div>
+                      <span className="text-[10px] text-muted-foreground">/ {selectedSeat.capacity}名</span>
+                    </div>
+                    <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0 ml-auto">
+                      予約
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <p className="text-[10px] text-muted-foreground text-center">
