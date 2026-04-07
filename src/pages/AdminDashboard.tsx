@@ -395,8 +395,24 @@ const AdminDashboard = () => {
     setIsInserting(false);
   };
 
+  /* ── check if reservation can be released (start_time must be past for online reservations) ── */
+  const canReleaseReservation = useCallback((reservation: Reservation): boolean => {
+    // Walk-ins and admin-created can always be released
+    if (reservation.source === "walk_in") return true;
+    // For online reservations, start time must be past (on the same date)
+    if (!isToday) return true; // future/past dates: allow
+    const startMin = timeToMinutes(reservation.start_time);
+    return liveMinutes >= startMin;
+  }, [isToday, liveMinutes]);
+
   /* ── release seat (supports multi-seat) ──────── */
   const releaseSeat = async (reservationId: string) => {
+    // Find the reservation and check release eligibility
+    const res = reservations.find(r => r.id === reservationId);
+    if (res && !canReleaseReservation(res)) {
+      toast({ title: "予約開始時間前は解放できません", description: `開始時間: ${res.start_time?.slice(0, 5)}`, variant: "destructive" });
+      return;
+    }
     setUpdatingId(reservationId);
     const { error } = await supabase.from("reservations").update({ status: "completed" }).eq("id", reservationId);
     if (error) {
@@ -411,11 +427,20 @@ const AdminDashboard = () => {
   const releaseMultipleSeats = async () => {
     if (selectedSeatIds.size === 0) return;
     const reservationIds: string[] = [];
+    let blockedCount = 0;
     for (const seatId of selectedSeatIds) {
       const { reservation } = getSeatStatus(seatId);
       if (reservation && (reservation.status === "checked_in" || reservation.status === "confirmed")) {
-        reservationIds.push(reservation.id);
+        if (canReleaseReservation(reservation)) {
+          reservationIds.push(reservation.id);
+        } else {
+          blockedCount++;
+        }
       }
+    }
+    if (blockedCount > 0 && reservationIds.length === 0) {
+      toast({ title: "予約開始時間前の席は解放できません", variant: "destructive" });
+      return;
     }
     if (reservationIds.length === 0) return;
     setUpdatingId("multi-release");
@@ -427,7 +452,7 @@ const AdminDashboard = () => {
     if (hasError) {
       toast({ title: "一部の解放に失敗しました", variant: "destructive" });
     } else {
-      toast({ title: `${reservationIds.length}席を解放しました` });
+      toast({ title: `${reservationIds.length}席を解放しました${blockedCount > 0 ? `（${blockedCount}席は開始時間前のためスキップ）` : ""}` });
     }
     await refreshReservations();
     setSelectedSeatIds(new Set());
