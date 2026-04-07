@@ -214,6 +214,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
       return;
     }
     setSelectedSeatId(seat.id);
+    setPartySize(Math.min(seat.capacity, seat.capacity)); // default to capacity
     setAssignedAnimal(Math.floor(Math.random() * ANIMAL_ICONS.length));
   };
 
