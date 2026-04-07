@@ -1135,7 +1135,8 @@ const AdminDashboard = () => {
 
   // Current booking time display
   const currentStartTime = isNowMode && isToday ? formatTime(liveMinutes) : formatTime(selectedTime);
-  const currentEndTime = walkInEndTime ? formatTime(walkInEndTime) : computeEndTime(currentStartTime);
+  const currentStartMin = isNowMode && isToday ? liveMinutes : selectedTime;
+  const currentEndTime = formatTime(currentStartMin + walkInDuration);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
