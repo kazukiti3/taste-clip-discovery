@@ -211,6 +211,7 @@ const AdminDashboard = () => {
   const [historyTab, setHistoryTab] = useState<"timetable" | "layout">("timetable");
   const [historyDate, setHistoryDate] = useState<Date>(() => getJSTDate());
   const [historyReservations, setHistoryReservations] = useState<Reservation[]>([]);
+  const [historyActiveType, setHistoryActiveType] = useState<string>("__all__");
 
   const laterSlots = useMemo(() => generateLaterSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
   const positions = useMemo(() => mapPositions(seats), [seats]);
