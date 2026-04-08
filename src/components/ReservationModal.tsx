@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2, CalendarDays, Users, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2, CalendarDays, Users, ChevronLeft, ChevronRight, Radio } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -117,6 +117,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showLargePartyModal, setShowLargePartyModal] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [isLiveMode, setIsLiveMode] = useState(false);
 
   const [dbSeats, setDbSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
@@ -124,6 +125,24 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [shopOpenTime, setShopOpenTime] = useState<string | undefined>();
   const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
   const [totalSeats, setTotalSeats] = useState<number>(20);
+
+  // Current JST minutes for LIVE mode
+  const [liveMinutes, setLiveMinutes] = useState(() => {
+    const now = new Date();
+    const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+    return jst.getHours() * 60 + jst.getMinutes();
+  });
+
+  // Tick live clock
+  useEffect(() => {
+    if (!isLiveMode) return;
+    const iv = setInterval(() => {
+      const now = new Date();
+      const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+      setLiveMinutes(jst.getHours() * 60 + jst.getMinutes());
+    }, 15000);
+    return () => clearInterval(iv);
+  }, [isLiveMode]);
 
   const reservationDate = formatDateForDb(selectedDate);
   const timeSlots = useMemo(() => generateTimeSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
@@ -170,6 +189,26 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   }, [open, shopId, reservationDate, fetchData]);
 
   const getSeatStatus = useCallback((seatId: string): { status: SeatDisplayStatus; reservation?: any } => {
+    if (isLiveMode) {
+      // LIVE mode: check against current time
+      const matching = reservations.filter(r =>
+        r.seat_id === seatId && r.status !== "cancelled" && r.status !== "completed"
+      );
+      for (const r of matching) {
+        const rStart = timeToMinutes(r.start_time);
+        const rEnd = timeToMinutes(r.end_time);
+        if (rStart <= liveMinutes && rEnd > liveMinutes) {
+          if (r.status === "checked_in" || r.status === "occupied") return { status: "occupied", reservation: r };
+          return { status: "occupied", reservation: r }; // confirmed but in range = in use
+        }
+        if (rStart > liveMinutes) {
+          return { status: "reserved", reservation: r }; // future booking
+        }
+      }
+      return { status: "available" };
+    }
+
+    // Normal time-based mode
     const selected = timeToMinutes(selectedTime);
     const selectedEnd = selected + 120;
 
@@ -186,20 +225,32 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
       }
     }
     return { status: "available" };
-  }, [reservations, selectedTime]);
+  }, [reservations, selectedTime, isLiveMode, liveMinutes]);
 
   const handleSeatClick = (seat: DbSeat) => {
     const { status } = getSeatStatus(seat.id);
     if (status !== "available") return;
     if (selectedSeatId === seat.id) { setSelectedSeatId(null); return; }
+    // Capacity check: block if party size exceeds seat capacity
+    if (partySize > seat.capacity) {
+      toast({ title: "選択した席の定員を超えています", description: `この席は${seat.capacity}名までです`, variant: "destructive" });
+      return;
+    }
     setSelectedSeatId(seat.id);
-    setPartySize(Math.min(seat.capacity, seat.capacity));
     setAssignedAnimal(Math.floor(Math.random() * ANIMAL_ICONS.length));
   };
 
   const selectedSeat = dbSeats.find(s => s.id === selectedSeatId);
 
-  const handleReserve = () => { if (!selectedSeatId) return; setStep("confirm"); };
+  const handleReserve = () => {
+    if (!selectedSeatId) return;
+    const seat = dbSeats.find(s => s.id === selectedSeatId);
+    if (seat && partySize > seat.capacity) {
+      toast({ title: "選択した席の定員を超えています", description: `この席は${seat.capacity}名までです。人数を減らすか別の席を選んでください。`, variant: "destructive" });
+      return;
+    }
+    setStep("confirm");
+  };
   const handleConfirmToNaming = () => { setStep("naming"); };
 
   const handleFinalConfirm = async () => {
@@ -247,7 +298,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   };
 
   const handleClose = (o: boolean) => {
-    if (!o) { setStep("map"); setSelectedSeatId(null); setReservationName(""); setCalendarOpen(false); }
+    if (!o) { setStep("map"); setSelectedSeatId(null); setReservationName(""); setCalendarOpen(false); setIsLiveMode(false); }
     onOpenChange(o);
   };
 
@@ -281,8 +332,8 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 <div className="flex items-center gap-3">
                   {[
                     { label: "空き", cls: "bg-green-100 border-green-400" },
-                    { label: "予約済", cls: "bg-yellow-100 border-yellow-400" },
                     { label: "使用中", cls: "bg-red-200 border-red-500" },
+                    { label: "予約済", cls: "bg-yellow-100 border-yellow-400" },
                   ].map(({ label, cls }) => (
                     <div key={label} className="flex items-center gap-1">
                       <span className={`w-2.5 h-2.5 rounded-full border ${cls}`} />
@@ -352,28 +403,61 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 </div>
               </div>
 
-              {/* Time slots */}
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
-                <div className="flex gap-1 flex-wrap">
-                  {availableTimeSlots.map(t => (
-                    <button
-                      key={t}
-                      onClick={() => setSelectedTime(t)}
-                      className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
-                        selectedTime === t
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-primary/10 text-primary hover:bg-primary/20"
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
+              {/* LIVE / LATER toggle */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => { setIsLiveMode(false); setSelectedSeatId(null); }}
+                  className={`relative flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all ${
+                    !isLiveMode ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-muted-foreground hover:bg-primary/10"
+                  }`}
+                >
+                  LATER
+                </button>
+                <button
+                  onClick={() => { setIsLiveMode(true); setSelectedSeatId(null); }}
+                  className={`relative flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all ${
+                    isLiveMode
+                      ? "bg-red-500 text-white shadow-lg shadow-red-500/30 ring-2 ring-red-300"
+                      : "bg-muted text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                  }`}
+                >
+                  <span className="flex items-center justify-center gap-1.5">
+                    <Radio className="w-3.5 h-3.5" />
+                    LIVE
+                  </span>
+                </button>
               </div>
 
+              {/* Time slots - only when not in LIVE mode */}
+              {!isLiveMode && (
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <div className="flex gap-1 flex-wrap">
+                    {availableTimeSlots.map(t => (
+                      <button
+                        key={t}
+                        onClick={() => { setSelectedTime(t); setSelectedSeatId(null); }}
+                        className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                          selectedTime === t
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-primary/10 text-primary hover:bg-primary/20"
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="flex flex-col gap-0.5 pl-5">
-                <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime} 〜 {computeEndTime(selectedTime)}）</p>
+                {isLiveMode ? (
+                  <p className="text-[9px] text-red-500 font-bold flex items-center gap-1">
+                    <Radio className="w-3 h-3" /> リアルタイムの空席状況を表示中
+                  </p>
+                ) : (
+                  <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime} 〜 {computeEndTime(selectedTime)}）</p>
+                )}
               </div>
 
               {/* Floor plan */}
@@ -387,7 +471,11 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                     席データがありません
                   </div>
                 ) : (
-                  <div className="relative bg-muted/30 rounded-xl border border-border w-full" style={{ aspectRatio: "4/3" }}>
+                  <div
+                    className={`relative bg-muted/30 rounded-xl border w-full ${isLiveMode ? "border-red-200 border-2" : "border-border"}`}
+                    style={{ aspectRatio: "4/3" }}
+                    onClick={(e) => { if (e.target === e.currentTarget) setSelectedSeatId(null); }}
+                  >
                     {dbSeats.map(seat => {
                       const pos = mapPosition(seat, dbSeats);
                       const { status, reservation } = getSeatStatus(seat.id);

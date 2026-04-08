@@ -1,4 +1,4 @@
-import { Utensils, Video, Store, User } from "lucide-react";
+import { Utensils, Video, Store, User, Globe } from "lucide-react";
 import { useState } from "react";
 import VisitorTab from "@/components/VisitorTab";
 import CreatorTab from "@/components/CreatorTab";
@@ -8,13 +8,15 @@ import MyPage from "@/pages/MyPage";
 import GenrePage from "@/pages/GenrePage";
 import AuthModal from "@/components/AuthModal";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage, Language } from "@/contexts/LanguageContext";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type TabId = "visitor" | "creator" | "restaurant";
 
-const tabs: { id: TabId; label: string; icon: typeof Utensils }[] = [
-  { id: "visitor", label: "お店を探す", icon: Utensils },
-  { id: "creator", label: "クリエイター", icon: Video },
-  { id: "restaurant", label: "飲食店", icon: Store },
+const tabs: { id: TabId; labelKey: string; icon: typeof Utensils }[] = [
+  { id: "visitor", labelKey: "nav.findRestaurant", icon: Utensils },
+  { id: "creator", labelKey: "nav.creator", icon: Video },
+  { id: "restaurant", labelKey: "nav.restaurant", icon: Store },
 ];
 
 const Index = () => {
@@ -22,7 +24,9 @@ const Index = () => {
   const [regModal, setRegModal] = useState<{ open: boolean; type: "creator" | "restaurant" }>({ open: false, type: "creator" });
   const [bottomTab, setBottomTab] = useState<"home" | "genre" | "mypage">("home");
   const [authOpen, setAuthOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const { user } = useAuth();
+  const { language, setLanguage, t, flags, langLabels } = useLanguage();
 
   const handleBottomTabChange = (tab: "home" | "genre" | "mypage") => {
     setBottomTab(tab);
@@ -47,7 +51,7 @@ const Index = () => {
           {/* Tab navigation */}
           {bottomTab === "home" && (
             <div className="flex items-center gap-1 bg-muted rounded-full p-1">
-              {tabs.map(({ id, label, icon: Icon }) => (
+              {tabs.map(({ id, labelKey, icon: Icon }) => (
                 <button
                   key={id}
                   onClick={() => setActiveTab(id)}
@@ -58,13 +62,38 @@ const Index = () => {
                   }`}
                 >
                   <Icon className="w-4 h-4" />
-                  <span className="hidden sm:inline">{label}</span>
+                  <span className="hidden sm:inline">{t(labelKey)}</span>
                 </button>
               ))}
             </div>
           )}
 
           <div className="flex items-center gap-2">
+            {/* Language selector */}
+            <Popover open={langOpen} onOpenChange={setLangOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors text-lg"
+                  title="Language"
+                >
+                  {flags[language]}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-40 p-1" align="end">
+                {(["ja", "en", "vi"] as Language[]).map(lang => (
+                  <button
+                    key={lang}
+                    onClick={() => { setLanguage(lang); setLangOpen(false); }}
+                    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      language === lang ? "bg-primary/10 text-primary" : "hover:bg-muted text-foreground"
+                    }`}
+                  >
+                    <span className="text-base">{flags[lang]}</span>
+                    <span>{langLabels[lang]}</span>
+                  </button>
+                ))}
+              </PopoverContent>
+            </Popover>
             <a
               href="/admin/login"
               className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors"
