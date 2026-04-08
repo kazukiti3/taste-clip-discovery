@@ -564,7 +564,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         {/* Large party size modal */}
         <Dialog open={showLargePartyModal} onOpenChange={setShowLargePartyModal}>
           <DialogContent className="max-w-xs rounded-2xl p-4">
-            <h3 className="text-sm font-black text-foreground text-center mb-3">人数を選択</h3>
+            <h3 className="text-sm font-black text-foreground text-center mb-3">{t("reservation.selectPartySize")}</h3>
             <div className="grid grid-cols-4 gap-2">
               {Array.from({ length: Math.max(1, totalSeats - 4) }, (_, i) => i + 5).map(n => (
                 <button
@@ -586,15 +586,15 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         {step === "confirm" && (
           <div className="p-6 space-y-4">
             <button onClick={() => setStep("map")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="w-4 h-4" /> 戻る
+              <ArrowLeft className="w-4 h-4" /> {t("generic.back")}
             </button>
-            <h2 className="text-lg font-black text-foreground text-center">予約確認</h2>
+            <h2 className="text-lg font-black text-foreground text-center">{t("reservation.confirm")}</h2>
             <div className="bg-muted/50 rounded-xl p-4 space-y-3">
               {[
-                { label: "店名", value: restaurantName },
-                { label: "日時", value: dateStr },
-                { label: "人数", value: `${partySize}名` },
-                { label: "席", value: selectedSeat?.seat_name || "" },
+                { label: t("generic.storeName"), value: restaurantName },
+                { label: t("generic.dateTime"), value: dateStr },
+                { label: t("reservation.partySize"), value: `${partySize}${t("reservation.pax")}` },
+                { label: t("reservation.seatLabel"), value: selectedSeat?.seat_name || "" },
               ].map(({ label, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label}</span>
@@ -603,7 +603,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               ))}
             </div>
             <Button onClick={handleConfirmToNaming} className="w-full bg-primary text-primary-foreground font-bold rounded-xl h-12">
-              予約を確定する
+              {t("reservation.confirmBtn")}
             </Button>
           </div>
         )}
@@ -611,29 +611,29 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         {step === "naming" && (
           <div className="p-6 space-y-4">
             <button onClick={() => setStep("confirm")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="w-4 h-4" /> 戻る
+              <ArrowLeft className="w-4 h-4" /> {t("generic.back")}
             </button>
             <div className="text-center space-y-1">
-              <h2 className="text-lg font-black text-foreground">予約名を入力</h2>
+              <h2 className="text-lg font-black text-foreground">{t("reservation.name")}</h2>
             </div>
             <div className="flex items-center gap-4 bg-muted/30 rounded-xl p-4 border border-border">
               <div className="w-20 h-20 rounded-xl border-2 flex items-center justify-center shrink-0" style={{ borderColor: animalColor, background: `${animalColor}15` }}>
                 <AnimalIcon className="w-12 h-12" style={{ color: animalColor }} />
               </div>
               <div className="flex-1 space-y-2">
-                <p className="text-sm text-muted-foreground">あなたの予約名に名前を付けてください</p>
+                <p className="text-sm text-muted-foreground">{t("reservation.enterNamePrompt")}</p>
                 <input
                   type="text" value={reservationName} onChange={(e) => setReservationName(e.target.value)}
-                  placeholder="予約名を入力"
+                  placeholder={t("reservation.name")}
                   className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
             </div>
             <div className="bg-muted/50 rounded-xl p-4 grid grid-cols-2 gap-2">
               {[
-                { label: "店名", value: restaurantName },
-                { label: "日時", value: dateStr },
-                { label: "人数", value: `${partySize}名` },
+                { label: t("generic.storeName"), value: restaurantName },
+                { label: t("generic.dateTime"), value: dateStr },
+                { label: t("reservation.partySize"), value: `${partySize}${t("reservation.pax")}` },
               ].map(({ label, value }) => (
                 <div key={label} className="text-sm">
                   <span className="text-muted-foreground text-xs">{label}</span>
@@ -642,7 +642,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               ))}
             </div>
             <Button onClick={handleFinalConfirm} disabled={!reservationName.trim() || isSubmitting} className="w-full bg-primary text-primary-foreground font-bold rounded-xl h-12">
-              {isSubmitting ? "予約中..." : "予約確定"}
+              {isSubmitting ? t("reservation.booking") : t("reservation.confirmFinal")}
             </Button>
           </div>
         )}
@@ -650,19 +650,19 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
         {step === "done" && (
           <div className="p-6 space-y-4 text-center">
             <div className="text-4xl">✅</div>
-            <h2 className="text-lg font-black text-foreground">予約が確定しました！</h2>
-            <p className="text-sm text-muted-foreground">店頭でこのアイコンと予約名をスタッフにお伝えください</p>
+            <h2 className="text-lg font-black text-foreground">{t("reservation.done")}</h2>
+            <p className="text-sm text-muted-foreground">{t("reservation.showAtStore")}</p>
             <div className="mx-auto w-24 h-24 rounded-2xl flex items-center justify-center" style={{ borderColor: animalColor, background: `${animalColor}15`, borderWidth: 3, borderStyle: "solid" }}>
               <AnimalIcon className="w-14 h-14" style={{ color: animalColor }} />
             </div>
             <p className="text-base font-black text-foreground">「{reservationName}」</p>
             <div className="bg-muted/50 rounded-xl p-4 space-y-2 text-left">
               {[
-                { label: "予約名", value: reservationName },
-                { label: "店名", value: restaurantName },
-                { label: "日時", value: dateStr },
-                { label: "席", value: selectedSeat?.seat_name || "" },
-                { label: "人数", value: `${partySize}名` },
+                { label: t("generic.reservationName"), value: reservationName },
+                { label: t("generic.storeName"), value: restaurantName },
+                { label: t("generic.dateTime"), value: dateStr },
+                { label: t("reservation.seatLabel"), value: selectedSeat?.seat_name || "" },
+                { label: t("reservation.partySize"), value: `${partySize}${t("reservation.pax")}` },
               ].map(({ label, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label}</span>
@@ -670,7 +670,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 </div>
               ))}
             </div>
-            <Button onClick={() => handleClose(false)} className="w-full rounded-xl h-12" variant="outline">閉じる</Button>
+            <Button onClick={() => handleClose(false)} className="w-full rounded-xl h-12" variant="outline">{t("reservation.close")}</Button>
           </div>
         )}
       </DialogContent>
