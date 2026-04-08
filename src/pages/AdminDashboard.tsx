@@ -1586,6 +1586,8 @@ const AdminDashboard = () => {
         </div>
       ) : activeTab === "hours" ? (
         renderBusinessHoursTab()
+      ) : activeTab === "history" ? (
+        renderHistoryTab()
       ) : (
       <div className={`max-w-6xl mx-auto w-full flex-1 flex flex-col px-4 py-4 gap-3 pb-20 ${selectedSeatIds.size > 0 && isMobile ? "pb-60" : ""}`}>
 
