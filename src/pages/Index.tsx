@@ -134,9 +134,9 @@ const Index = () => {
               Taste<span className="text-primary">Clip</span>
             </span>
             <div className="flex items-center gap-6 text-xs text-white/50">
-              <a href="#" className="hover:text-white transition-colors">利用規約</a>
-              <a href="#" className="hover:text-white transition-colors">プライバシー</a>
-              <a href="#" className="hover:text-white transition-colors">お問い合わせ</a>
+              <a href="#" className="hover:text-white transition-colors">{t("footer.terms")}</a>
+              <a href="#" className="hover:text-white transition-colors">{t("footer.privacy")}</a>
+              <a href="#" className="hover:text-white transition-colors">{t("footer.contact")}</a>
             </div>
             <p className="text-xs text-white/50">© 2026 TasteClip. All rights reserved.</p>
           </div>
