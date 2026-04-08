@@ -1582,9 +1582,9 @@ const AdminDashboard = () => {
                   if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
                 }}>
                   {(() => {
-                    const floorSeats = floorMapActiveType && seatsByType[floorMapActiveType]
-                      ? filteredSeats.filter(s => s.seat_type === floorMapActiveType)
-                      : filteredSeats;
+                    const floorSeats = floorMapActiveType === "__all__" || !floorMapActiveType
+                      ? filteredSeats
+                      : filteredSeats.filter(s => s.seat_type === floorMapActiveType);
                     const floorPositions = mapPositions(floorSeats as DbSeat[]);
                     return floorSeats.map(seat => {
                       const pos = floorPositions[seat.id];
