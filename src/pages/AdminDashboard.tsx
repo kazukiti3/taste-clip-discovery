@@ -1214,6 +1214,36 @@ const AdminDashboard = () => {
           </button>
         </div>
 
+        {/* Seat category tabs */}
+        <div className="flex border-b border-border">
+          <button
+            onClick={() => setHistoryActiveType("__all__")}
+            className={`flex-1 px-3 py-2.5 text-xs font-bold transition-all border-b-2 ${
+              historyActiveType === "__all__"
+                ? "text-primary border-primary bg-primary/5"
+                : "text-muted-foreground border-transparent hover:bg-muted/50"
+            }`}
+          >
+            全体表示 ({seats.length})
+          </button>
+          {types.map(type => {
+            const label = SEAT_TYPE_LABELS[type] || type;
+            return (
+              <button
+                key={type}
+                onClick={() => setHistoryActiveType(type)}
+                className={`flex-1 px-3 py-2.5 text-xs font-bold transition-all border-b-2 ${
+                  historyActiveType === type
+                    ? "text-primary border-primary bg-primary/5"
+                    : "text-muted-foreground border-transparent hover:bg-muted/50"
+                }`}
+              >
+                {label} ({(seatsByType[type] || []).length})
+              </button>
+            );
+          })}
+        </div>
+
         {historyTab === "timetable" ? (
           <div className="bg-card rounded-xl border border-border overflow-hidden">
             <div className="overflow-x-auto">
@@ -1221,6 +1251,192 @@ const AdminDashboard = () => {
                 <thead>
                   <tr>
                     <th className="sticky left-0 z-20 bg-card px-2 py-2 text-left text-[10px] font-bold text-muted-foreground border-b border-r border-border" style={{ minWidth: "72px" }}>座席</th>
+                    {historyLaterSlots.map(slot => {
+                      const isHourStart = slot % 60 === 0;
+                      return (
+                        <th key={slot} className={`px-0 py-2 text-center text-[9px] font-bold border-b border-border ${isHourStart ? "text-foreground" : "text-muted-foreground/60"}`}
+                          style={{ minWidth: "40px", borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}>
+                          {isHourStart ? formatTime(slot) : ":30"}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {historySeats.map((seat, seatIdx) => {
+                    const slotCells: React.ReactNode[] = [];
+                    let skipUntil = -1;
+                    historyLaterSlots.forEach((slot, slotIdx) => {
+                      if (slotIdx < skipUntil) return;
+                      const matchingRes = historyReservations.find(r => {
+                        if (r.seat_id !== seat.id || r.status === "cancelled") return false;
+                        const rStart = timeToMinutes(r.start_time);
+                        const rEnd = timeToMinutes(r.end_time);
+                        return rStart <= slot && rEnd > slot;
+                      });
+                      const isHourStart = slot % 60 === 0;
+                      if (matchingRes) {
+                        const rStart = timeToMinutes(matchingRes.start_time);
+                        const rEnd = timeToMinutes(matchingRes.end_time);
+                        const firstCoveredIdx = historyLaterSlots.findIndex(s => s >= rStart && s < rEnd);
+                        if (slotIdx === firstCoveredIdx || (slotIdx === 0 && rStart < historyLaterSlots[0])) {
+                          const endSlotIdx = historyLaterSlots.findIndex(s => s >= rEnd);
+                          const span = (endSlotIdx === -1 ? historyLaterSlots.length : endSlotIdx) - slotIdx;
+                          skipUntil = slotIdx + span;
+                          const isCompleted = matchingRes.status === "completed";
+                          const isOccupied = matchingRes.status === "checked_in" || matchingRes.status === "occupied";
+                          const bgColor = isCompleted ? "hsl(0, 0%, 92%)" : isOccupied ? "hsl(0, 72%, 92%)" : "hsl(45, 85%, 88%)";
+                          const textColor = isCompleted ? "hsl(0, 0%, 40%)" : isOccupied ? "hsl(0, 60%, 35%)" : "hsl(35, 60%, 28%)";
+                          const borderColor = isCompleted ? "hsl(0, 0%, 75%)" : isOccupied ? "hsl(0, 60%, 75%)" : "hsl(40, 60%, 70%)";
+                          slotCells.push(
+                            <td key={slot} colSpan={span} className="py-0.5 px-0.5 border-b border-border"
+                              style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}>
+                              <div className="w-full rounded-md px-1 py-1 text-left" style={{ background: bgColor, border: `1px solid ${borderColor}` }}>
+                                <div className="text-[9px] font-bold truncate" style={{ color: textColor }}>
+                                  {matchingRes.animal_icon} {matchingRes.reservation_name || "名前なし"}
+                                </div>
+                                <div className="text-[8px] font-medium" style={{ color: textColor, opacity: 0.7 }}>
+                                  {matchingRes.party_size}名 ・ {matchingRes.status}
+                                </div>
+                              </div>
+                            </td>
+                          );
+                        }
+                        return;
+                      }
+                      slotCells.push(
+                        <td key={slot} className="py-0.5 px-0.5 text-center border-b border-border"
+                          style={{ borderLeft: isHourStart ? "2px solid hsl(var(--border))" : "1px solid hsl(var(--border) / 0.4)" }}>
+                        </td>
+                      );
+                    });
+                    return (
+                      <tr key={seat.id} className={seatIdx % 2 === 0 ? "" : "bg-muted/20"}>
+                        <td className="sticky left-0 z-10 bg-card px-2 py-1.5 border-r border-b border-border whitespace-nowrap">
+                          <div className="text-[10px] font-bold text-foreground">{seat.seat_name}</div>
+                          <div className="text-[8px] text-muted-foreground">{seat.capacity}名</div>
+                        </td>
+                        {slotCells}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="px-3 py-2 border-t border-border bg-muted/20 flex items-center gap-4">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-sm" style={{ background: "hsl(45, 85%, 88%)", border: "1px solid hsl(40, 60%, 70%)" }} />
+                <span className="text-[10px] text-muted-foreground">予約済</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-sm" style={{ background: "hsl(0, 72%, 92%)", border: "1px solid hsl(0, 60%, 75%)" }} />
+                <span className="text-[10px] text-muted-foreground">使用中</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-sm" style={{ background: "hsl(0, 0%, 92%)", border: "1px solid hsl(0, 0%, 75%)" }} />
+                <span className="text-[10px] text-muted-foreground">完了</span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* Layout history view */
+          <div className="bg-card rounded-xl border border-border p-4">
+            {historyActiveType !== "__all__" ? (
+              /* Sideways list for filtered seats */
+              <div className="flex flex-col gap-2">
+                {historySeats.map(seat => {
+                  const activeRes = historyReservations.filter(r => r.seat_id === seat.id && r.status !== "cancelled");
+                  const totalBookings = activeRes.length;
+                  const hasOccupied = activeRes.some(r => r.status === "checked_in" || r.status === "occupied");
+                  const hasReserved = activeRes.some(r => r.status === "confirmed");
+                  const hasCompleted = activeRes.some(r => r.status === "completed");
+
+                  let statusClass = "bg-green-100 border-green-400 text-green-800";
+                  if (hasOccupied) statusClass = "bg-red-200 border-red-500 text-red-900";
+                  else if (hasReserved) statusClass = "bg-yellow-100 border-yellow-400 text-yellow-800";
+                  else if (hasCompleted) statusClass = "bg-muted border-border text-muted-foreground";
+
+                  return (
+                    <div key={seat.id} className={`flex items-center justify-between rounded-xl border-2 p-3 ${statusClass}`}>
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-black">{seat.seat_name}</span>
+                        <span className="text-xs font-bold opacity-70">{seat.capacity}名</span>
+                      </div>
+                      <span className="text-xs font-bold">{totalBookings}件</span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }}>
+                {historySeats.map(seat => {
+                  const pos = positions[seat.id];
+                  if (!pos) return null;
+                  const activeRes = historyReservations.filter(r => r.seat_id === seat.id && r.status !== "cancelled");
+                  const totalBookings = activeRes.length;
+                  const hasCompleted = activeRes.some(r => r.status === "completed");
+                  const hasOccupied = activeRes.some(r => r.status === "checked_in" || r.status === "occupied");
+                  const hasReserved = activeRes.some(r => r.status === "confirmed");
+
+                  let statusClass = "bg-green-100 border-green-400 text-green-800";
+                  if (hasOccupied) statusClass = "bg-red-200 border-red-500 text-red-900";
+                  else if (hasReserved) statusClass = "bg-yellow-100 border-yellow-400 text-yellow-800";
+                  else if (hasCompleted) statusClass = "bg-muted border-border text-muted-foreground";
+
+                  return (
+                    <div
+                      key={seat.id}
+                      className={`absolute rounded-xl border-2 flex flex-col items-center justify-center gap-0.5 ${statusClass}`}
+                      style={{
+                        left: `${pos.x}%`, top: `${pos.y}%`, width: `${Math.max(pos.w, 14)}%`, height: `${Math.max(pos.h, 12)}%`,
+                        minWidth: "48px", minHeight: "44px",
+                      }}
+                    >
+                      <span className="text-[10px] font-black leading-tight truncate w-full px-1 text-center">{seat.seat_name}</span>
+                      <span className="text-[9px] font-bold opacity-70">{totalBookings}件</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {/* Reservation list below */}
+            <div className="mt-4 space-y-2 max-h-60 overflow-y-auto">
+              {historyReservations.length === 0 ? (
+                <p className="text-xs text-muted-foreground text-center py-4">この日の予約履歴はありません</p>
+              ) : (
+                historyReservations
+                  .filter(r => historyActiveType === "__all__" || (() => {
+                    const seat = seats.find(s => s.id === r.seat_id);
+                    return seat && seat.seat_type === historyActiveType;
+                  })())
+                  .map(r => {
+                    const seat = seats.find(s => s.id === r.seat_id);
+                    return (
+                      <div key={r.id} className="flex items-center gap-3 p-3 rounded-xl border border-border bg-background">
+                        <span className="text-2xl">{r.animal_icon}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-foreground truncate">{r.reservation_name || "名前なし"}</p>
+                          <p className="text-[10px] text-muted-foreground">
+                            {r.start_time?.slice(0, 5)} 〜 {r.end_time?.slice(0, 5)} ・ {r.party_size}名
+                            {seat && ` ・ ${seat.seat_name}`}
+                          </p>
+                        </div>
+                        <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${
+                          r.status === "completed" ? "bg-muted text-muted-foreground"
+                            : r.status === "cancelled" ? "bg-red-100 text-red-700"
+                            : r.status === "checked_in" ? "bg-green-100 text-green-700"
+                            : "bg-yellow-100 text-yellow-700"
+                        }`}>{r.status}</span>
+                      </div>
+                    );
+                  })
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
                     {historyLaterSlots.map(slot => {
                       const isHourStart = slot % 60 === 0;
                       return (
