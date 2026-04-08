@@ -455,10 +455,10 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               <div className="flex flex-col gap-0.5 pl-5">
                 {isLiveMode ? (
                   <p className="text-[9px] text-red-500 font-bold flex items-center gap-1">
-                    <Radio className="w-3 h-3" /> リアルタイムの空席状況を表示中
+                    <Radio className="w-3 h-3" /> {t("reservation.liveStatus")}
                   </p>
                 ) : (
-                  <p className="text-[9px] text-muted-foreground">🕐 1回の予約は2時間制です（{selectedTime} 〜 {computeEndTime(selectedTime)}）</p>
+                  <p className="text-[9px] text-muted-foreground">🕐 {t("reservation.timeRule")}（{selectedTime} 〜 {computeEndTime(selectedTime)}）</p>
                 )}
               </div>
 
@@ -470,51 +470,68 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                   </div>
                 ) : dbSeats.length === 0 ? (
                   <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
-                    席データがありません
+                    {t("reservation.noSeats")}
                   </div>
                 ) : (
-                  <div
-                    className={`relative bg-muted/30 rounded-xl border w-full ${isLiveMode ? "border-red-200 border-2" : "border-border"}`}
-                    style={{ aspectRatio: "4/3" }}
-                    onClick={(e) => { if (e.target === e.currentTarget) setSelectedSeatId(null); }}
-                  >
-                    {dbSeats.map(seat => {
-                      const pos = mapPosition(seat, dbSeats);
-                      const { status, reservation } = getSeatStatus(seat.id);
-                      const isSelected = selectedSeatId === seat.id;
-                      const isAvailable = status === "available";
+                  <div className="relative">
+                    {/* Outside business hours overlay for LIVE mode */}
+                    {isLiveMode && (() => {
+                      const openMin = shopOpenTime ? timeToMinutes(shopOpenTime) : null;
+                      const closeMin = shopCloseTime ? timeToMinutes(shopCloseTime) : null;
+                      if (openMin !== null && closeMin !== null && (liveMinutes < openMin || liveMinutes >= closeMin)) {
+                        return (
+                          <div className="absolute inset-0 z-20 rounded-xl bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center gap-2">
+                            <AlertCircle className="w-8 h-8 text-muted-foreground" />
+                            <p className="text-sm font-black text-foreground">{t("reservation.outsideHours")}</p>
+                            <p className="text-[10px] text-muted-foreground text-center px-4">{t("reservation.outsideHoursDesc")}</p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
+                    <div
+                      className={`relative bg-muted/30 rounded-xl border w-full ${isLiveMode ? "border-red-200 border-2" : "border-border"}`}
+                      style={{ aspectRatio: "4/3" }}
+                      onClick={(e) => { if (e.target === e.currentTarget) setSelectedSeatId(null); }}
+                    >
+                      {dbSeats.map(seat => {
+                        const pos = mapPosition(seat, dbSeats);
+                        const { status, reservation } = getSeatStatus(seat.id);
+                        const isSelected = selectedSeatId === seat.id;
+                        const isAvailable = status === "available";
 
-                      const animalEntry = reservation ? ANIMAL_ICONS.find(a => a.name === reservation.animal_icon) : null;
-                      const AnimalSeatIcon = animalEntry?.icon;
-                      const animalSeatColor = animalEntry?.color;
+                        const animalEntry = reservation ? ANIMAL_ICONS.find(a => a.name === reservation.animal_icon) : null;
+                        const AnimalSeatIcon = animalEntry?.icon;
+                        const animalSeatColor = animalEntry?.color;
 
-                      return (
-                        <button
-                          key={seat.id}
-                          onClick={() => handleSeatClick(seat)}
-                          disabled={!isAvailable && !isSelected}
-                          className={`
-                            absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
-                            ${seatStatusColor[status]}
-                            ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
-                            ${!isAvailable && !isSelected ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}
-                          `}
-                          style={{
-                            left: `${pos.x}%`, top: `${pos.y}%`, width: `${pos.w}%`, height: `${pos.h}%`,
-                            minWidth: "48px", minHeight: "44px",
-                          }}
-                        >
-                          <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
-                          {AnimalSeatIcon ? (
-                            <AnimalSeatIcon className="w-4 h-4" style={{ color: animalSeatColor }} />
-                          ) : reservation ? (
-                            <span className="text-xs leading-none">{reservation.animal_icon}</span>
-                          ) : (
-                            <span className="text-[9px] font-bold opacity-60">{seat.capacity}名</span>
-                          )}
-                        </button>
-                      );
-                    })}
+                        return (
+                          <button
+                            key={seat.id}
+                            onClick={() => handleSeatClick(seat)}
+                            disabled={!isAvailable && !isSelected}
+                            className={`
+                              absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
+                              ${seatStatusColor[status]}
+                              ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
+                              ${!isAvailable && !isSelected ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}
+                            `}
+                            style={{
+                              left: `${pos.x}%`, top: `${pos.y}%`, width: `${pos.w}%`, height: `${pos.h}%`,
+                              minWidth: "48px", minHeight: "44px",
+                            }}
+                          >
+                            <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                            {AnimalSeatIcon ? (
+                              <AnimalSeatIcon className="w-4 h-4" style={{ color: animalSeatColor }} />
+                            ) : reservation ? (
+                              <span className="text-xs leading-none">{reservation.animal_icon}</span>
+                            ) : (
+                              <span className="text-[9px] font-bold opacity-60">{seat.capacity}{t("reservation.pax")}</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
