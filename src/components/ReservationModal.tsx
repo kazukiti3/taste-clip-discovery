@@ -242,7 +242,15 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
 
   const selectedSeat = dbSeats.find(s => s.id === selectedSeatId);
 
-  const handleReserve = () => { if (!selectedSeatId) return; setStep("confirm"); };
+  const handleReserve = () => {
+    if (!selectedSeatId) return;
+    const seat = dbSeats.find(s => s.id === selectedSeatId);
+    if (seat && partySize > seat.capacity) {
+      toast({ title: "選択した席の定員を超えています", description: `この席は${seat.capacity}名までです。人数を減らすか別の席を選んでください。`, variant: "destructive" });
+      return;
+    }
+    setStep("confirm");
+  };
   const handleConfirmToNaming = () => { setStep("naming"); };
 
   const handleFinalConfirm = async () => {
