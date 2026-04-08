@@ -626,8 +626,21 @@ const AdminDashboard = () => {
   useEffect(() => {
     const types = Object.keys(seatsByType);
     if (types.length > 0 && !timetableActiveType) setTimetableActiveType(types[0]);
-    if (types.length > 0 && !floorMapActiveType) setFloorMapActiveType(types[0]);
+    if (types.length > 0 && !floorMapActiveType) setFloorMapActiveType("__all__");
   }, [seatsByType, timetableActiveType, floorMapActiveType]);
+
+  // Fetch history reservations
+  const historyDateStr = dateToStr(historyDate);
+  const refreshHistory = useCallback(async () => {
+    if (!shopId) return;
+    const { data } = await supabase.from("reservations").select("*")
+      .eq("shop_id", shopId).eq("reservation_date", historyDateStr).order("start_time");
+    if (data) setHistoryReservations(data as Reservation[]);
+  }, [shopId, historyDateStr]);
+
+  useEffect(() => {
+    if (activeTab === "history" && shopId) refreshHistory();
+  }, [activeTab, shopId, historyDateStr, refreshHistory]);
 
   // Duration options for walk-in (in minutes)
   const DURATION_OPTIONS = [60, 90, 120, 150, 180, 210, 240];
