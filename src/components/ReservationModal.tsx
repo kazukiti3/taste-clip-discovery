@@ -330,12 +330,12 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
             <div className="px-4 pt-4 pb-2">
               <h2 className="text-base font-black text-foreground">{restaurantName}</h2>
               <div className="flex items-center justify-between mt-1">
-                <p className="text-xs text-muted-foreground">席マップ・空き状況</p>
+              <p className="text-xs text-muted-foreground">{t("reservation.seatMap")}</p>
                 <div className="flex items-center gap-3">
                   {[
-                    { label: "空き", cls: "bg-green-100 border-green-400" },
-                    { label: "使用中", cls: "bg-red-200 border-red-500" },
-                    { label: "予約済", cls: "bg-yellow-100 border-yellow-400" },
+                    { label: t("reservation.vacant"), cls: "bg-green-100 border-green-400" },
+                    { label: t("reservation.inUse"), cls: "bg-red-200 border-red-500" },
+                    { label: t("reservation.booked"), cls: "bg-yellow-100 border-yellow-400" },
                   ].map(({ label, cls }) => (
                     <div key={label} className="flex items-center gap-1">
                       <span className={`w-2.5 h-2.5 rounded-full border ${cls}`} />
@@ -377,7 +377,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
               {/* Party size selector */}
               <div className="flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span className="text-xs font-bold text-foreground shrink-0">人数:</span>
+                <span className="text-xs font-bold text-foreground shrink-0">{t("reservation.partySize")}:</span>
                 <div className="flex gap-1 flex-1">
                   {[1, 2, 3, 4].map(n => (
                     <button
