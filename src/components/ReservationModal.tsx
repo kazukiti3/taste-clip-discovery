@@ -189,6 +189,26 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   }, [open, shopId, reservationDate, fetchData]);
 
   const getSeatStatus = useCallback((seatId: string): { status: SeatDisplayStatus; reservation?: any } => {
+    if (isLiveMode) {
+      // LIVE mode: check against current time
+      const matching = reservations.filter(r =>
+        r.seat_id === seatId && r.status !== "cancelled" && r.status !== "completed"
+      );
+      for (const r of matching) {
+        const rStart = timeToMinutes(r.start_time);
+        const rEnd = timeToMinutes(r.end_time);
+        if (rStart <= liveMinutes && rEnd > liveMinutes) {
+          if (r.status === "checked_in" || r.status === "occupied") return { status: "occupied", reservation: r };
+          return { status: "occupied", reservation: r }; // confirmed but in range = in use
+        }
+        if (rStart > liveMinutes) {
+          return { status: "reserved", reservation: r }; // future booking
+        }
+      }
+      return { status: "available" };
+    }
+
+    // Normal time-based mode
     const selected = timeToMinutes(selectedTime);
     const selectedEnd = selected + 120;
 
@@ -205,14 +225,18 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
       }
     }
     return { status: "available" };
-  }, [reservations, selectedTime]);
+  }, [reservations, selectedTime, isLiveMode, liveMinutes]);
 
   const handleSeatClick = (seat: DbSeat) => {
     const { status } = getSeatStatus(seat.id);
     if (status !== "available") return;
     if (selectedSeatId === seat.id) { setSelectedSeatId(null); return; }
+    // Capacity check: block if party size exceeds seat capacity
+    if (partySize > seat.capacity) {
+      toast({ title: "選択した席の定員を超えています", description: `この席は${seat.capacity}名までです`, variant: "destructive" });
+      return;
+    }
     setSelectedSeatId(seat.id);
-    setPartySize(Math.min(seat.capacity, seat.capacity));
     setAssignedAnimal(Math.floor(Math.random() * ANIMAL_ICONS.length));
   };
 
