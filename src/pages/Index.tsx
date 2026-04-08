@@ -24,7 +24,9 @@ const Index = () => {
   const [regModal, setRegModal] = useState<{ open: boolean; type: "creator" | "restaurant" }>({ open: false, type: "creator" });
   const [bottomTab, setBottomTab] = useState<"home" | "genre" | "mypage">("home");
   const [authOpen, setAuthOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const { user } = useAuth();
+  const { language, setLanguage, t, flags, langLabels } = useLanguage();
 
   const handleBottomTabChange = (tab: "home" | "genre" | "mypage") => {
     setBottomTab(tab);
