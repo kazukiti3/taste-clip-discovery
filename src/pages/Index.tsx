@@ -13,10 +13,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 
 type TabId = "visitor" | "creator" | "restaurant";
 
-const tabs: { id: TabId; label: string; icon: typeof Utensils }[] = [
-  { id: "visitor", label: "お店を探す", icon: Utensils },
-  { id: "creator", label: "クリエイター", icon: Video },
-  { id: "restaurant", label: "飲食店", icon: Store },
+const tabs: { id: TabId; labelKey: string; icon: typeof Utensils }[] = [
+  { id: "visitor", labelKey: "nav.findRestaurant", icon: Utensils },
+  { id: "creator", labelKey: "nav.creator", icon: Video },
+  { id: "restaurant", labelKey: "nav.restaurant", icon: Store },
 ];
 
 const Index = () => {
