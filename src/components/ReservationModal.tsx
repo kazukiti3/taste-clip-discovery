@@ -1,12 +1,13 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2, CalendarDays, Users, ChevronLeft, ChevronRight, Radio } from "lucide-react";
+import { ArrowLeft, Clock, Cat, Dog, Bird, Fish, Rabbit, Squirrel, Turtle, Bug, Loader2, CalendarDays, Users, ChevronLeft, ChevronRight, Radio, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type SeatStatus = "available" | "reserved" | "occupied" | "blocked";
 type SeatDisplayStatus = "available" | "reserved" | "occupied";
