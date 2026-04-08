@@ -117,6 +117,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showLargePartyModal, setShowLargePartyModal] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [isLiveMode, setIsLiveMode] = useState(false);
 
   const [dbSeats, setDbSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
@@ -124,6 +125,24 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   const [shopOpenTime, setShopOpenTime] = useState<string | undefined>();
   const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
   const [totalSeats, setTotalSeats] = useState<number>(20);
+
+  // Current JST minutes for LIVE mode
+  const [liveMinutes, setLiveMinutes] = useState(() => {
+    const now = new Date();
+    const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+    return jst.getHours() * 60 + jst.getMinutes();
+  });
+
+  // Tick live clock
+  useEffect(() => {
+    if (!isLiveMode) return;
+    const iv = setInterval(() => {
+      const now = new Date();
+      const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+      setLiveMinutes(jst.getHours() * 60 + jst.getMinutes());
+    }, 15000);
+    return () => clearInterval(iv);
+  }, [isLiveMode]);
 
   const reservationDate = formatDateForDb(selectedDate);
   const timeSlots = useMemo(() => generateTimeSlots(shopOpenTime, shopCloseTime), [shopOpenTime, shopCloseTime]);
