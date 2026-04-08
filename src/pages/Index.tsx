@@ -1,4 +1,4 @@
-import { Utensils, Video, Store, User } from "lucide-react";
+import { Utensils, Video, Store, User, Globe } from "lucide-react";
 import { useState } from "react";
 import VisitorTab from "@/components/VisitorTab";
 import CreatorTab from "@/components/CreatorTab";
@@ -8,6 +8,8 @@ import MyPage from "@/pages/MyPage";
 import GenrePage from "@/pages/GenrePage";
 import AuthModal from "@/components/AuthModal";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage, Language } from "@/contexts/LanguageContext";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type TabId = "visitor" | "creator" | "restaurant";
 
