@@ -324,8 +324,8 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                 <div className="flex items-center gap-3">
                   {[
                     { label: "空き", cls: "bg-green-100 border-green-400" },
-                    { label: "予約済", cls: "bg-yellow-100 border-yellow-400" },
                     { label: "使用中", cls: "bg-red-200 border-red-500" },
+                    { label: "予約済", cls: "bg-yellow-100 border-yellow-400" },
                   ].map(({ label, cls }) => (
                     <div key={label} className="flex items-center gap-1">
                       <span className={`w-2.5 h-2.5 rounded-full border ${cls}`} />
