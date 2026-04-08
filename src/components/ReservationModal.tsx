@@ -542,18 +542,18 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">席: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
-                        <span className="text-xs text-muted-foreground">時間: <span className="font-bold text-foreground">{selectedTime}</span></span>
-                        <span className="text-xs text-muted-foreground">人数: <span className="font-bold text-foreground">{partySize}名</span></span>
+                        <span className="text-xs text-muted-foreground">{t("reservation.seatLabel")}: <span className="font-bold text-foreground">{selectedSeat.seat_name}</span></span>
+                        <span className="text-xs text-muted-foreground">{t("reservation.time")}: <span className="font-bold text-foreground">{selectedTime}</span></span>
+                        <span className="text-xs text-muted-foreground">{t("reservation.partySize")}: <span className="font-bold text-foreground">{partySize}{t("reservation.pax")}</span></span>
                       </div>
                       <Button onClick={handleReserve} className="font-bold rounded-lg h-9 px-6 text-xs shrink-0">
-                        予約
+                        {t("reservation.reserve")}
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <p className="text-[10px] text-muted-foreground text-center">
-                    👆 予約したい席をタップしてください
+                    👆 {t("reservation.tapSeat")}
                   </p>
                 )}
               </div>
