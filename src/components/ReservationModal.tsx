@@ -107,6 +107,7 @@ const generateTimeSlots = (openTime?: string, closeTime?: string) => {
 
 const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: ReservationModalProps) => {
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [selectedTime, setSelectedTime] = useState("19:00");
