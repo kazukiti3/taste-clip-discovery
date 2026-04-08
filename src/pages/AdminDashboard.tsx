@@ -1859,58 +1859,98 @@ const AdminDashboard = () => {
               <div className="overflow-x-auto" onClick={(e) => {
                 if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
               }}>
-                <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }} onClick={(e) => {
-                  if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
-                }}>
-                  {(() => {
-                    const floorSeats = floorMapActiveType === "__all__" || !floorMapActiveType
-                      ? filteredSeats
-                      : filteredSeats.filter(s => s.seat_type === floorMapActiveType);
-                    const floorPositions = mapPositions(floorSeats as DbSeat[]);
-                    return floorSeats.map(seat => {
-                      const pos = floorPositions[seat.id];
-                      if (!pos) return null;
-                      const { status, reservation } = getSeatStatus(seat.id);
-                      const isSelected = selectedSeatIds.has(seat.id);
-                      const isOccupied = status === "occupied";
-                      const remaining = reservation && isOccupied ? getRemainingMinutes(reservation) : null;
+                {(() => {
+                  const floorSeats = floorMapActiveType === "__all__" || !floorMapActiveType
+                    ? filteredSeats
+                    : filteredSeats.filter(s => s.seat_type === floorMapActiveType);
+                  const isFiltered = floorMapActiveType !== "__all__" && floorMapActiveType;
 
-                      return (
-                        <button
-                          key={seat.id}
-                          onClick={() => {
-                            toggleSeatSelection(seat.id, status, seat.capacity);
-                          }}
-                          className={`
-                            absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
-                            ${seatStatusColor[status]}
-                            ${isOccupied && isNowMode && isToday ? "animate-pulse" : ""}
-                            ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
-                          `}
-                          style={{
-                            left: `${pos.x}%`,
-                            top: `${pos.y}%`,
-                            width: `${Math.max(pos.w, 14)}%`,
-                            height: `${Math.max(pos.h, 12)}%`,
-                            minWidth: "48px",
-                            minHeight: "44px",
-                            animationDuration: isOccupied ? "3s" : undefined,
-                          }}
-                        >
-                          <span className="text-[11px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
-                          {isOccupied && remaining !== null && isNowMode && isToday ? (
-                            <span className="text-[9px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
-                          ) : (
-                            <span className="text-[9px] font-bold opacity-60 flex items-center gap-0.5">
-                              <Users className="w-2.5 h-2.5" />{seat.capacity}
-                            </span>
-                          )}
-                          {reservation && <span className="text-xs leading-none">{reservation.animal_icon}</span>}
-                        </button>
-                      );
-                    });
-                  })()}
-                </div>
+                  if (isFiltered) {
+                    // Sideways vertical list for filtered seat types
+                    return (
+                      <div className="flex flex-col gap-2 py-1" onClick={(e) => { if (e.target === e.currentTarget) setSelectedSeatIds(new Set()); }}>
+                        {floorSeats.map(seat => {
+                          const { status, reservation } = getSeatStatus(seat.id);
+                          const isSelected = selectedSeatIds.has(seat.id);
+                          const isOccupied = status === "occupied";
+                          const remaining = reservation && isOccupied ? getRemainingMinutes(reservation) : null;
+                          return (
+                            <button
+                              key={seat.id}
+                              onClick={() => toggleSeatSelection(seat.id, status, seat.capacity)}
+                              className={`
+                                flex items-center justify-between rounded-xl border-2 p-3 transition-all duration-200
+                                ${seatStatusColor[status]}
+                                ${isOccupied && isNowMode && isToday ? "animate-pulse" : ""}
+                                ${isSelected ? "ring-4 ring-yellow-400 scale-[1.02] shadow-lg border-yellow-500" : "hover:shadow-md"}
+                              `}
+                              style={{ animationDuration: isOccupied ? "3s" : undefined }}
+                            >
+                              <div className="flex items-center gap-3">
+                                <span className="text-sm font-black">{seat.seat_name}</span>
+                                <span className="text-xs font-bold opacity-60 flex items-center gap-0.5">
+                                  <Users className="w-3 h-3" />{seat.capacity}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {isOccupied && remaining !== null && isNowMode && isToday && (
+                                  <span className="text-xs font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
+                                )}
+                                {reservation && <span className="text-base leading-none">{reservation.animal_icon}</span>}
+                                <span className="text-[10px] font-bold">{seatStatusLabel[status]}</span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  }
+
+                  // Coordinate-based layout for all seats
+                  const floorPositions = mapPositions(floorSeats as DbSeat[]);
+                  return (
+                    <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }} onClick={(e) => {
+                      if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
+                    }}>
+                      {floorSeats.map(seat => {
+                        const pos = floorPositions[seat.id];
+                        if (!pos) return null;
+                        const { status, reservation } = getSeatStatus(seat.id);
+                        const isSelected = selectedSeatIds.has(seat.id);
+                        const isOccupied = status === "occupied";
+                        const remaining = reservation && isOccupied ? getRemainingMinutes(reservation) : null;
+                        return (
+                          <button
+                            key={seat.id}
+                            onClick={() => toggleSeatSelection(seat.id, status, seat.capacity)}
+                            className={`
+                              absolute rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-0.5
+                              ${seatStatusColor[status]}
+                              ${isOccupied && isNowMode && isToday ? "animate-pulse" : ""}
+                              ${isSelected ? "ring-4 ring-yellow-400 scale-105 z-10 shadow-lg border-yellow-500" : "hover:shadow-md"}
+                            `}
+                            style={{
+                              left: `${pos.x}%`, top: `${pos.y}%`,
+                              width: `${Math.max(pos.w, 14)}%`, height: `${Math.max(pos.h, 12)}%`,
+                              minWidth: "48px", minHeight: "44px",
+                              animationDuration: isOccupied ? "3s" : undefined,
+                            }}
+                          >
+                            <span className="text-[11px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                            {isOccupied && remaining !== null && isNowMode && isToday ? (
+                              <span className="text-[9px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
+                            ) : (
+                              <span className="text-[9px] font-bold opacity-60 flex items-center gap-0.5">
+                                <Users className="w-2.5 h-2.5" />{seat.capacity}
+                              </span>
+                            )}
+                            {reservation && <span className="text-xs leading-none">{reservation.animal_icon}</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 
