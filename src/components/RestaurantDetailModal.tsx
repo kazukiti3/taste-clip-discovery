@@ -13,6 +13,7 @@ import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
 import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface Restaurant {
   id: number;
@@ -254,6 +255,7 @@ const ReviewsSection = ({ shopId }: { shopId?: string }) => {
 };
 
 const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDetailModalProps) => {
+  const { t } = useLanguage();
   const [heroPlaying, setHeroPlaying] = useState(false);
   const [heroMuted, setHeroMuted] = useState(true);
   const [foodPlaying, setFoodPlaying] = useState(false);
@@ -417,7 +419,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
             onClick={() => setReservationOpen(true)}
             className="flex-1 h-12 rounded-xl text-sm font-black bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
           >
-            今すぐ予約
+            {t("detail.reserveNow")}
           </Button>
           <Button
             variant="outline"
@@ -448,9 +450,9 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
         <div className="px-4 pt-3">
           <div className="flex rounded-xl bg-muted/50 border border-border p-1">
             {([
-              { key: "overview" as const, label: "概要" },
-              { key: "menu" as const, label: "メニュー" },
-              { key: "reviews" as const, label: "レビュー" },
+              { key: "overview" as const, label: t("detail.overview") },
+              { key: "menu" as const, label: t("detail.menu") },
+              { key: "reviews" as const, label: t("detail.reviews") },
             ]).map(tab => (
               <button
                 key={tab.key}
@@ -478,18 +480,18 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               <div className="grid grid-cols-3 gap-2">
                 <div className="bg-muted/50 rounded-lg p-3">
                   <Clock className="w-4 h-4 mb-1 text-primary" />
-                  <p className="text-[9px] text-muted-foreground">営業時間</p>
+                  <p className="text-[9px] text-muted-foreground">{t("detail.hours")}</p>
                   <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{hours || "—"}</p>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-3">
                   <Star className="w-4 h-4 mb-1 text-primary" />
-                  <p className="text-[9px] text-muted-foreground">予算</p>
+                  <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
                   <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-3">
                   <Users className="w-4 h-4 mb-1 text-primary" />
-                  <p className="text-[9px] text-muted-foreground">席数</p>
-                  <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}席</p>
+                  <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
+                  <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}{t("generic.seat")}</p>
                 </div>
               </div>
 
