@@ -1543,21 +1543,35 @@ const AdminDashboard = () => {
               </div>
 
               {/* Seat type tabs for floor map */}
-              {Object.keys(seatsByType).length > 1 && (
-                <div className="flex border-b border-border mb-2">
-                  {Object.keys(seatsByType).map(type => {
-                    const label = SEAT_TYPE_LABELS[type] || type;
-                    const isActive = floorMapActiveType === type;
-                    return (
-                      <button
-                        key={type}
-                        onClick={() => setFloorMapActiveType(type)}
-                        className={`flex-1 px-2 py-1.5 text-[10px] font-bold transition-all border-b-2 ${
-                          isActive
-                            ? "text-primary border-primary"
-                            : "text-muted-foreground border-transparent hover:bg-muted/50"
-                        }`}
-                      >
+              <div className="flex border-b border-border mb-2">
+                <button
+                  onClick={() => setFloorMapActiveType("__all__")}
+                  className={`flex-1 px-2 py-1.5 text-[10px] font-bold transition-all border-b-2 ${
+                    floorMapActiveType === "__all__"
+                      ? "text-primary border-primary"
+                      : "text-muted-foreground border-transparent hover:bg-muted/50"
+                  }`}
+                >
+                  全体 ({seats.length})
+                </button>
+                {Object.keys(seatsByType).map(type => {
+                  const label = SEAT_TYPE_LABELS[type] || type;
+                  const isActive = floorMapActiveType === type;
+                  return (
+                    <button
+                      key={type}
+                      onClick={() => setFloorMapActiveType(type)}
+                      className={`flex-1 px-2 py-1.5 text-[10px] font-bold transition-all border-b-2 ${
+                        isActive
+                          ? "text-primary border-primary"
+                          : "text-muted-foreground border-transparent hover:bg-muted/50"
+                      }`}
+                    >
+                      {label} ({seatsByType[type].length})
+                    </button>
+                  );
+                })}
+              </div>
                         {label} ({seatsByType[type].length})
                       </button>
                     );
