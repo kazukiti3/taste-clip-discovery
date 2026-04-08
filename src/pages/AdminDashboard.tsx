@@ -1167,22 +1167,7 @@ const AdminDashboard = () => {
   const renderHistoryTab = () => {
     const historyLaterSlots = generateLaterSlots(shopOpenTime, shopCloseTime);
     const types = Object.keys(seatsByType);
-
-    const getHistSeatStatus = (seatId: string, slot: number): { status: SeatDisplayStatus; reservation?: Reservation } => {
-      const matching = historyReservations.filter(r =>
-        r.seat_id === seatId && r.status !== "cancelled"
-      );
-      for (const r of matching) {
-        const rStart = timeToMinutes(r.start_time);
-        const rEnd = timeToMinutes(r.end_time);
-        if (rStart <= slot && rEnd > slot) {
-          if (r.status === "checked_in" || r.status === "occupied") return { status: "occupied", reservation: r };
-          if (r.status === "completed") return { status: "available", reservation: r };
-          return { status: "reserved", reservation: r };
-        }
-      }
-      return { status: "available" };
-    };
+    const historySeats = historyActiveType === "__all__" ? seats : (seatsByType[historyActiveType] || []);
 
     return (
       <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20 space-y-4">
