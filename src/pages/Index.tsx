@@ -51,7 +51,7 @@ const Index = () => {
           {/* Tab navigation */}
           {bottomTab === "home" && (
             <div className="flex items-center gap-1 bg-muted rounded-full p-1">
-              {tabs.map(({ id, label, icon: Icon }) => (
+              {tabs.map(({ id, labelKey, icon: Icon }) => (
                 <button
                   key={id}
                   onClick={() => setActiveTab(id)}
@@ -62,13 +62,38 @@ const Index = () => {
                   }`}
                 >
                   <Icon className="w-4 h-4" />
-                  <span className="hidden sm:inline">{label}</span>
+                  <span className="hidden sm:inline">{t(labelKey)}</span>
                 </button>
               ))}
             </div>
           )}
 
           <div className="flex items-center gap-2">
+            {/* Language selector */}
+            <Popover open={langOpen} onOpenChange={setLangOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors text-lg"
+                  title="Language"
+                >
+                  {flags[language]}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-40 p-1" align="end">
+                {(["ja", "en", "vi"] as Language[]).map(lang => (
+                  <button
+                    key={lang}
+                    onClick={() => { setLanguage(lang); setLangOpen(false); }}
+                    className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      language === lang ? "bg-primary/10 text-primary" : "hover:bg-muted text-foreground"
+                    }`}
+                  >
+                    <span className="text-base">{flags[lang]}</span>
+                    <span>{langLabels[lang]}</span>
+                  </button>
+                ))}
+              </PopoverContent>
+            </Popover>
             <a
               href="/admin/login"
               className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-muted transition-colors"
