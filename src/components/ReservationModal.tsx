@@ -463,7 +463,11 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
                     席データがありません
                   </div>
                 ) : (
-                  <div className="relative bg-muted/30 rounded-xl border border-border w-full" style={{ aspectRatio: "4/3" }}>
+                  <div
+                    className={`relative bg-muted/30 rounded-xl border w-full ${isLiveMode ? "border-red-200 border-2" : "border-border"}`}
+                    style={{ aspectRatio: "4/3" }}
+                    onClick={(e) => { if (e.target === e.currentTarget) setSelectedSeatId(null); }}
+                  >
                     {dbSeats.map(seat => {
                       const pos = mapPosition(seat, dbSeats);
                       const { status, reservation } = getSeatStatus(seat.id);
