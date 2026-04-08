@@ -951,8 +951,8 @@ const AdminDashboard = () => {
   /* ── Timetable with tab-based categories ──── */
   const renderTimetable = () => {
     const types = Object.keys(seatsByType);
-    const activeType = timetableActiveType || types[0] || "";
-    const activeSeats = seatsByType[activeType] || [];
+    const activeType = timetableActiveType || "__all__";
+    const activeSeats = activeType === "__all__" ? seats : (seatsByType[activeType] || []);
 
     return (
       <div className="bg-card rounded-xl border border-border overflow-hidden" onClick={(e) => { if ((e.target as HTMLElement).closest('button, td[class*="cursor-pointer"]')) return; setSelectedSeatIds(new Set()); }}>
