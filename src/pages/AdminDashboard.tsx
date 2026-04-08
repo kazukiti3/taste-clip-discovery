@@ -958,6 +958,17 @@ const AdminDashboard = () => {
       <div className="bg-card rounded-xl border border-border overflow-hidden" onClick={(e) => { if ((e.target as HTMLElement).closest('button, td[class*="cursor-pointer"]')) return; setSelectedSeatIds(new Set()); }}>
         {/* Tab header */}
         <div className="flex border-b border-border">
+          {/* 全体表示 tab */}
+          <button
+            onClick={() => setTimetableActiveType("__all__")}
+            className={`flex-1 px-3 py-2.5 text-xs font-bold transition-all border-b-2 ${
+              activeType === "__all__"
+                ? "text-primary border-primary bg-primary/5"
+                : "text-muted-foreground border-transparent hover:bg-muted/50"
+            }`}
+          >
+            全体表示 ({seats.length})
+          </button>
           {types.map(type => {
             const label = SEAT_TYPE_LABELS[type] || type;
             const isActive = activeType === type;
