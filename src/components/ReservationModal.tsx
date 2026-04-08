@@ -290,7 +290,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
   };
 
   const handleClose = (o: boolean) => {
-    if (!o) { setStep("map"); setSelectedSeatId(null); setReservationName(""); setCalendarOpen(false); }
+    if (!o) { setStep("map"); setSelectedSeatId(null); setReservationName(""); setCalendarOpen(false); setIsLiveMode(false); }
     onOpenChange(o);
   };
 
