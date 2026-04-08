@@ -1572,12 +1572,8 @@ const AdminDashboard = () => {
                   );
                 })}
               </div>
-                        {label} ({seatsByType[type].length})
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+
+
 
               <div className="overflow-x-auto" onClick={(e) => {
                 if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
