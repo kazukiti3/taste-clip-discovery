@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon, Search } from "lucide-react";
 import QuickReservationModal from "@/components/QuickReservationModal";
 import LocationStoriesModal from "@/components/LocationStoriesModal";
@@ -256,6 +257,7 @@ interface VisitorTabProps {
 }
 
 const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
+  const navigate = useNavigate();
   const [selectedParent, setSelectedParent] = useState("lethanhtôn");
   const [selectedChild, setSelectedChild] = useState("ltt-japanese");
   const [expandedAreas, setExpandedAreas] = useState<Record<string, boolean>>({ "lethanhtôn": true });
@@ -402,7 +404,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   };
 
   const handleThumbnailClick = (restaurant: Restaurant) => {
-    setSelectedRestaurant(restaurant);
     addView({
       shopId: restaurant.shopId || String(restaurant.id),
       name: restaurant.name,
@@ -411,6 +412,11 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       rating: restaurant.rating,
       price: restaurant.price,
     });
+    if (restaurant.shopId) {
+      navigate(`/shop/${restaurant.shopId}`);
+    } else {
+      setSelectedRestaurant(restaurant);
+    }
   };
 
   // "みんなの履歴" - pick up to 10 random restaurants from allShops
