@@ -235,7 +235,7 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
             {/* Shop badges - rendered inside relative container, component uses absolute positioning */}
-            <ShopBadges shop={current.shopData} size="md" className="absolute top-16 right-4 z-20 flex gap-1.5" />
+            <ShopBadges shop={current.shopData} size="lg" className="absolute top-16 right-4 z-20 flex gap-3" />
 
             {/* Tap zones */}
             <button onClick={goPrev} className="absolute left-0 top-0 w-1/3 h-full z-10" aria-label="Previous" />
