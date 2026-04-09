@@ -88,9 +88,9 @@ export function getShopBadgeKeys(shop: ShopRow): BadgeKey[] {
 
 interface ShopBadgesProps {
   shop: ShopRow;
-  /** Override badge keys instead of auto-detecting */
   badgeKeys?: BadgeKey[];
   size?: "sm" | "md";
+  className?: string;
 }
 
 const HexBadge = ({ config, size }: { config: BadgeConfig; size: "sm" | "md" }) => {
@@ -121,12 +121,12 @@ const HexBadge = ({ config, size }: { config: BadgeConfig; size: "sm" | "md" }) 
   );
 };
 
-const ShopBadges = ({ shop, badgeKeys, size = "md" }: ShopBadgesProps) => {
+const ShopBadges = ({ shop, badgeKeys, size = "md", className }: ShopBadgesProps) => {
   const keys = badgeKeys ?? getShopBadgeKeys(shop);
   if (keys.length === 0) return null;
 
   return (
-    <div className="absolute top-2 right-2 z-10 flex gap-1.5">
+    <div className={className || "absolute top-2 right-2 z-10 flex gap-1.5"}>
       {keys.map((k) => {
         const config = BADGE_MAP[k];
         if (!config) return null;
