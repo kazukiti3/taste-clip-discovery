@@ -766,6 +766,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                         rank={idx}
                         large
                         onClick={() => handleThumbnailClick(restaurant)}
+                        shopData={restaurant.shopId ? shopMap.get(restaurant.shopId) : undefined}
                       />
                     ))}
                   </div>
@@ -799,6 +800,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                         restaurant={restaurant}
                         rank={idx}
                         onClick={() => handleThumbnailClick(restaurant)}
+                        shopData={restaurant.shopId ? shopMap.get(restaurant.shopId) : undefined}
                       />
                     ))}
                   </div>
@@ -871,6 +873,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 key={r.shopId || idx}
                 restaurant={r}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick(r); }}
+                shopData={r.shopId ? shopMap.get(r.shopId) : undefined}
               />
             ))}
             {historyModal === "popular" && allShops.sort((a, b) => b.rating - a.rating).slice(0, 10).map((r, idx) => (
@@ -878,6 +881,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 key={r.shopId || idx}
                 restaurant={r}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick(r); }}
+                shopData={r.shopId ? shopMap.get(r.shopId) : undefined}
               />
             ))}
             {historyModal === "favorites_history" && favHistoryTab === "likes" && (likes.length > 0 ? likes.sort((a, b) => b.likedAt - a.likedAt).map((liked, idx) => (
@@ -885,6 +889,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 key={liked.shopId}
                 restaurant={{ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }); }}
+                shopData={liked.shopId ? shopMap.get(liked.shopId) : undefined}
               />
             )) : historyModal === "favorites_history" && favHistoryTab === "likes" && (
               <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだお気に入りがありません</p>
@@ -894,6 +899,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 key={h.shopId}
                 restaurant={{ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }); }}
+                shopData={h.shopId ? shopMap.get(h.shopId) : undefined}
               />
             )) : historyModal === "favorites_history" && favHistoryTab === "history" && (
               <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだ閲覧履歴がありません</p>
