@@ -1,19 +1,40 @@
 import { useState, useRef } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { X, ImagePlus, Star, LogIn, ArrowLeft } from "lucide-react";
+import { ImagePlus, Star, LogIn, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAddShopPhoto } from "@/hooks/useShopPhotos";
 import { useAddReview } from "@/hooks/useReviews";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 const genres = [
   "焼き鳥", "焼肉", "寿司", "居酒屋", "ベトナム料理", "ラーメン",
   "うどん", "カレー", "カフェ", "バー", "海鮮", "鉄板焼き", "フォー", "バインミー",
 ];
+
+const budgetRanges = [
+  "100,000ドン-200,000ドン",
+  "200,000ドン-300,000ドン",
+  "300,000ドン-400,000ドン",
+  "400,000ドン-500,000ドン",
+  "500,000ドン-600,000ドン",
+  "600,000ドン-700,000ドン",
+  "700,000ドン-800,000ドン",
+  "800,000ドン-900,000ドン",
+  "900,000ドン-1,000,000ドン",
+  "1,000,000ドン以上",
+];
+
+const languageOptions = ["日本語", "英語", "ベトナム語", "中国語", "韓国語"];
 
 interface ShopEditModalProps {
   open: boolean;
@@ -21,6 +42,19 @@ interface ShopEditModalProps {
   shopId: string;
   shopName: string;
 }
+
+const StarRatingRow = ({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) => (
+  <div className="flex items-center justify-between py-1.5">
+    <span className="text-xs font-bold text-foreground">{label}</span>
+    <div className="flex items-center gap-0.5">
+      {[1, 2, 3, 4, 5].map(s => (
+        <button key={s} onClick={() => onChange(s)}>
+          <Star className={`w-5 h-5 transition-colors ${s <= value ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} />
+        </button>
+      ))}
+    </div>
+  </div>
+);
 
 const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalProps) => {
   const { toast } = useToast();
@@ -43,9 +77,16 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
   const [loginPassword, setLoginPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
+  // Detailed ratings
+  const [selectedBudget, setSelectedBudget] = useState<string | null>(null);
+  const [tasteScore, setTasteScore] = useState(0);
+  const [serviceScore, setServiceScore] = useState(0);
+  const [speedScore, setSpeedScore] = useState(0);
+  const [atmosphereScore, setAtmosphereScore] = useState(0);
+  const [paymentScore, setPaymentScore] = useState(0);
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+
   // Contributor extra fields
-  const [budgetMin, setBudgetMin] = useState("");
-  const [budgetMax, setBudgetMax] = useState("");
   const [recommendedDishes, setRecommendedDishes] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -56,15 +97,19 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
     setPhotoPreviews(prev => [...prev, ...newPreviews]);
   };
 
+  const toggleLanguage = (lang: string) => {
+    setSelectedLanguages(prev =>
+      prev.includes(lang) ? prev.filter(l => l !== lang) : [...prev, lang]
+    );
+  };
+
   const handleSubmit = async () => {
     setUploading(true);
     try {
-      // Upload photos
       for (const file of photoFiles) {
         await addPhoto.mutateAsync({ shopId, file });
       }
 
-      // Submit review if rating > 0
       if (rating > 0 || favoriteMenu.trim()) {
         const comment = favoriteMenu.trim() ? `おすすめメニュー: ${favoriteMenu}` : "評価のみ";
         addReview.mutate({
@@ -76,7 +121,6 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
         });
       }
 
-      // If contributor, submit extra data
       if (isContributor && user) {
         const submission: any = {
           shop_id: shopId,
@@ -85,20 +129,25 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
           recommended_dishes: recommendedDishes || favoriteMenu || null,
           notes: notes || null,
           total_satisfaction_score: rating || null,
+          main_score: tasteScore || null,
+          service_score: serviceScore || null,
+          atmosphere_score: atmosphereScore || null,
         };
-        if (budgetMin) submission.budget_min = parseInt(budgetMin);
-        if (budgetMax) submission.budget_max = parseInt(budgetMax);
-
+        if (selectedBudget) {
+          const match = selectedBudget.match(/(\d[\d,]*)/);
+          if (match) submission.budget_min = parseInt(match[1].replace(/,/g, ""));
+        }
         await supabase.from("shop_edit_submissions").insert(submission);
       }
 
       toast({ title: "編集内容を送信しました！" });
-      // Reset
       setFavoriteMenu(""); setSelectedGenre(null); setRating(0);
       setPhotoFiles([]); setPhotoPreviews([]);
-      setBudgetMin(""); setBudgetMax(""); setRecommendedDishes(""); setNotes("");
+      setSelectedBudget(null); setTasteScore(0); setServiceScore(0);
+      setSpeedScore(0); setAtmosphereScore(0); setPaymentScore(0);
+      setSelectedLanguages([]); setRecommendedDishes(""); setNotes("");
       onOpenChange(false);
-    } catch (err) {
+    } catch {
       toast({ title: "送信に失敗しました", variant: "destructive" });
     } finally {
       setUploading(false);
@@ -121,8 +170,8 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 gap-0 rounded-2xl border-none overflow-hidden max-h-[85vh]">
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent className="max-h-[85vh] rounded-t-2xl">
         {view === "contributor-login" ? (
           <div className="p-4 space-y-4">
             <div className="flex items-center gap-2">
@@ -139,17 +188,18 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
             </Button>
           </div>
         ) : (
-          <div className="overflow-y-auto max-h-[85vh]">
+          <div className="overflow-y-auto max-h-[80vh]">
             {/* Header */}
-            <div className="p-4 border-b border-border flex items-center justify-between">
-              <h2 className="text-base font-black text-foreground">🖊️ {shopName} を編集</h2>
-              <button
+            <div className="p-4 border-b border-border">
+              <h2 className="text-base font-black text-foreground mb-3">🖊️ {shopName} を編集</h2>
+              <Button
                 onClick={() => setView("contributor-login")}
-                className="flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                className="w-full font-bold text-sm"
+                style={{ background: "hsl(25, 95%, 53%)", color: "white" }}
               >
-                <LogIn className="w-3.5 h-3.5" />
+                <LogIn className="w-4 h-4 mr-2" />
                 Contributor ログイン
-              </button>
+              </Button>
             </div>
 
             <div className="p-4 space-y-4">
@@ -203,7 +253,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
                 </div>
               </div>
 
-              {/* Rating */}
+              {/* Rating - Overall */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-foreground">⭐ 評価</label>
                 <div className="flex items-center gap-1">
@@ -214,6 +264,86 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
                   ))}
                   {rating > 0 && <span className="text-sm font-bold text-foreground ml-2">{rating}.0</span>}
                 </div>
+
+                {/* Detailed rating accordion */}
+                <Accordion type="multiple" className="mt-2">
+                  <AccordionItem value="budget">
+                    <AccordionTrigger className="text-xs font-bold py-2">💰 予算</AccordionTrigger>
+                    <AccordionContent>
+                      <div className="flex flex-wrap gap-1.5">
+                        {budgetRanges.map(range => (
+                          <button
+                            key={range}
+                            onClick={() => setSelectedBudget(selectedBudget === range ? null : range)}
+                            className={`px-2 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
+                              selectedBudget === range
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                            }`}
+                          >
+                            {range}
+                          </button>
+                        ))}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="taste">
+                    <AccordionTrigger className="text-xs font-bold py-2">😋 美味しさ</AccordionTrigger>
+                    <AccordionContent>
+                      <StarRatingRow label="美味しさ" value={tasteScore} onChange={setTasteScore} />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="service">
+                    <AccordionTrigger className="text-xs font-bold py-2">🤝 サービス</AccordionTrigger>
+                    <AccordionContent>
+                      <StarRatingRow label="サービス" value={serviceScore} onChange={setServiceScore} />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="speed">
+                    <AccordionTrigger className="text-xs font-bold py-2">⚡ 商品到着の早さ</AccordionTrigger>
+                    <AccordionContent>
+                      <StarRatingRow label="商品到着の早さ" value={speedScore} onChange={setSpeedScore} />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="atmosphere">
+                    <AccordionTrigger className="text-xs font-bold py-2">🏠 店内の雰囲気</AccordionTrigger>
+                    <AccordionContent>
+                      <StarRatingRow label="店内の雰囲気" value={atmosphereScore} onChange={setAtmosphereScore} />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="payment">
+                    <AccordionTrigger className="text-xs font-bold py-2">💳 決済手段の充実</AccordionTrigger>
+                    <AccordionContent>
+                      <StarRatingRow label="決済手段の充実" value={paymentScore} onChange={setPaymentScore} />
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="language">
+                    <AccordionTrigger className="text-xs font-bold py-2">🌐 言語</AccordionTrigger>
+                    <AccordionContent>
+                      <div className="flex flex-wrap gap-1.5">
+                        {languageOptions.map(lang => (
+                          <button
+                            key={lang}
+                            onClick={() => toggleLanguage(lang)}
+                            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                              selectedLanguages.includes(lang)
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                            }`}
+                          >
+                            {lang}
+                          </button>
+                        ))}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
               </div>
 
               {/* Contributor extra fields */}
@@ -222,16 +352,6 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
                   <p className="text-xs font-bold text-primary flex items-center gap-1">
                     💎 Contributor限定フィールド
                   </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="text-[10px] text-muted-foreground">予算（下限）</label>
-                      <Input value={budgetMin} onChange={e => setBudgetMin(e.target.value)} placeholder="例: 1000" type="number" />
-                    </div>
-                    <div>
-                      <label className="text-[10px] text-muted-foreground">予算（上限）</label>
-                      <Input value={budgetMax} onChange={e => setBudgetMax(e.target.value)} placeholder="例: 3000" type="number" />
-                    </div>
-                  </div>
                   <div>
                     <label className="text-[10px] text-muted-foreground">おすすめ料理（詳細）</label>
                     <Input value={recommendedDishes} onChange={e => setRecommendedDishes(e.target.value)} placeholder="具体的な料理名..." />
@@ -254,8 +374,8 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
             </div>
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+      </DrawerContent>
+    </Drawer>
   );
 };
 
