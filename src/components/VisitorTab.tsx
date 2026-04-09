@@ -10,6 +10,7 @@ import BottomNav from "@/components/BottomNav";
 import MobileFilterOverlay from "@/components/MobileFilterOverlay";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ShopBadges from "@/components/ShopBadges";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import goroichiThumb from "@/assets/goroichi-thumbnail.png";
@@ -202,11 +203,13 @@ const ShopThumbnail = ({
   rank,
   onClick,
   large = false,
+  shopData,
 }: {
   restaurant: Restaurant;
   rank?: number;
   onClick: () => void;
   large?: boolean;
+  shopData?: ShopRow;
 }) => (
   <button
     onClick={onClick}
