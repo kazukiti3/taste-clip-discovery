@@ -89,27 +89,30 @@ export function getShopBadgeKeys(shop: ShopRow): BadgeKey[] {
 interface ShopBadgesProps {
   shop: ShopRow;
   badgeKeys?: BadgeKey[];
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
-const HexBadge = ({ config, size }: { config: BadgeConfig; size: "sm" | "md" }) => {
-  const px = size === "sm" ? "px-1.5" : "px-2";
-  const py = size === "sm" ? "py-0.5" : "py-1";
-  const text = size === "sm" ? "text-[7px]" : "text-[9px]";
+const HexBadge = ({ config, size }: { config: BadgeConfig; size: "sm" | "md" | "lg" }) => {
+  const styles: Record<"sm" | "md" | "lg", { px: string; py: string; text: string; minW: number; border: string }> = {
+    sm: { px: "px-1.5", py: "py-0.5", text: "text-[7px]", minW: 28, border: "1.5px" },
+    md: { px: "px-2", py: "py-1", text: "text-[9px]", minW: 36, border: "1.5px" },
+    lg: { px: "px-4", py: "py-2", text: "text-[15px]", minW: 88, border: "2px" },
+  };
+  const s = styles[size];
 
   return (
     <span
-      className={`${px} ${py} ${text} font-black tracking-wide uppercase leading-none`}
+      className={`${s.px} ${s.py} ${s.text} font-black tracking-wide uppercase leading-none`}
       style={{
         background: config.bg,
         color: config.color,
-        border: `1.5px solid ${config.border}`,
-        borderRadius: "4px",
+        border: `${s.border} solid ${config.border}`,
+        borderRadius: size === "lg" ? "6px" : "4px",
         clipPath: "polygon(8% 0%, 92% 0%, 100% 50%, 92% 100%, 8% 100%, 0% 50%)",
         backdropFilter: "blur(6px)",
         textShadow: config.color === "#fff" ? "0 1px 2px rgba(0,0,0,0.4)" : "none",
-        minWidth: size === "sm" ? 28 : 36,
+        minWidth: s.minW,
         textAlign: "center" as const,
         display: "inline-flex",
         alignItems: "center",
