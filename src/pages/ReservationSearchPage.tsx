@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Users, Star, Wallet, Clock, Trophy, ChefHat } from "lucide-react";
 import { useShops } from "@/hooks/useShops";
+import ShopBadges from "@/components/ShopBadges";
 import { useMemo } from "react";
 
 const LUNCH_SLOTS = ["11:00〜13:00", "11:30〜13:30", "12:00〜14:00"];
@@ -97,6 +98,7 @@ const ReservationSearchPage = () => {
                     alt={shop.name}
                     className="w-full h-full object-cover"
                   />
+                  <ShopBadges shop={shop} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
                   {/* Rank badge */}

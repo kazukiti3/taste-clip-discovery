@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import RestaurantDetailModal from "@/components/RestaurantDetailModal";
+import ShopBadges from "@/components/ShopBadges";
 import type { Restaurant } from "@/components/RankingStack";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
@@ -87,6 +88,7 @@ const GenrePage = () => {
                       }}
                     >
                       <img src={r.image} alt={r.name} className="w-full h-full object-cover" />
+                      <ShopBadges shop={shop} size="sm" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
                       <div className="absolute bottom-0 left-0 right-0 px-2 pb-1.5">
                         <p className="text-[10px] font-bold text-white leading-tight line-clamp-2">{r.name}</p>
