@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { X, MapPin, Star } from "lucide-react";
 import type { ShopRow } from "@/hooks/useShops";
+import ShopBadges from "@/components/ShopBadges";
 import goroichiStory from "@/assets/goroichi-story.png";
 
 interface LocationStoriesModalProps {
