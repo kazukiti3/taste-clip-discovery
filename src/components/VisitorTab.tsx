@@ -403,7 +403,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   };
 
   const handleThumbnailClick = (restaurant: Restaurant) => {
-    setSelectedRestaurant(restaurant);
     addView({
       shopId: restaurant.shopId || String(restaurant.id),
       name: restaurant.name,
@@ -412,6 +411,11 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       rating: restaurant.rating,
       price: restaurant.price,
     });
+    if (restaurant.shopId) {
+      navigate(`/shop/${restaurant.shopId}`);
+    } else {
+      setSelectedRestaurant(restaurant);
+    }
   };
 
   // "みんなの履歴" - pick up to 10 random restaurants from allShops
