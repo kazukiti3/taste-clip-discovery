@@ -241,6 +241,7 @@ const ShopThumbnail = ({
           {rank + 1}
         </span>
       )}
+      {shopData && <ShopBadges shop={shopData} size={large ? "md" : "sm"} />}
       <div className="absolute bottom-0 left-0 right-0 px-1.5 pb-1.5">
         <p className={`font-bold text-white leading-tight line-clamp-2 ${large ? 'text-[11px]' : 'text-[9px]'}`}>{restaurant.name}</p>
         <p className={`text-white/60 mt-0.5 ${large ? 'text-[10px]' : 'text-[8px]'}`}>{restaurant.price}</p>
