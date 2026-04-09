@@ -1,0 +1,12 @@
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/c0dd-Restaurant-Hoa-Tuc-Saigon-dishes.jpg' WHERE id = 'de9305ae-ea15-4907-91de-72c6f5ad008e' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/c981-Propaganda-Ho-Chi-Minh-City-food.jpg' WHERE id = '84a430d4-558e-4eb2-b543-96eb942df550' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/c679-Restaurant-Banh-Xeo-46A-mussels.jpg' WHERE id = '2fe90176-f905-41ad-9d15-09e0c99bbc28' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/c4fe-Restaurant-Pho-Hoa-Pasteur-meals.jpg' WHERE id = '26389d3b-9727-4ece-b4ad-fac1fc318925' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/ce9d-Restaurant-Quan-Bui-Garden-dishes.jpg' WHERE id = '0b504335-c98a-49ea-b88d-33a99eefb5dd' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/ca9c-Vietnam-House-Restaurant-Ho-Chi-Minh-City-food.jpg' WHERE id = '9a54916c-cb47-46f5-9d77-b323a2548ff9' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/c26c-Dim-Tu-Tac-meals-2.jpg' WHERE id = 'ebf28653-4d84-46a8-b0d5-fac1e266a725' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/c42b-Restaurant-Robata-Dining-An-interior.jpg' WHERE id = 'bdf4cc45-8719-410c-b49a-b70749b4cc3d' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/c3cc-Restaurant-San-Fu-Lou-Cantonese-Kitchen-food.jpg' WHERE id = '97bf4f6f-da99-46c5-9f48-ac7db3450cf8' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://1033609670.rsc.cdn77.org/rests/small/w400/104_500808304.jpg' WHERE id = '272a14fb-d6b5-4246-abd9-221a395c3689' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/c6b4-Restaurant-Cocotte-Ben-Thanh-food.jpg' WHERE id = 'dd76d5db-82bd-43f1-86d0-8d95fc095f74' AND image_url IS NULL;
+UPDATE shops SET image_url = 'https://img02.restaurantguru.com/cc7f-Restaurant-The-Racha-Room-interior.jpg' WHERE id = '5f17aae1-c2a0-4fe4-a638-9a5accb5aba5' AND image_url IS NULL;
