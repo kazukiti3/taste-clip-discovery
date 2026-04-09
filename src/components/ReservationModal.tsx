@@ -674,6 +674,17 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
             <Button onClick={() => handleClose(false)} className="w-full rounded-xl h-12" variant="outline">{t("reservation.close")}</Button>
           </div>
         )}
+    </>
+  );
+
+  if (inline) {
+    return <div className="rounded-2xl border border-border overflow-hidden bg-background">{content}</div>;
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-lg p-0 gap-0 rounded-2xl border-none overflow-hidden">
+        {content}
       </DialogContent>
     </Dialog>
   );
