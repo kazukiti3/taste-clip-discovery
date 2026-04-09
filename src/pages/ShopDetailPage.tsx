@@ -197,14 +197,23 @@ const ShopDetailPage = () => {
 
   const [heroMuted, setHeroMuted] = useState(true);
   const [heroPlaying, setHeroPlaying] = useState(false);
-  const [activeTab, setActiveTab] = useState<"reservation" | "overview" | "menu" | "reviews">("overview");
+  const [activeTab, setActiveTab] = useState<"reservation" | "overview" | "menu" | "reviews">("reservation");
   const [reservationOpen, setReservationOpen] = useState(false);
   const [googleInfoOpen, setGoogleInfoOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [followerCount] = useState(() => Math.floor(Math.random() * 200) + 50);
+  const [isFollowing, setIsFollowing] = useState(() => {
+    if (!id) return false;
+    try { return JSON.parse(localStorage.getItem(`follow_${id}`) || "false"); } catch { return false; }
+  });
+  const [followerCount, setFollowerCount] = useState(() => {
+    if (!id) return 50;
+    try {
+      const stored = localStorage.getItem(`followers_${id}`);
+      return stored ? parseInt(stored) : Math.floor(Math.random() * 200) + 50;
+    } catch { return 50; }
+  });
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -233,8 +242,13 @@ const ShopDetailPage = () => {
   };
 
   const handleFollow = () => {
-    if (!user) { setAuthOpen(true); return; }
-    setIsFollowing(!isFollowing);
+    if (!id) return;
+    const newFollowing = !isFollowing;
+    setIsFollowing(newFollowing);
+    localStorage.setItem(`follow_${id}`, JSON.stringify(newFollowing));
+    const newCount = followerCount + (newFollowing ? 1 : -1);
+    setFollowerCount(newCount);
+    localStorage.setItem(`followers_${id}`, String(newCount));
   };
 
   const handleCheckIn = () => {
