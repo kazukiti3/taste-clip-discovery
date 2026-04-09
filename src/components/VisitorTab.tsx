@@ -10,6 +10,7 @@ import BottomNav from "@/components/BottomNav";
 import MobileFilterOverlay from "@/components/MobileFilterOverlay";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ShopBadges from "@/components/ShopBadges";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import goroichiThumb from "@/assets/goroichi-thumbnail.png";
@@ -202,11 +203,13 @@ const ShopThumbnail = ({
   rank,
   onClick,
   large = false,
+  shopData,
 }: {
   restaurant: Restaurant;
   rank?: number;
   onClick: () => void;
   large?: boolean;
+  shopData?: ShopRow;
 }) => (
   <button
     onClick={onClick}
@@ -238,6 +241,7 @@ const ShopThumbnail = ({
           {rank + 1}
         </span>
       )}
+      {shopData && <ShopBadges shop={shopData} size={large ? "md" : "sm"} />}
       <div className="absolute bottom-0 left-0 right-0 px-1.5 pb-1.5">
         <p className={`font-bold text-white leading-tight line-clamp-2 ${large ? 'text-[11px]' : 'text-[9px]'}`}>{restaurant.name}</p>
         <p className={`text-white/60 mt-0.5 ${large ? 'text-[10px]' : 'text-[8px]'}`}>{restaurant.price}</p>
@@ -279,8 +283,8 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const { data: shops, isLoading } = useShops();
 
   // Convert DB shops to Restaurant objects grouped by sub_area
-  const { shopsBySubArea, allShops, rankingGroups } = useMemo(() => {
-    if (!shops || shops.length === 0) return { shopsBySubArea: {}, allShops: [], rankingGroups: {} };
+  const { shopsBySubArea, allShops, rankingGroups, shopMap } = useMemo(() => {
+    if (!shops || shops.length === 0) return { shopsBySubArea: {}, allShops: [], rankingGroups: {}, shopMap: new Map<string, ShopRow>() };
 
     const bySubArea: Record<string, Restaurant[]> = {};
     const all: Restaurant[] = [];
@@ -299,6 +303,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       shopsBySubArea: bySubArea,
       allShops: all,
       rankingGroups: buildRankingGroups(bySubArea, all, sMap),
+      shopMap: sMap,
     };
   }, [shops]);
 
@@ -761,6 +766,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                         rank={idx}
                         large
                         onClick={() => handleThumbnailClick(restaurant)}
+                        shopData={restaurant.shopId ? shopMap.get(restaurant.shopId) : undefined}
                       />
                     ))}
                   </div>
@@ -794,6 +800,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                         restaurant={restaurant}
                         rank={idx}
                         onClick={() => handleThumbnailClick(restaurant)}
+                        shopData={restaurant.shopId ? shopMap.get(restaurant.shopId) : undefined}
                       />
                     ))}
                   </div>
@@ -866,6 +873,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 key={r.shopId || idx}
                 restaurant={r}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick(r); }}
+                shopData={r.shopId ? shopMap.get(r.shopId) : undefined}
               />
             ))}
             {historyModal === "popular" && allShops.sort((a, b) => b.rating - a.rating).slice(0, 10).map((r, idx) => (
@@ -873,6 +881,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 key={r.shopId || idx}
                 restaurant={r}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick(r); }}
+                shopData={r.shopId ? shopMap.get(r.shopId) : undefined}
               />
             ))}
             {historyModal === "favorites_history" && favHistoryTab === "likes" && (likes.length > 0 ? likes.sort((a, b) => b.likedAt - a.likedAt).map((liked, idx) => (
@@ -880,6 +889,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 key={liked.shopId}
                 restaurant={{ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: liked.name, image: liked.image, area: liked.area, rating: liked.rating, price: liked.price, shopId: liked.shopId }); }}
+                shopData={liked.shopId ? shopMap.get(liked.shopId) : undefined}
               />
             )) : historyModal === "favorites_history" && favHistoryTab === "likes" && (
               <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだお気に入りがありません</p>
@@ -889,6 +899,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 key={h.shopId}
                 restaurant={{ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }}
                 onClick={() => { setHistoryModal(null); handleThumbnailClick({ id: idx, name: h.name, image: h.image, area: h.area, rating: h.rating, price: h.price, shopId: h.shopId }); }}
+                shopData={h.shopId ? shopMap.get(h.shopId) : undefined}
               />
             )) : historyModal === "favorites_history" && favHistoryTab === "history" && (
               <p className="col-span-2 text-center text-sm py-8" style={{ color: "hsla(0, 0%, 100%, 0.4)" }}>まだ閲覧履歴がありません</p>
