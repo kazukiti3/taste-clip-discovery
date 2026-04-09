@@ -94,10 +94,44 @@ interface ShopBadgesProps {
 }
 
 const HexBadge = ({ config, size }: { config: BadgeConfig; size: "sm" | "md" | "lg" }) => {
-  const styles: Record<"sm" | "md" | "lg", { px: string; py: string; text: string; minW: number; border: string }> = {
+  // lg = large square-ish hexagon tile for story/detail views
+  if (size === "lg") {
+    return (
+      <div
+        style={{
+          width: 72,
+          height: 78,
+          background: config.bg,
+          border: `2.5px solid ${config.border}`,
+          clipPath: "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)",
+          backdropFilter: "blur(8px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+        }}
+      >
+        <span
+          style={{
+            color: config.color,
+            fontSize: 14,
+            fontWeight: 900,
+            letterSpacing: "0.04em",
+            textShadow: config.color === "#fff" ? "0 1px 3px rgba(0,0,0,0.5)" : "0 1px 2px rgba(255,255,255,0.3)",
+            lineHeight: 1.1,
+            textAlign: "center",
+            textTransform: "uppercase",
+          }}
+        >
+          {config.label}
+        </span>
+      </div>
+    );
+  }
+
+  const styles: Record<"sm" | "md", { px: string; py: string; text: string; minW: number; border: string }> = {
     sm: { px: "px-1.5", py: "py-0.5", text: "text-[7px]", minW: 28, border: "1.5px" },
     md: { px: "px-2", py: "py-1", text: "text-[9px]", minW: 36, border: "1.5px" },
-    lg: { px: "px-4", py: "py-2", text: "text-[15px]", minW: 88, border: "2px" },
   };
   const s = styles[size];
 
@@ -108,7 +142,7 @@ const HexBadge = ({ config, size }: { config: BadgeConfig; size: "sm" | "md" | "
         background: config.bg,
         color: config.color,
         border: `${s.border} solid ${config.border}`,
-        borderRadius: size === "lg" ? "6px" : "4px",
+        borderRadius: "4px",
         clipPath: "polygon(8% 0%, 92% 0%, 100% 50%, 92% 100%, 8% 100%, 0% 50%)",
         backdropFilter: "blur(6px)",
         textShadow: config.color === "#fff" ? "0 1px 2px rgba(0,0,0,0.4)" : "none",
