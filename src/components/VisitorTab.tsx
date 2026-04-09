@@ -257,6 +257,7 @@ interface VisitorTabProps {
 }
 
 const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
+  const navigate = useNavigate();
   const [selectedParent, setSelectedParent] = useState("lethanhtôn");
   const [selectedChild, setSelectedChild] = useState("ltt-japanese");
   const [expandedAreas, setExpandedAreas] = useState<Record<string, boolean>>({ "lethanhtôn": true });
