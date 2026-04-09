@@ -106,7 +106,7 @@ const generateTimeSlots = (openTime?: string, closeTime?: string) => {
   return slots;
 };
 
-const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: ReservationModalProps) => {
+const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline = false }: ReservationModalProps) => {
   const { toast } = useToast();
   const { t } = useLanguage();
 
