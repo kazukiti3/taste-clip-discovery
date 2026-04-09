@@ -291,7 +291,7 @@ const ShopDetailPage = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
         {/* Badges */}
-        <ShopBadges shop={shop} size="md" className="absolute top-3 right-3 z-20 flex gap-1.5" />
+        <ShopBadges shop={shop} size="lg" className="absolute top-4 right-4 z-20 flex gap-2.5" />
 
         {!heroPlaying && heroVideo && (
           <button onClick={() => setHeroPlaying(true)}
