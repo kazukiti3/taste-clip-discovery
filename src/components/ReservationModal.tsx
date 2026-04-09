@@ -31,6 +31,7 @@ interface ReservationModalProps {
   shopId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  inline?: boolean;
 }
 
 const ANIMAL_ICONS = [
@@ -105,7 +106,7 @@ const generateTimeSlots = (openTime?: string, closeTime?: string) => {
   return slots;
 };
 
-const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: ReservationModalProps) => {
+const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline = false }: ReservationModalProps) => {
   const { toast } = useToast();
   const { t } = useLanguage();
 
@@ -321,11 +322,10 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
     setSelectedDate(next);
   };
 
-  return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-lg p-0 gap-0 rounded-2xl border-none overflow-hidden">
+  const content = (
+    <>
         {step === "map" && (
-          <div className="flex flex-col" style={{ maxHeight: "85vh" }}>
+          <div className="flex flex-col" style={{ maxHeight: inline ? undefined : "85vh" }}>
             {/* Header */}
             <div className="px-4 pt-4 pb-2">
               <h2 className="text-base font-black text-foreground">{restaurantName}</h2>
@@ -673,6 +673,17 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange }: Reserv
             <Button onClick={() => handleClose(false)} className="w-full rounded-xl h-12" variant="outline">{t("reservation.close")}</Button>
           </div>
         )}
+    </>
+  );
+
+  if (inline) {
+    return <div className="rounded-2xl border border-border overflow-hidden bg-background">{content}</div>;
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-lg p-0 gap-0 rounded-2xl border-none overflow-hidden">
+        {content}
       </DialogContent>
     </Dialog>
   );

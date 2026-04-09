@@ -197,14 +197,23 @@ const ShopDetailPage = () => {
 
   const [heroMuted, setHeroMuted] = useState(true);
   const [heroPlaying, setHeroPlaying] = useState(false);
-  const [activeTab, setActiveTab] = useState<"reservation" | "overview" | "menu" | "reviews">("overview");
+  const [activeTab, setActiveTab] = useState<"reservation" | "overview" | "menu" | "reviews">("reservation");
   const [reservationOpen, setReservationOpen] = useState(false);
   const [googleInfoOpen, setGoogleInfoOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [followerCount] = useState(() => Math.floor(Math.random() * 200) + 50);
+  const [isFollowing, setIsFollowing] = useState(() => {
+    if (!id) return false;
+    try { return JSON.parse(localStorage.getItem(`follow_${id}`) || "false"); } catch { return false; }
+  });
+  const [followerCount, setFollowerCount] = useState(() => {
+    if (!id) return 50;
+    try {
+      const stored = localStorage.getItem(`followers_${id}`);
+      return stored ? parseInt(stored) : Math.floor(Math.random() * 200) + 50;
+    } catch { return 50; }
+  });
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -233,8 +242,13 @@ const ShopDetailPage = () => {
   };
 
   const handleFollow = () => {
-    if (!user) { setAuthOpen(true); return; }
-    setIsFollowing(!isFollowing);
+    if (!id) return;
+    const newFollowing = !isFollowing;
+    setIsFollowing(newFollowing);
+    localStorage.setItem(`follow_${id}`, JSON.stringify(newFollowing));
+    const newCount = followerCount + (newFollowing ? 1 : -1);
+    setFollowerCount(newCount);
+    localStorage.setItem(`followers_${id}`, String(newCount));
   };
 
   const handleCheckIn = () => {
@@ -367,18 +381,12 @@ const ShopDetailPage = () => {
           {tabs.map(tab => (
             <button
               key={tab.key}
-              onClick={() => {
-                if (tab.key === "reservation") {
-                  setReservationOpen(true);
-                } else {
-                  setActiveTab(tab.key);
-                }
-              }}
+              onClick={() => setActiveTab(tab.key)}
               className={`flex-1 py-2 rounded-lg text-[11px] font-bold transition-all ${
-                activeTab === tab.key && tab.key !== "reservation"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : tab.key === "reservation"
-                  ? "bg-accent text-accent-foreground"
+                activeTab === tab.key
+                  ? tab.key === "reservation"
+                    ? "bg-accent text-accent-foreground shadow-sm"
+                    : "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -390,6 +398,18 @@ const ShopDetailPage = () => {
 
       {/* Tab content */}
       <div className="pt-3">
+        {activeTab === "reservation" && (
+          <div className="px-4 pb-4">
+            <ReservationModal
+              restaurantName={shop.name}
+              shopId={shop.id}
+              open={true}
+              onOpenChange={() => {}}
+              inline
+            />
+          </div>
+        )}
+
         {activeTab === "overview" && (
           <div className="px-4 space-y-3 pb-4">
             {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
@@ -501,7 +521,6 @@ const ShopDetailPage = () => {
       )}
 
       {/* Modals */}
-      <ReservationModal restaurantName={shop.name} shopId={shop.id} open={reservationOpen} onOpenChange={setReservationOpen} />
       <GoogleInfoModal open={googleInfoOpen} onOpenChange={setGoogleInfoOpen} shopName={shop.name} rating={rating} description={description} phone={phone} hours={hours} />
       <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
       <ShopEditModal open={editOpen} onOpenChange={setEditOpen} shopId={shop.id} shopName={shop.name} />
