@@ -398,6 +398,18 @@ const ShopDetailPage = () => {
 
       {/* Tab content */}
       <div className="pt-3">
+        {activeTab === "reservation" && (
+          <div className="px-4 pb-4">
+            <ReservationModal
+              restaurantName={shop.name}
+              shopId={shop.id}
+              open={true}
+              onOpenChange={() => {}}
+              inline
+            />
+          </div>
+        )}
+
         {activeTab === "overview" && (
           <div className="px-4 space-y-3 pb-4">
             {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
