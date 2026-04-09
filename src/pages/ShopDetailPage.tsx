@@ -1,0 +1,518 @@
+import { useState, useEffect, useRef, useMemo } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3 } from "lucide-react";
+import { useShops, ShopRow } from "@/hooks/useShops";
+import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
+import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
+import { useAuth } from "@/hooks/useAuth";
+import { useFavorites } from "@/hooks/useFavorites";
+import { useLikes } from "@/hooks/useLikes";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import ReservationModal from "@/components/ReservationModal";
+import GoogleInfoModal from "@/components/GoogleInfoModal";
+import AuthModal from "@/components/AuthModal";
+import ShopBadges from "@/components/ShopBadges";
+import ShopEditModal from "@/components/ShopEditModal";
+import BottomNav from "@/components/BottomNav";
+import { useLanguage } from "@/contexts/LanguageContext";
+
+// ---- local storage reviews tracking ----
+const MY_REVIEWS_KEY = "my_review_ids";
+const getMyReviewIds = (): string[] => {
+  try { return JSON.parse(localStorage.getItem(MY_REVIEWS_KEY) || "[]"); } catch { return []; }
+};
+const addMyReviewId = (id: string) => {
+  const ids = getMyReviewIds(); ids.push(id);
+  localStorage.setItem(MY_REVIEWS_KEY, JSON.stringify(ids));
+};
+const removeMyReviewId = (id: string) => {
+  const ids = getMyReviewIds().filter(i => i !== id);
+  localStorage.setItem(MY_REVIEWS_KEY, JSON.stringify(ids));
+};
+
+// ---- Ticker ----
+const tickerItems = [
+  "🎉 新規登録で500円OFFクーポン配布中！",
+  "🔥 本日限定キャンペーン実施中",
+  "🍽️ 週末ディナー予約で10%OFF",
+  "⭐ 口コミ投稿でポイント2倍！",
+  "🎊 フォロワー限定メニュー公開中",
+];
+
+const Ticker = () => (
+  <div className="overflow-hidden bg-primary/10 border-b border-primary/20">
+    <div className="animate-marquee whitespace-nowrap py-1.5 flex">
+      {[...tickerItems, ...tickerItems].map((item, i) => (
+        <span key={i} className="mx-8 text-xs font-bold text-primary">{item}</span>
+      ))}
+    </div>
+  </div>
+);
+
+// ---- Reviews Section ----
+const ReviewsSection = ({ shopId }: { shopId?: string }) => {
+  const { data: reviews, isLoading } = useReviews(shopId);
+  const addReview = useAddReview();
+  const deleteReview = useDeleteReview();
+  const [name, setName] = useState("");
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [addPhoto, setAddPhoto] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const myReviewIds = getMyReviewIds();
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
+
+  const handleSubmit = async () => {
+    if (!shopId || !comment.trim()) return;
+    setUploading(true);
+    let photoUrl: string | null = null;
+    if (addPhoto && photoFile) {
+      const ext = photoFile.name.split(".").pop() || "jpg";
+      const rand = Math.random().toString(36).slice(2, 8);
+      const filePath = `reviews/${shopId}/${Date.now()}-${rand}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from("shop-photos")
+        .upload(filePath, photoFile, { contentType: photoFile.type, upsert: false });
+      if (!uploadErr) {
+        const { data: urlData } = supabase.storage.from("shop-photos").getPublicUrl(filePath);
+        photoUrl = urlData.publicUrl;
+      }
+    }
+    addReview.mutate(
+      { shop_id: shopId, reviewer_name: name.trim() || "匿名", rating, comment: comment.trim(), photo_url: photoUrl },
+      {
+        onSuccess: (data: any) => {
+          if (data?.id) addMyReviewId(data.id);
+          setComment(""); setName(""); setRating(5); setShowForm(false);
+          setAddPhoto(false); setPhotoFile(null); setPhotoPreview(null);
+          setUploading(false);
+        },
+        onError: () => setUploading(false),
+      }
+    );
+  };
+
+  const handleDelete = (reviewId: string) => {
+    if (!shopId) return;
+    deleteReview.mutate({ id: reviewId, shop_id: shopId }, { onSuccess: () => removeMyReviewId(reviewId) });
+  };
+
+  return (
+    <div className="space-y-3 px-4 pb-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-black text-foreground">レビュー</h3>
+        <button onClick={() => setShowForm(!showForm)} className="text-xs font-bold text-primary hover:underline">
+          {showForm ? "キャンセル" : "レビューを書く"}
+        </button>
+      </div>
+      {showForm && (
+        <div className="space-y-2 p-3 rounded-xl bg-muted/50 border border-border">
+          <input value={name} onChange={e => setName(e.target.value)} placeholder="名前（任意）" maxLength={50}
+            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary" />
+          <div className="flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map(s => (
+              <button key={s} onClick={() => setRating(s)}>
+                <Star className={`w-5 h-5 transition-colors ${s <= rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"}`} />
+              </button>
+            ))}
+          </div>
+          <textarea value={comment} onChange={e => setComment(e.target.value)} placeholder="コメントを入力..." rows={3} maxLength={500}
+            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none" />
+          <div className="flex items-center justify-end gap-2">
+            <Checkbox id="add-photo-detail" checked={addPhoto} onCheckedChange={(c) => { setAddPhoto(!!c); if (!c) { setPhotoFile(null); setPhotoPreview(null); } }} />
+            <label htmlFor="add-photo-detail" className="text-xs text-muted-foreground cursor-pointer">写真を追加</label>
+          </div>
+          {addPhoto && (
+            <div className="space-y-2">
+              <button onClick={() => photoInputRef.current?.click()}
+                className="w-full py-2 rounded-lg border border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors">
+                <ImagePlus className="w-4 h-4 inline mr-1.5" />{photoFile ? photoFile.name : "写真を選択"}
+              </button>
+              <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoSelect} />
+              {photoPreview && <img src={photoPreview} alt="Preview" className="w-20 h-20 rounded-lg object-cover border border-border/50" />}
+            </div>
+          )}
+          <Button onClick={handleSubmit} disabled={!comment.trim() || addReview.isPending || uploading} className="w-full py-2 rounded-lg text-xs font-bold" size="sm">
+            <Send className="w-3.5 h-3.5 mr-1.5" />{uploading ? "アップロード中..." : addReview.isPending ? "送信中..." : "投稿する"}
+          </Button>
+        </div>
+      )}
+      {isLoading ? (
+        <div className="flex justify-center py-4"><div className="animate-spin w-5 h-5 border-2 border-primary border-t-transparent rounded-full" /></div>
+      ) : reviews && reviews.length > 0 ? (
+        <div className="space-y-2">
+          {reviews.map(review => (
+            <div key={review.id} className="p-3 rounded-xl bg-muted/30 border border-border/50">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[11px] font-bold text-foreground">{review.reviewer_name}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[9px] text-muted-foreground">{new Date(review.created_at).toLocaleDateString("ja-JP")}</span>
+                  {myReviewIds.includes(review.id) && (
+                    <button onClick={() => handleDelete(review.id)} className="text-destructive hover:text-destructive/80 transition-colors" title="削除">
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-0.5 mb-1.5">
+                {[1, 2, 3, 4, 5].map(s => (
+                  <Star key={s} className={`w-3 h-3 ${s <= review.rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} />
+                ))}
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">{review.comment}</p>
+              {review.photo_url && <img src={review.photo_url} alt="Review photo" className="mt-2 w-20 h-20 rounded-lg object-cover border border-border/30" />}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground text-center py-4">まだレビューがありません</p>
+      )}
+    </div>
+  );
+};
+
+// ---- Main Page ----
+const ShopDetailPage = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { t } = useLanguage();
+  const { data: shops, isLoading } = useShops();
+  const { user } = useAuth();
+  const { isFavorited, toggleFavorite } = useFavorites(user?.id);
+  const { data: reviews } = useReviews(id);
+
+  const shop = shops?.find(s => s.id === id);
+
+  const [heroMuted, setHeroMuted] = useState(true);
+  const [heroPlaying, setHeroPlaying] = useState(false);
+  const [activeTab, setActiveTab] = useState<"reservation" | "overview" | "menu" | "reviews">("overview");
+  const [reservationOpen, setReservationOpen] = useState(false);
+  const [googleInfoOpen, setGoogleInfoOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followerCount] = useState(() => Math.floor(Math.random() * 200) + 50);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const { data: shopPhotos } = useShopPhotos(id);
+  const addPhoto = useAddShopPhoto();
+
+  const heroVideo = shop?.video_url || "";
+  const rating = Number(shop?.rating) || 4.0;
+  const reviewCount = reviews?.length || 0;
+  const avgPrice = shop?.price_display || "";
+  const description = shop?.description || "";
+  const hours = shop?.open_time && shop?.close_time
+    ? `${shop.open_time}〜${shop.close_time}${shop.last_order_time ? `（L.O. ${shop.last_order_time}）` : ""}`
+    : "";
+  const phone = shop?.phone || "";
+  const seats = shop?.total_seats || 0;
+  const categories: string[] = (shop?.categories as string[]) || [];
+  const heroImage = shop?.image_url || "/placeholder.svg";
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !id) return;
+    setUploading(true);
+    try { await addPhoto.mutateAsync({ shopId: id, file }); } catch { }
+    finally { setUploading(false); if (fileInputRef.current) fileInputRef.current.value = ""; }
+  };
+
+  const handleFollow = () => {
+    if (!user) { setAuthOpen(true); return; }
+    setIsFollowing(!isFollowing);
+  };
+
+  const handleCheckIn = () => {
+    if (!user) { setAuthOpen(true); return; }
+    // Simple check-in feedback
+    alert("チェックインしました！🎉");
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin w-8 h-8 border-3 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (!shop) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background gap-4">
+        <p className="text-muted-foreground">店舗が見つかりません</p>
+        <Button onClick={() => navigate("/")} variant="outline">ホームに戻る</Button>
+      </div>
+    );
+  }
+
+  const tabs = [
+    { key: "reservation" as const, label: "今すぐ予約" },
+    { key: "overview" as const, label: t("detail.overview") },
+    { key: "menu" as const, label: t("detail.menu") },
+    { key: "reviews" as const, label: t("detail.reviews") },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background pb-20">
+      {/* Ticker */}
+      <Ticker />
+
+      {/* Back button */}
+      <button
+        onClick={() => navigate(-1)}
+        className="fixed top-10 left-3 z-50 w-9 h-9 rounded-full flex items-center justify-center"
+        style={{ background: "hsla(0,0%,0%,0.5)", backdropFilter: "blur(8px)" }}
+      >
+        <ArrowLeft className="w-5 h-5 text-white" />
+      </button>
+
+      {/* Hero video/image */}
+      <div className="relative w-full aspect-video bg-black overflow-hidden">
+        {(heroPlaying || heroVideo) && heroVideo ? (
+          <video src={heroVideo} autoPlay loop muted={heroMuted} playsInline className="w-full h-full object-cover" />
+        ) : (
+          <img src={heroImage} alt={shop.name} className="w-full h-full object-cover" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+
+        {/* Badges */}
+        <ShopBadges shop={shop} size="md" className="absolute top-3 right-3 z-20 flex gap-1.5" />
+
+        {!heroPlaying && heroVideo && (
+          <button onClick={() => setHeroPlaying(true)}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/30 transition-all">
+            <Play className="w-6 h-6 text-white fill-white" />
+          </button>
+        )}
+        {heroPlaying && (
+          <button onClick={() => setHeroMuted(!heroMuted)}
+            className="absolute top-3 left-14 w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center">
+            {heroMuted ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-white" />}
+          </button>
+        )}
+
+        {/* Bottom info on hero */}
+        <div className="absolute bottom-0 left-0 right-0 p-4">
+          <div className="flex items-center gap-2 mb-1">
+            {categories.map(cat => (
+              <span key={cat} className="px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[10px] font-medium">{cat}</span>
+            ))}
+          </div>
+          <h1 className="text-2xl font-black text-white">{shop.name}</h1>
+          <div className="flex items-center gap-2 text-white/80 text-xs mt-1">
+            <MapPin className="w-3 h-3" /><span>{shop.area}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Instagram-style stats: Followers & Reviews circles + Follow & Check-In buttons */}
+      <div className="px-4 py-3 flex items-center gap-3 border-b border-border">
+        {/* Circles */}
+        <div className="flex items-center gap-4 flex-1">
+          <div className="flex flex-col items-center cursor-default">
+            <div className="w-12 h-12 rounded-full bg-muted border-2 border-primary/30 flex items-center justify-center">
+              <Users className="w-5 h-5 text-primary" />
+            </div>
+            <span className="text-[11px] font-black text-foreground mt-1">{followerCount}</span>
+            <span className="text-[9px] text-muted-foreground">Followers</span>
+          </div>
+          <div className="flex flex-col items-center cursor-default">
+            <div className="w-12 h-12 rounded-full bg-muted border-2 border-yellow-400/30 flex items-center justify-center">
+              <Star className="w-5 h-5 text-yellow-500 fill-yellow-400" />
+            </div>
+            <span className="text-[11px] font-black text-foreground mt-1">{rating} ({reviewCount})</span>
+            <span className="text-[9px] text-muted-foreground">Reviews</span>
+          </div>
+        </div>
+
+        {/* Buttons */}
+        <div className="flex gap-2">
+          <Button
+            onClick={handleFollow}
+            size="sm"
+            className={`rounded-full text-xs font-bold px-4 h-9 ${isFollowing ? "bg-muted text-foreground hover:bg-muted/80" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
+          >
+            {isFollowing ? "Following" : "Follow"}
+          </Button>
+          <Button
+            onClick={handleCheckIn}
+            size="sm"
+            variant="outline"
+            className="rounded-full text-xs font-bold px-4 h-9"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+            Check-In
+          </Button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="px-4 pt-3 sticky top-0 bg-background z-30">
+        <div className="flex rounded-xl bg-muted/50 border border-border p-1">
+          {tabs.map(tab => (
+            <button
+              key={tab.key}
+              onClick={() => {
+                if (tab.key === "reservation") {
+                  setReservationOpen(true);
+                } else {
+                  setActiveTab(tab.key);
+                }
+              }}
+              className={`flex-1 py-2 rounded-lg text-[11px] font-bold transition-all ${
+                activeTab === tab.key && tab.key !== "reservation"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : tab.key === "reservation"
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Tab content */}
+      <div className="pt-3">
+        {activeTab === "overview" && (
+          <div className="px-4 space-y-3 pb-4">
+            {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
+            <div className="grid grid-cols-3 gap-2">
+              <div className="bg-muted/50 rounded-lg p-3">
+                <Clock className="w-4 h-4 mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">{t("detail.hours")}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{hours || "—"}</p>
+              </div>
+              <div className="bg-muted/50 rounded-lg p-3">
+                <Star className="w-4 h-4 mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
+              </div>
+              <div className="bg-muted/50 rounded-lg p-3">
+                <Users className="w-4 h-4 mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}{t("generic.seat")}</p>
+              </div>
+            </div>
+
+            <button onClick={() => setGoogleInfoOpen(true)}
+              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary">
+              <ExternalLink className="w-4 h-4" />Googleで詳細を見る
+            </button>
+
+            {/* Photos */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-black text-foreground">写真</h3>
+                <button onClick={() => fileInputRef.current?.click()} disabled={uploading}
+                  className="flex items-center gap-1.5 text-xs font-bold text-primary hover:underline disabled:opacity-50">
+                  <ImagePlus className="w-3.5 h-3.5" />{uploading ? "アップロード中..." : "写真を追加"}
+                </button>
+                <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
+              </div>
+              {shopPhotos && shopPhotos.length > 0 ? (
+                <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                  {shopPhotos.map(photo => (
+                    <img key={photo.id} src={photo.image_url} alt="User photo"
+                      className="w-24 h-24 rounded-lg object-cover shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
+                      onClick={() => setLightboxUrl(photo.image_url)} />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground text-center py-3">まだ写真がありません</p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "menu" && (
+          <div className="px-4 space-y-3 pb-4">
+            <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
+              <div className="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 shadow-md bg-black">
+                <img src={heroImage} alt={shop.name} className="w-full h-full object-cover" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">人気メニューの価格帯</p>
+                <p className="text-2xl font-black text-foreground">{avgPrice || "—"}</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-sm font-black text-foreground">🏆 人気メニューランキング</h3>
+              {[
+                { rank: 1, name: "おすすめ盛り合わせ", price: "¥1,200" },
+                { rank: 2, name: "本日の特選", price: "¥980" },
+                { rank: 3, name: "シェフのおすすめ", price: "¥1,500" },
+              ].map(item => (
+                <div key={item.rank} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 border border-border/50">
+                  <span className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0"
+                    style={{
+                      background: item.rank === 1 ? "linear-gradient(135deg, hsl(43, 96%, 56%), hsl(30, 100%, 50%))"
+                        : item.rank === 2 ? "linear-gradient(135deg, hsl(0, 0%, 75%), hsl(0, 0%, 63%))"
+                        : "linear-gradient(135deg, hsl(25, 57%, 50%), hsl(15, 50%, 35%))",
+                    }}>
+                    {item.rank}
+                  </span>
+                  <div className="flex-1"><p className="text-xs font-bold text-foreground">{item.name}</p></div>
+                  <span className="text-xs font-bold text-primary">{item.price}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "reviews" && <ReviewsSection shopId={id} />}
+      </div>
+
+      {/* Floating Edit button */}
+      <button
+        onClick={() => setEditOpen(true)}
+        className="fixed bottom-20 right-4 z-50 flex items-center gap-1.5 px-4 py-2.5 rounded-full shadow-lg transition-all hover:scale-105"
+        style={{
+          background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)))",
+          color: "hsl(var(--primary-foreground))",
+          boxShadow: "0 4px 15px hsla(var(--primary), 0.4)",
+        }}
+      >
+        <Edit3 className="w-4 h-4" />
+        <span className="text-xs font-black">今すぐ編集</span>
+      </button>
+
+      {/* Lightbox */}
+      {lightboxUrl && (
+        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center" onClick={() => setLightboxUrl(null)}>
+          <img src={lightboxUrl} alt="Photo" className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg" />
+        </div>
+      )}
+
+      {/* Modals */}
+      <ReservationModal restaurantName={shop.name} shopId={shop.id} open={reservationOpen} onOpenChange={setReservationOpen} />
+      <GoogleInfoModal open={googleInfoOpen} onOpenChange={setGoogleInfoOpen} shopName={shop.name} rating={rating} description={description} phone={phone} hours={hours} />
+      <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
+      <ShopEditModal open={editOpen} onOpenChange={setEditOpen} shopId={shop.id} shopName={shop.name} />
+
+      <BottomNav activeTab="home" onTabChange={(tab) => {
+        if (tab === "home") navigate("/");
+        else if (tab === "genre") navigate("/?tab=genre");
+        else if (tab === "mypage") navigate("/?tab=mypage");
+      }} />
+    </div>
+  );
+};
+
+export default ShopDetailPage;
