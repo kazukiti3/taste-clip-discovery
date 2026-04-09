@@ -283,8 +283,8 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const { data: shops, isLoading } = useShops();
 
   // Convert DB shops to Restaurant objects grouped by sub_area
-  const { shopsBySubArea, allShops, rankingGroups } = useMemo(() => {
-    if (!shops || shops.length === 0) return { shopsBySubArea: {}, allShops: [], rankingGroups: {} };
+  const { shopsBySubArea, allShops, rankingGroups, shopMap } = useMemo(() => {
+    if (!shops || shops.length === 0) return { shopsBySubArea: {}, allShops: [], rankingGroups: {}, shopMap: new Map<string, ShopRow>() };
 
     const bySubArea: Record<string, Restaurant[]> = {};
     const all: Restaurant[] = [];
@@ -303,6 +303,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       shopsBySubArea: bySubArea,
       allShops: all,
       rankingGroups: buildRankingGroups(bySubArea, all, sMap),
+      shopMap: sMap,
     };
   }, [shops]);
 
