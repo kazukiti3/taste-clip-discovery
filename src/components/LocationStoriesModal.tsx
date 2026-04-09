@@ -21,6 +21,7 @@ interface StorySlide {
   description: string;
   rating: number;
   price: string;
+  shopData: ShopRow;
 }
 
 const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, onRestaurantClick, shops, selectedArea }: LocationStoriesModalProps) => {
@@ -70,6 +71,7 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
       description: s.description || "",
       rating: Number(s.rating) || 4.0,
       price: s.price_display || "",
+      shopData: s,
     }));
   })();
 
@@ -231,6 +233,11 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
               </div>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+
+            {/* Shop badges */}
+            <div className="absolute top-16 right-4 z-20">
+              <ShopBadges shop={current.shopData} size="md" />
+            </div>
 
             {/* Tap zones */}
             <button onClick={goPrev} className="absolute left-0 top-0 w-1/3 h-full z-10" aria-label="Previous" />
