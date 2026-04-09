@@ -31,6 +31,7 @@ interface ReservationModalProps {
   shopId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  inline?: boolean;
 }
 
 const ANIMAL_ICONS = [
