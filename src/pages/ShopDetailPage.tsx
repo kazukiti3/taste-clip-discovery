@@ -521,7 +521,6 @@ const ShopDetailPage = () => {
       )}
 
       {/* Modals */}
-      <ReservationModal restaurantName={shop.name} shopId={shop.id} open={reservationOpen} onOpenChange={setReservationOpen} />
       <GoogleInfoModal open={googleInfoOpen} onOpenChange={setGoogleInfoOpen} shopName={shop.name} rating={rating} description={description} phone={phone} hours={hours} />
       <AuthModal open={authOpen} onOpenChange={setAuthOpen} />
       <ShopEditModal open={editOpen} onOpenChange={setEditOpen} shopId={shop.id} shopName={shop.name} />
