@@ -381,18 +381,12 @@ const ShopDetailPage = () => {
           {tabs.map(tab => (
             <button
               key={tab.key}
-              onClick={() => {
-                if (tab.key === "reservation") {
-                  setReservationOpen(true);
-                } else {
-                  setActiveTab(tab.key);
-                }
-              }}
+              onClick={() => setActiveTab(tab.key)}
               className={`flex-1 py-2 rounded-lg text-[11px] font-bold transition-all ${
-                activeTab === tab.key && tab.key !== "reservation"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : tab.key === "reservation"
-                  ? "bg-accent text-accent-foreground"
+                activeTab === tab.key
+                  ? tab.key === "reservation"
+                    ? "bg-accent text-accent-foreground shadow-sm"
+                    : "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
