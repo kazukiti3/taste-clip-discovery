@@ -322,11 +322,10 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
     setSelectedDate(next);
   };
 
-  return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-lg p-0 gap-0 rounded-2xl border-none overflow-hidden">
+  const content = (
+    <>
         {step === "map" && (
-          <div className="flex flex-col" style={{ maxHeight: "85vh" }}>
+          <div className="flex flex-col" style={{ maxHeight: inline ? undefined : "85vh" }}>
             {/* Header */}
             <div className="px-4 pt-4 pb-2">
               <h2 className="text-base font-black text-foreground">{restaurantName}</h2>
