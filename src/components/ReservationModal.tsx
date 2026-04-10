@@ -130,10 +130,10 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
   const [totalSeats, setTotalSeats] = useState<number>(20);
   const [reservationDuration, setReservationDuration] = useState<number>(120);
 
-  // Current JST minutes for LIVE mode
+  // Current VN minutes for LIVE mode
   const [liveMinutes, setLiveMinutes] = useState(() => {
     const now = new Date();
-    const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+    const jst = new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
     return jst.getHours() * 60 + jst.getMinutes();
   });
 
@@ -142,7 +142,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
     if (!isLiveMode) return;
     const iv = setInterval(() => {
       const now = new Date();
-      const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+      const jst = new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
       setLiveMinutes(jst.getHours() * 60 + jst.getMinutes());
     }, 15000);
     return () => clearInterval(iv);
@@ -182,7 +182,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
         const openMin = shopRes.data.open_time ? timeToMinutes(shopRes.data.open_time) : null;
         const closeMin = shopRes.data.close_time ? timeToMinutes(shopRes.data.close_time) : null;
         const now = new Date();
-        const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+        const jst = new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
         const currentMin = jst.getHours() * 60 + jst.getMinutes();
         if (openMin !== null && closeMin !== null && currentMin >= openMin && currentMin < closeMin) {
           setIsLiveMode(true);

@@ -203,7 +203,7 @@ const ShopDetailPage = () => {
         .from("shop_edit_submissions")
         .select("budget_min, spoken_languages, has_credit_card, seat_count, selected_categories")
         .eq("shop_id", id!)
-        .eq("status", "pending");
+        ;
       return data || [];
     },
   });
@@ -259,8 +259,8 @@ const ShopDetailPage = () => {
   const addPhoto = useAddShopPhoto();
 
   const heroVideo = shop?.video_url || "";
-  const rating = Number(shop?.rating) || 4.0;
   const reviewCount = reviews?.length || 0;
+  const rating = reviewCount > 0 ? Number((reviews!.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)) : 3.0;
   const avgPrice = shop?.price_display || "";
   const description = shop?.description || "";
   const hours = shop?.open_time && shop?.close_time
@@ -348,16 +348,6 @@ const ShopDetailPage = () => {
         <ArrowLeft className="w-5 h-5 text-white" />
       </button>
 
-      {/* User-submitted photos strip above hero */}
-      {shopPhotos && shopPhotos.length > 0 && (
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-2 py-2 bg-muted/30">
-          {shopPhotos.slice(0, 8).map(photo => (
-            <img key={photo.id} src={photo.image_url} alt="User photo"
-              className="w-16 h-16 rounded-lg object-cover shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
-              onClick={() => setLightboxUrl(photo.image_url)} />
-          ))}
-        </div>
-      )}
 
       {/* Hero video/image */}
       <div className="relative w-full aspect-video bg-black overflow-hidden">
@@ -397,6 +387,37 @@ const ShopDetailPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Instagram-style story circles by date */}
+      {shopPhotos && shopPhotos.length > 0 && (() => {
+        const grouped = shopPhotos.reduce((acc, photo) => {
+          const d = new Date(photo.created_at);
+          const key = `${d.getMonth() + 1}/${d.getDate()}`;
+          if (!acc[key]) acc[key] = [];
+          acc[key].push(photo);
+          return acc;
+        }, {} as Record<string, typeof shopPhotos>);
+        const dateKeys = Object.keys(grouped).slice(0, 10);
+        return (
+          <div className="flex gap-3 overflow-x-auto no-scrollbar px-4 py-3 border-b border-border">
+            {dateKeys.map(dateKey => {
+              const photos = grouped[dateKey];
+              const thumb = photos[0].image_url;
+              const d = new Date(photos[0].created_at);
+              const label = `${d.getFullYear().toString().slice(2)}年${d.getMonth()+1}月${d.getDate()}日`;
+              return (
+                <button key={dateKey} className="flex flex-col items-center gap-1 shrink-0" onClick={() => setLightboxUrl(thumb)}>
+                  <div className="w-16 h-16 rounded-full p-[2px]" style={{ background: "linear-gradient(135deg, hsl(340,80%,55%), hsl(30,100%,55%), hsl(50,100%,50%))" }}>
+                    <img src={thumb} alt={dateKey} className="w-full h-full rounded-full object-cover border-2 border-background" />
+                  </div>
+                  <span className="text-[9px] text-muted-foreground font-medium whitespace-nowrap">{label}</span>
+                  {photos.length > 1 && <span className="text-[8px] text-primary font-bold">+{photos.length - 1}</span>}
+                </button>
+              );
+            })}
+          </div>
+        );
+      })()}
 
       {/* Instagram-style stats: Followers & Reviews circles + Follow & Check-In buttons */}
       <div className="px-4 py-3 flex items-center gap-3 border-b border-border">

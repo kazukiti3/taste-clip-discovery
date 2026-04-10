@@ -25,14 +25,14 @@ import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
 
 const DAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
 
-const getJSTDate = () => {
+const getVNDate = () => {
   const now = new Date();
-  return new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+  return new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
 };
 
-const getJSTMinutes = () => {
-  const jst = getJSTDate();
-  return jst.getHours() * 60 + jst.getMinutes();
+const getVNMinutes = () => {
+  const vn = getVNDate();
+  return vn.getHours() * 60 + vn.getMinutes();
 };
 
 const timeToMinutes = (t: string) => {
@@ -47,7 +47,7 @@ const formatTime = (mins: number) => {
 };
 
 const nowTimeString = () => {
-  const n = getJSTDate();
+  const n = getVNDate();
   return `${n.getHours().toString().padStart(2, "0")}:${n.getMinutes().toString().padStart(2, "0")}`;
 };
 
@@ -160,7 +160,7 @@ const AdminDashboard = () => {
   const [seats, setSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [selectedTime, setSelectedTime] = useState<number>(() => {
-    const cur = getJSTMinutes();
+    const cur = getVNMinutes();
     const snapped = Math.round(cur / 30) * 30;
     return Math.max(11 * 60, Math.min(23 * 60, snapped));
   });
@@ -170,7 +170,7 @@ const AdminDashboard = () => {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [walkInSize, setWalkInSize] = useState(1);
   const [isInserting, setIsInserting] = useState(false);
-  const [liveMinutes, setLiveMinutes] = useState(getJSTMinutes);
+  const [liveMinutes, setLiveMinutes] = useState(getVNMinutes);
   const [activeTab, setActiveTab] = useState<"seats" | "capture" | "submissions" | "hours" | "history">("seats");
   const [cameraSubTab, setCameraSubTab] = useState<"camera" | "devices" | "gallery">("camera");
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
@@ -182,9 +182,9 @@ const AdminDashboard = () => {
   const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
 
   // Date switching
-  const [selectedDate, setSelectedDate] = useState<Date>(() => getJSTDate());
+  const [selectedDate, setSelectedDate] = useState<Date>(() => getVNDate());
   const selectedDateStr = dateToStr(selectedDate);
-  const isToday = selectedDateStr === dateToStr(getJSTDate());
+  const isToday = selectedDateStr === dateToStr(getVNDate());
 
   // Business hours modal
   const [showHoursModal, setShowHoursModal] = useState(false);
@@ -210,7 +210,7 @@ const AdminDashboard = () => {
   const [walkInDuration, setWalkInDuration] = useState<number>(120);
   const [floorMapActiveType, setFloorMapActiveType] = useState<string>("");
   const [historyTab, setHistoryTab] = useState<"timetable" | "layout">("timetable");
-  const [historyDate, setHistoryDate] = useState<Date>(() => getJSTDate());
+  const [historyDate, setHistoryDate] = useState<Date>(() => getVNDate());
   const [historyReservations, setHistoryReservations] = useState<Reservation[]>([]);
   const [historyActiveType, setHistoryActiveType] = useState<string>("__all__");
 
@@ -225,7 +225,7 @@ const AdminDashboard = () => {
 
   // Live clock
   useEffect(() => {
-    const iv = setInterval(() => setLiveMinutes(getJSTMinutes()), 15000);
+    const iv = setInterval(() => setLiveMinutes(getVNMinutes()), 15000);
     return () => clearInterval(iv);
   }, []);
 
@@ -272,7 +272,7 @@ const AdminDashboard = () => {
     const { data } = await supabase.from("reservations").select("*")
       .eq("shop_id", shopId).eq("reservation_date", selectedDateStr).order("start_time");
     if (data) setReservations(data as Reservation[]);
-    setLiveMinutes(getJSTMinutes());
+    setLiveMinutes(getVNMinutes());
     setLastSynced(nowTimeString());
   }, [shopId, selectedDateStr]);
 
@@ -1743,7 +1743,7 @@ const AdminDashboard = () => {
             </button>
 
             <button
-              onClick={() => { setIsNowMode(true); setLiveMinutes(getJSTMinutes()); setSelectedDate(getJSTDate()); }}
+              onClick={() => { setIsNowMode(true); setLiveMinutes(getVNMinutes()); setSelectedDate(getVNDate()); }}
               className={`
                 relative flex-1 px-5 py-3 rounded-xl text-sm font-black transition-all
                 ${isNowMode && isToday
