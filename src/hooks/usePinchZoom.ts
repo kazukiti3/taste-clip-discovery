@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback } from "react";
 
 interface PinchZoomState {
   scale: number;
@@ -29,6 +29,7 @@ export const usePinchZoom = ({
   const panStartTranslate = useRef({ x: 0, y: 0 });
   const isPanning = useRef(false);
   const isPinching = useRef(false);
+  const lastTap = useRef(0);
 
   const clampTranslate = useCallback(
     (tx: number, ty: number, scale: number) => {
@@ -97,7 +98,27 @@ export const usePinchZoom = ({
     isPanning.current = false;
   }, []);
 
-  // Wheel zoom for desktop
+  const handleDoubleTap = useCallback(() => {
+    setState(prev => {
+      if (prev.scale > 1.1) {
+        return { scale: 1, translateX: 0, translateY: 0 };
+      }
+      return { scale: 2.5, translateX: 0, translateY: 0 };
+    });
+  }, []);
+
+  const checkDoubleTap = useCallback((e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return false;
+    const now = Date.now();
+    const delta = now - lastTap.current;
+    lastTap.current = now;
+    if (delta < 300 && delta > 0) {
+      handleDoubleTap();
+      return true;
+    }
+    return false;
+  }, [handleDoubleTap]);
+
   const onWheel = useCallback(
     (e: React.WheelEvent) => {
       e.preventDefault();
@@ -126,6 +147,8 @@ export const usePinchZoom = ({
     onTouchEnd,
     onWheel,
     resetZoom,
+    checkDoubleTap,
+    handleDoubleTap,
     transformStyle: {
       transform: `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`,
       transformOrigin: "center center",
