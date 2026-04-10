@@ -259,8 +259,8 @@ const ShopDetailPage = () => {
   const addPhoto = useAddShopPhoto();
 
   const heroVideo = shop?.video_url || "";
-  const rating = reviewCount > 0 ? (reviews!.reduce((sum, r) => sum + r.rating, 0) / reviewCount) : 3.0;
   const reviewCount = reviews?.length || 0;
+  const rating = reviewCount > 0 ? Number((reviews!.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)) : 3.0;
   const avgPrice = shop?.price_display || "";
   const description = shop?.description || "";
   const hours = shop?.open_time && shop?.close_time
