@@ -229,7 +229,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
 
     // Normal time-based mode
     const selected = timeToMinutes(selectedTime);
-    const selectedEnd = selected + 120;
+    const selectedEnd = selected + reservationDuration;
 
     const matching = reservations.filter(r =>
       r.seat_id === seatId && r.status !== "cancelled" && r.status !== "completed"
@@ -278,7 +278,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
 
     setIsSubmitting(true);
     const animal = ANIMAL_ICONS[assignedAnimal];
-    const endTime = computeEndTime(selectedTime);
+    const endTime = computeEndTime(selectedTime, reservationDuration);
     const finalPartySize = partySize || selectedSeat?.capacity || 1;
 
     try {
@@ -474,7 +474,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                     <Radio className="w-3 h-3" /> {t("reservation.liveStatus")}
                   </p>
                 ) : (
-                  <p className="text-[9px] text-muted-foreground">🕐 {t("reservation.timeRule")}（{selectedTime} 〜 {computeEndTime(selectedTime)}）</p>
+                  <p className="text-[9px] text-muted-foreground">🕐 {t("reservation.timeRule")}（{selectedTime} 〜 {computeEndTime(selectedTime, reservationDuration)}）</p>
                 )}
               </div>
 
