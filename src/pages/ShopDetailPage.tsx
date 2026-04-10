@@ -421,6 +421,13 @@ const ShopDetailPage = () => {
 
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const heroTouchStartX = useRef<number | null>(null);
+  const heroAutoTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Swipe-back state for this page
+  const [swipeDx, setSwipeDx] = useState(0);
+  const swipeStartX = useRef<number | null>(null);
+  const swipeStartY = useRef<number | null>(null);
 
   const { data: shopPhotos } = useShopPhotos(id);
   const addPhoto = useAddShopPhoto();
@@ -452,14 +459,55 @@ const ShopDetailPage = () => {
     return items;
   }, [heroVideo, heroImage, shopPhotos]);
 
-  // Auto-rotate hero every 3 seconds
-  useEffect(() => {
+  // Auto-rotate hero every 3 seconds (pause on manual swipe)
+  const resetHeroTimer = useCallback(() => {
+    if (heroAutoTimer.current) clearInterval(heroAutoTimer.current);
     if (heroMedia.length <= 1) return;
-    const timer = setInterval(() => {
+    heroAutoTimer.current = setInterval(() => {
       setHeroSlideIndex(prev => (prev + 1) % heroMedia.length);
     }, 3000);
-    return () => clearInterval(timer);
   }, [heroMedia.length]);
+
+  useEffect(() => {
+    resetHeroTimer();
+    return () => { if (heroAutoTimer.current) clearInterval(heroAutoTimer.current); };
+  }, [resetHeroTimer]);
+
+  // Hero swipe handlers
+  const onHeroTouchStart = useCallback((e: React.TouchEvent) => {
+    heroTouchStartX.current = e.touches[0].clientX;
+  }, []);
+  const onHeroTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (heroTouchStartX.current === null) return;
+    const dx = e.changedTouches[0].clientX - heroTouchStartX.current;
+    heroTouchStartX.current = null;
+    if (Math.abs(dx) < 50) return;
+    if (dx < -50) setHeroSlideIndex(prev => (prev + 1) % heroMedia.length);
+    else if (dx > 50) setHeroSlideIndex(prev => (prev - 1 + heroMedia.length) % heroMedia.length);
+    resetHeroTimer();
+  }, [heroMedia.length, resetHeroTimer]);
+
+  // Page-level swipe-back (from left edge)
+  const onPageTouchStart = useCallback((e: React.TouchEvent) => {
+    if (e.touches[0].clientX > 40) return;
+    swipeStartX.current = e.touches[0].clientX;
+    swipeStartY.current = e.touches[0].clientY;
+    setSwipeDx(0);
+  }, []);
+  const onPageTouchMove = useCallback((e: React.TouchEvent) => {
+    if (swipeStartX.current === null || swipeStartY.current === null) return;
+    const dx = e.touches[0].clientX - swipeStartX.current;
+    const dy = Math.abs(e.touches[0].clientY - swipeStartY.current);
+    if (dx > 10 && dy < 80) setSwipeDx(dx);
+    else if (dy > 80) { swipeStartX.current = null; setSwipeDx(0); }
+  }, []);
+  const onPageTouchEnd = useCallback(() => {
+    if (swipeStartX.current === null) return;
+    if (swipeDx > 80) navigate(-1);
+    swipeStartX.current = null;
+    swipeStartY.current = null;
+    setSwipeDx(0);
+  }, [swipeDx, navigate]);
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -542,7 +590,18 @@ const ShopDetailPage = () => {
   const currentSlide = heroMedia[heroSlideIndex % heroMedia.length];
 
   return (
-    <div className="min-h-screen bg-background pb-20 relative">
+    <div className="min-h-screen bg-background pb-20 relative" onTouchStart={onPageTouchStart} onTouchMove={onPageTouchMove} onTouchEnd={onPageTouchEnd}>
+      {/* Swipe back indicator */}
+      {swipeDx > 20 && (
+        <div
+          className="fixed left-0 top-1/2 -translate-y-1/2 z-[60] flex items-center justify-center transition-all pointer-events-none"
+          style={{ opacity: Math.min(1, swipeDx / 100), transform: `translateX(${Math.min(swipeDx * 0.3, 30)}px) translateY(-50%)` }}
+        >
+          <div className="w-10 h-10 rounded-full bg-primary/80 backdrop-blur-sm flex items-center justify-center shadow-lg">
+            <ArrowLeft className="w-5 h-5 text-primary-foreground" />
+          </div>
+        </div>
+      )}
       {/* Ticker */}
       <Ticker />
 
@@ -556,7 +615,7 @@ const ShopDetailPage = () => {
       </button>
 
       {/* Hero carousel with max 5 items, auto-rotating every 3s */}
-      <div className="relative w-full aspect-video bg-black overflow-hidden">
+      <div className="relative w-full aspect-video bg-black overflow-hidden" onTouchStart={onHeroTouchStart} onTouchEnd={onHeroTouchEnd}>
         {currentSlide?.type === "video" ? (
           <video src={currentSlide.url} autoPlay loop muted={heroMuted} playsInline className="w-full h-full object-cover" />
         ) : (
@@ -701,8 +760,13 @@ const ShopDetailPage = () => {
                 </button>
                 <Clock className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.avgBudget || avgPrice || "—"}</p>
-                {aggregatedData.avgBudget && <p className="text-[8px] text-muted-foreground mt-0.5">ユーザー報告</p>}
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
+                {aggregatedData.avgBudget && (
+                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
+                    <p className="text-[8px] text-primary font-bold">提案されています</p>
+                    <p className="text-[10px] text-foreground font-medium mt-0.5">{aggregatedData.avgBudget}</p>
+                  </div>
+                )}
               </div>
               <div className="bg-muted/50 rounded-lg p-3 relative">
                 <button onClick={() => setSettingsField("seats")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
@@ -710,7 +774,13 @@ const ShopDetailPage = () => {
                 </button>
                 <Users className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.reportedSeats || seats}{t("generic.seat")}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}{t("generic.seat")}</p>
+                {aggregatedData.reportedSeats && (
+                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
+                    <p className="text-[8px] text-primary font-bold">提案されています</p>
+                    <p className="text-[10px] text-foreground font-medium mt-0.5">{aggregatedData.reportedSeats}席</p>
+                  </div>
+                )}
               </div>
               <div className="bg-muted/50 rounded-lg p-3">
                 <Clock className="w-4 h-4 mb-1 text-primary" />
@@ -726,9 +796,13 @@ const ShopDetailPage = () => {
                 </button>
                 <Globe className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">言語</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
-                  {aggregatedData.hasEnglish ? "◎ 英語対応" : "ー"}
-                </p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">ー</p>
+                {aggregatedData.hasEnglish && (
+                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
+                    <p className="text-[8px] text-primary font-bold">提案されています</p>
+                    <p className="text-[10px] text-foreground font-medium mt-0.5">◎ 英語対応</p>
+                  </div>
+                )}
               </div>
               <div className="bg-muted/50 rounded-lg p-3 relative">
                 <button onClick={() => setSettingsField("payment")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
@@ -736,9 +810,13 @@ const ShopDetailPage = () => {
                 </button>
                 <CreditCard className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">決済</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
-                  {aggregatedData.hasCreditCard ? "◎ カード可" : "ー"}
-                </p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">ー</p>
+                {aggregatedData.hasCreditCard && (
+                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
+                    <p className="text-[8px] text-primary font-bold">提案されています</p>
+                    <p className="text-[10px] text-foreground font-medium mt-0.5">◎ カード可</p>
+                  </div>
+                )}
               </div>
             </div>
 
