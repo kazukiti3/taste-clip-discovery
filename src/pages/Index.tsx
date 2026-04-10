@@ -146,7 +146,7 @@ const Index = () => {
       {/* Bottom nav for genre/mypage */}
       {(bottomTab === "genre" || bottomTab === "mypage") && (
         <nav
-          className="fixed bottom-0 left-0 right-0 z-50 lg:hidden"
+          className="fixed bottom-0 left-0 right-0 z-50"
           style={{
             background: "hsla(0, 0%, 7%, 0.95)",
             backdropFilter: "blur(12px)",
