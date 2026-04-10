@@ -13,6 +13,8 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import ShopDetailPage from "./pages/ShopDetailPage";
 import BottomNav from "./components/BottomNav";
+import { useSwipeBack } from "./hooks/useSwipeBack";
+import SwipeBackIndicator from "./components/SwipeBackIndicator";
 
 const queryClient = new QueryClient();
 
@@ -23,18 +25,19 @@ const AppLayout = () => {
   const navigate = useNavigate();
   const hideNav = HIDE_NAV_ROUTES.some(r => location.pathname.startsWith(r));
   const isHome = location.pathname === "/";
+  const { swipeDx, onTouchStart, onTouchMove, onTouchEnd } = useSwipeBack();
 
   const activeTab = location.pathname === "/" ? "home" : location.pathname === "/mypage" ? "mypage" : "home";
 
   const handleTabChange = (tab: "home" | "genre" | "mypage") => {
     if (tab === "home") navigate("/");
     else if (tab === "mypage") navigate("/mypage");
-    // genre is handled inside Index, navigate home with state
     else navigate("/", { state: { bottomTab: tab } });
   };
 
   return (
-    <>
+    <div onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} className="min-h-screen">
+      <SwipeBackIndicator swipeDx={swipeDx} />
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/shop/:id" element={<ShopDetailPage />} />
@@ -50,7 +53,7 @@ const AppLayout = () => {
           <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
         </div>
       )}
-    </>
+    </div>
   );
 };
 
