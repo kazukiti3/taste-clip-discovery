@@ -1641,17 +1641,19 @@ const AdminDashboard = () => {
 
       {activeTab === "capture" ? (
         <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20">
-          {/* Sub-tabs for Camera/Devices/Gallery */}
-          <div className="flex border-b border-border mb-4">
+          {/* Sub-tabs for Camera/Devices/Gallery/Mapping/Debug */}
+          <div className="flex border-b border-border mb-4 overflow-x-auto no-scrollbar">
             {([
               { id: "camera" as const, label: "Camera", icon: Camera },
               { id: "devices" as const, label: "Devices", icon: Smartphone },
               { id: "gallery" as const, label: "Gallery", icon: FileText },
+              { id: "mapping" as const, label: "Mapping", icon: Settings },
+              { id: "debug" as const, label: "Debug", icon: Lightbulb },
             ]).map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 onClick={() => setCameraSubTab(id)}
-                className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold transition-all border-b-2 ${
+                className={`flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold transition-all border-b-2 shrink-0 ${
                   cameraSubTab === id
                     ? "text-primary border-primary"
                     : "text-muted-foreground border-transparent hover:bg-muted/50"
@@ -1670,6 +1672,12 @@ const AdminDashboard = () => {
           )}
           {cameraSubTab === "gallery" && (
             <CaptureGallery shopId={shopId || ""} />
+          )}
+          {cameraSubTab === "mapping" && (
+            <SeatMappingEditor shopId={shopId || ""} />
+          )}
+          {cameraSubTab === "debug" && (
+            <OccupancyDebugView shopId={shopId || ""} />
           )}
         </div>
       ) : activeTab === "submissions" ? (
