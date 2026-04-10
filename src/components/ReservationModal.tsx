@@ -387,7 +387,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                 </PopoverContent>
               </Popover>
 
-              {/* Party size selector */}
+              {/* Party size selector - above the floor map */}
               <div className="flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span className="text-xs font-bold text-foreground shrink-0">{t("reservation.partySize")}:</span>
@@ -418,16 +418,8 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                 </div>
               </div>
 
-              {/* LIVE / LATER toggle */}
+              {/* LIVE / LATER toggle - LIVE first when within open hours */}
               <div className="flex gap-2">
-                <button
-                  onClick={() => { setIsLiveMode(false); setSelectedSeatId(null); }}
-                  className={`relative flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all ${
-                    !isLiveMode ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-muted-foreground hover:bg-primary/10"
-                  }`}
-                >
-                  LATER
-                </button>
                 <button
                   onClick={() => { setIsLiveMode(true); setSelectedSeatId(null); }}
                   className={`relative flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all ${
@@ -440,6 +432,14 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                     <Radio className="w-3.5 h-3.5" />
                     LIVE
                   </span>
+                </button>
+                <button
+                  onClick={() => { setIsLiveMode(false); setSelectedSeatId(null); }}
+                  className={`relative flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all ${
+                    !isLiveMode ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-muted-foreground hover:bg-primary/10"
+                  }`}
+                >
+                  LATER
                 </button>
               </div>
 
