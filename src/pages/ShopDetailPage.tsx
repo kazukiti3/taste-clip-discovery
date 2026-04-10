@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard } from "lucide-react";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
 import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
@@ -193,6 +194,40 @@ const ShopDetailPage = () => {
   const { isFavorited, toggleFavorite } = useFavorites(user?.id);
   const { data: reviews } = useReviews(id);
 
+  // Fetch user submissions for aggregated data (language, payment, budget)
+  const { data: submissions } = useQuery({
+    queryKey: ["shop_submissions", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("shop_edit_submissions")
+        .select("budget_min, spoken_languages, has_credit_card, seat_count, selected_categories")
+        .eq("shop_id", id!)
+        .eq("status", "pending");
+      return data || [];
+    },
+  });
+
+  // Aggregate submission data
+  const aggregatedData = useMemo(() => {
+    if (!submissions || submissions.length === 0) return { hasEnglish: false, hasCreditCard: false, avgBudget: null as string | null, reportedSeats: null as number | null };
+    
+    const englishCount = submissions.filter(s => s.spoken_languages?.includes("英語")).length;
+    const creditCount = submissions.filter(s => s.has_credit_card === true).length;
+    const budgets = submissions.filter(s => s.budget_min).map(s => s.budget_min!);
+    const seats = submissions.filter(s => s.seat_count).map(s => s.seat_count!);
+    
+    const avgBudgetVal = budgets.length > 0 ? Math.round(budgets.reduce((a, b) => a + b, 0) / budgets.length) : null;
+    const avgBudgetStr = avgBudgetVal ? `${(avgBudgetVal / 1000).toFixed(0)},000ドン` : null;
+    
+    return {
+      hasEnglish: englishCount > submissions.length * 0.3,
+      hasCreditCard: creditCount > submissions.length * 0.3,
+      avgBudget: avgBudgetStr,
+      reportedSeats: seats.length > 0 ? Math.round(seats.reduce((a, b) => a + b, 0) / seats.length) : null,
+    };
+  }, [submissions]);
+
   const shop = shops?.find(s => s.id === id);
 
   const [heroMuted, setHeroMuted] = useState(true);
@@ -312,6 +347,17 @@ const ShopDetailPage = () => {
       >
         <ArrowLeft className="w-5 h-5 text-white" />
       </button>
+
+      {/* User-submitted photos strip above hero */}
+      {shopPhotos && shopPhotos.length > 0 && (
+        <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-2 py-2 bg-muted/30">
+          {shopPhotos.slice(0, 8).map(photo => (
+            <img key={photo.id} src={photo.image_url} alt="User photo"
+              className="w-16 h-16 rounded-lg object-cover shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => setLightboxUrl(photo.image_url)} />
+          ))}
+        </div>
+      )}
 
       {/* Hero video/image */}
       <div className="relative w-full aspect-video bg-black overflow-hidden">
@@ -440,12 +486,33 @@ const ShopDetailPage = () => {
               <div className="bg-muted/50 rounded-lg p-3">
                 <Star className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.avgBudget || avgPrice || "—"}</p>
+                {aggregatedData.avgBudget && (
+                  <p className="text-[8px] text-muted-foreground mt-0.5">ユーザー報告</p>
+                )}
               </div>
               <div className="bg-muted/50 rounded-lg p-3">
                 <Users className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}{t("generic.seat")}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.reportedSeats || seats}{t("generic.seat")}</p>
+              </div>
+            </div>
+
+            {/* 言語 & 決済 */}
+            <div className="grid grid-cols-2 gap-2">
+              <div className="bg-muted/50 rounded-lg p-3">
+                <Globe className="w-4 h-4 mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">言語</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
+                  {aggregatedData.hasEnglish ? "◎ 英語対応" : "ー"}
+                </p>
+              </div>
+              <div className="bg-muted/50 rounded-lg p-3">
+                <CreditCard className="w-4 h-4 mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">決済</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
+                  {aggregatedData.hasCreditCard ? "◎ カード可" : "ー"}
+                </p>
               </div>
             </div>
 
