@@ -348,6 +348,17 @@ const ShopDetailPage = () => {
         <ArrowLeft className="w-5 h-5 text-white" />
       </button>
 
+      {/* User-submitted photos strip above hero */}
+      {shopPhotos && shopPhotos.length > 0 && (
+        <div className="flex gap-1.5 overflow-x-auto no-scrollbar px-2 py-2 bg-muted/30">
+          {shopPhotos.slice(0, 8).map(photo => (
+            <img key={photo.id} src={photo.image_url} alt="User photo"
+              className="w-16 h-16 rounded-lg object-cover shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => setLightboxUrl(photo.image_url)} />
+          ))}
+        </div>
+      )}
+
       {/* Hero video/image */}
       <div className="relative w-full aspect-video bg-black overflow-hidden">
         {(heroPlaying || heroVideo) && heroVideo ? (
