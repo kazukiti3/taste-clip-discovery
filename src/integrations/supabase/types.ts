@@ -177,6 +177,67 @@ export type Database = {
           },
         ]
       }
+      camera_seat_mappings: {
+        Row: {
+          camera_id: string
+          created_at: string | null
+          height: number
+          id: string
+          seat_id: string
+          shop_id: string
+          updated_at: string | null
+          width: number
+          x: number
+          y: number
+        }
+        Insert: {
+          camera_id: string
+          created_at?: string | null
+          height?: number
+          id?: string
+          seat_id: string
+          shop_id: string
+          updated_at?: string | null
+          width?: number
+          x?: number
+          y?: number
+        }
+        Update: {
+          camera_id?: string
+          created_at?: string | null
+          height?: number
+          id?: string
+          seat_id?: string
+          shop_id?: string
+          updated_at?: string | null
+          width?: number
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camera_seat_mappings_camera_id_fkey"
+            columns: ["camera_id"]
+            isOneToOne: false
+            referencedRelation: "camera_devices_v2"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camera_seat_mappings_seat_id_fkey"
+            columns: ["seat_id"]
+            isOneToOne: false
+            referencedRelation: "seats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camera_seat_mappings_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       capture_devices: {
         Row: {
           created_at: string | null
@@ -478,45 +539,115 @@ export type Database = {
           },
         ]
       }
+      seat_detection_history: {
+        Row: {
+          camera_capture_id: string | null
+          confidence: number | null
+          detected: boolean
+          detected_at: string
+          id: string
+          seat_id: string
+          shop_id: string
+        }
+        Insert: {
+          camera_capture_id?: string | null
+          confidence?: number | null
+          detected?: boolean
+          detected_at?: string
+          id?: string
+          seat_id: string
+          shop_id: string
+        }
+        Update: {
+          camera_capture_id?: string | null
+          confidence?: number | null
+          detected?: boolean
+          detected_at?: string
+          id?: string
+          seat_id?: string
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seat_detection_history_camera_capture_id_fkey"
+            columns: ["camera_capture_id"]
+            isOneToOne: false
+            referencedRelation: "camera_captures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seat_detection_history_seat_id_fkey"
+            columns: ["seat_id"]
+            isOneToOne: false
+            referencedRelation: "seats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seat_detection_history_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       seats: {
         Row: {
+          ai_suggested_status: string | null
           capacity: number
           created_at: string | null
+          current_status: string
           display_order: number | null
           height: number | null
           id: string
           is_active: boolean | null
+          last_ai_update_at: string | null
+          last_manual_update_at: string | null
+          manual_lock_until: string | null
           seat_name: string
           seat_type: string
           shop_id: string | null
+          status_source: string
           width: number | null
           x: number | null
           y: number | null
         }
         Insert: {
+          ai_suggested_status?: string | null
           capacity?: number
           created_at?: string | null
+          current_status?: string
           display_order?: number | null
           height?: number | null
           id?: string
           is_active?: boolean | null
+          last_ai_update_at?: string | null
+          last_manual_update_at?: string | null
+          manual_lock_until?: string | null
           seat_name: string
           seat_type: string
           shop_id?: string | null
+          status_source?: string
           width?: number | null
           x?: number | null
           y?: number | null
         }
         Update: {
+          ai_suggested_status?: string | null
           capacity?: number
           created_at?: string | null
+          current_status?: string
           display_order?: number | null
           height?: number | null
           id?: string
           is_active?: boolean | null
+          last_ai_update_at?: string | null
+          last_manual_update_at?: string | null
+          manual_lock_until?: string | null
           seat_name?: string
           seat_type?: string
           shop_id?: string | null
+          status_source?: string
           width?: number | null
           x?: number | null
           y?: number | null
@@ -822,6 +953,16 @@ export type Database = {
     Functions: {
       get_admin_shop_id: { Args: { _user_id: string }; Returns: string }
       get_user_role: { Args: { _user_id: string }; Returns: string }
+      update_seat_occupancy: {
+        Args: {
+          _capture_id: string
+          _confidence: number
+          _detected: boolean
+          _seat_id: string
+          _shop_id: string
+        }
+        Returns: undefined
+      }
       upgrade_with_invite_code: {
         Args: { _code: string; _user_id: string }
         Returns: string

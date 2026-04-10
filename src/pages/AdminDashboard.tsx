@@ -17,6 +17,9 @@ import { cn } from "@/lib/utils";
 import CameraCapturePage from "@/components/CameraCapturePage";
 import CameraDeviceManager from "@/components/CameraDeviceManager";
 import CaptureGallery from "@/components/CaptureGallery";
+import SeatMappingEditor from "@/components/SeatMappingEditor";
+import OccupancyDebugView from "@/components/OccupancyDebugView";
+import ManualSeatCorrection from "@/components/ManualSeatCorrection";
 import { useIsMobile } from "@/hooks/use-mobile";
 import AdminSubmissionReview from "@/components/AdminSubmissionReview";
 import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
@@ -172,7 +175,7 @@ const AdminDashboard = () => {
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getVNMinutes);
   const [activeTab, setActiveTab] = useState<"seats" | "capture" | "submissions" | "hours" | "history">("seats");
-  const [cameraSubTab, setCameraSubTab] = useState<"camera" | "devices" | "gallery">("camera");
+  const [cameraSubTab, setCameraSubTab] = useState<"camera" | "devices" | "gallery" | "mapping" | "debug">("camera");
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
   const [showLayoutEditor, setShowLayoutEditor] = useState(false);
@@ -1638,17 +1641,19 @@ const AdminDashboard = () => {
 
       {activeTab === "capture" ? (
         <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20">
-          {/* Sub-tabs for Camera/Devices/Gallery */}
-          <div className="flex border-b border-border mb-4">
+          {/* Sub-tabs for Camera/Devices/Gallery/Mapping/Debug */}
+          <div className="flex border-b border-border mb-4 overflow-x-auto no-scrollbar">
             {([
               { id: "camera" as const, label: "Camera", icon: Camera },
               { id: "devices" as const, label: "Devices", icon: Smartphone },
               { id: "gallery" as const, label: "Gallery", icon: FileText },
+              { id: "mapping" as const, label: "Mapping", icon: Settings },
+              { id: "debug" as const, label: "Debug", icon: Lightbulb },
             ]).map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 onClick={() => setCameraSubTab(id)}
-                className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold transition-all border-b-2 ${
+                className={`flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold transition-all border-b-2 shrink-0 ${
                   cameraSubTab === id
                     ? "text-primary border-primary"
                     : "text-muted-foreground border-transparent hover:bg-muted/50"
@@ -1667,6 +1672,12 @@ const AdminDashboard = () => {
           )}
           {cameraSubTab === "gallery" && (
             <CaptureGallery shopId={shopId || ""} />
+          )}
+          {cameraSubTab === "mapping" && (
+            <SeatMappingEditor shopId={shopId || ""} />
+          )}
+          {cameraSubTab === "debug" && (
+            <OccupancyDebugView shopId={shopId || ""} />
           )}
         </div>
       ) : activeTab === "submissions" ? (
@@ -2117,7 +2128,25 @@ const AdminDashboard = () => {
       </div>
       )}
 
-      {/* ── MOBILE STICKY BOTTOM ACTION BAR ────── */}
+      {/* AI Occupancy Manual Correction */}
+      {activeTab === "seats" && seats.length > 0 && (
+        <div className="max-w-6xl mx-auto w-full px-4 pb-4">
+          <ManualSeatCorrection
+            shopId={shopId || ""}
+            seats={seats.map(s => ({
+              id: s.id,
+              seat_name: s.seat_name,
+              current_status: (s as any).current_status || "unknown",
+              status_source: (s as any).status_source || "ai",
+              ai_suggested_status: (s as any).ai_suggested_status || null,
+              manual_lock_until: (s as any).manual_lock_until || null,
+              last_ai_update_at: (s as any).last_ai_update_at || null,
+            }))}
+            onUpdate={() => init()}
+          />
+        </div>
+      )}
+
       {isMobile && activeTab === "seats" && selectedSeatIds.size > 0 && selectedSeatInfo && (
         <div className="fixed bottom-14 left-0 right-0 z-[55] bg-card border-t-2 border-border px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
           {selectedSeatInfo.status === "available" ? (
