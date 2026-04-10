@@ -486,12 +486,33 @@ const ShopDetailPage = () => {
               <div className="bg-muted/50 rounded-lg p-3">
                 <Star className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.avgBudget || avgPrice || "—"}</p>
+                {aggregatedData.avgBudget && (
+                  <p className="text-[8px] text-muted-foreground mt-0.5">ユーザー報告</p>
+                )}
               </div>
               <div className="bg-muted/50 rounded-lg p-3">
                 <Users className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}{t("generic.seat")}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.reportedSeats || seats}{t("generic.seat")}</p>
+              </div>
+            </div>
+
+            {/* 言語 & 決済 */}
+            <div className="grid grid-cols-2 gap-2">
+              <div className="bg-muted/50 rounded-lg p-3">
+                <Globe className="w-4 h-4 mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">言語</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
+                  {aggregatedData.hasEnglish ? "◎ 英語対応" : "ー"}
+                </p>
+              </div>
+              <div className="bg-muted/50 rounded-lg p-3">
+                <CreditCard className="w-4 h-4 mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">決済</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
+                  {aggregatedData.hasCreditCard ? "◎ カード可" : "ー"}
+                </p>
               </div>
             </div>
 
