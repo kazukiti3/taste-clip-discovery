@@ -394,7 +394,7 @@ const SeatMappingEditor = ({ shopId }: Props) => {
                   style={{
                     background: color.bg,
                     borderLeft: `3px solid ${color.border}`,
-                    ringColor: color.border,
+                    ...(selectedMapping === i ? { boxShadow: `0 0 0 2px ${color.border}` } : {}),
                   }}
                   onClick={() => setSelectedMapping(selectedMapping === i ? null : i)}
                 >
