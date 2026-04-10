@@ -615,7 +615,7 @@ const ShopDetailPage = () => {
       </button>
 
       {/* Hero carousel with max 5 items, auto-rotating every 3s */}
-      <div className="relative w-full aspect-video bg-black overflow-hidden">
+      <div className="relative w-full aspect-video bg-black overflow-hidden" onTouchStart={onHeroTouchStart} onTouchEnd={onHeroTouchEnd}>
         {currentSlide?.type === "video" ? (
           <video src={currentSlide.url} autoPlay loop muted={heroMuted} playsInline className="w-full h-full object-cover" />
         ) : (
