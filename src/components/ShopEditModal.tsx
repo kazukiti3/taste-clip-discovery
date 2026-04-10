@@ -1,8 +1,9 @@
 import { useState, useRef } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ImagePlus, Star, LogIn, ArrowLeft, X } from "lucide-react";
+import { ImagePlus, Star, LogIn, ArrowLeft, X, Video } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAddShopPhoto } from "@/hooks/useShopPhotos";
 import { useAddReview } from "@/hooks/useReviews";
@@ -29,6 +30,8 @@ const budgetRanges = [
 ];
 
 const languageOptions = ["日本語", "英語", "ベトナム語", "中国語", "韓国語"];
+
+const categoryOptions = ["充電", "1人", "個室", "家族", "カップル", "会食", "テラス", "Wi-Fi"];
 
 const menuSuggestions = [
   "フォー", "バインミー", "コムタム", "ブンチャー", "ゴイクン", "チャーカー",
@@ -67,6 +70,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
   const addPhoto = useAddShopPhoto();
   const addReview = useAddReview();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
   const [view, setView] = useState<"main" | "contributor-login">("main");
   const [favoriteMenu, setFavoriteMenu] = useState("");
@@ -75,6 +79,8 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
   const [uploading, setUploading] = useState(false);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
 
   // Contributor login
   const [loginEmail, setLoginEmail] = useState("");
@@ -89,9 +95,12 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
   const [atmosphereScore, setAtmosphereScore] = useState(0);
   const [paymentScore, setPaymentScore] = useState(0);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [seatCount, setSeatCount] = useState<number | "">("");
 
-  // Rating modal
+  // Rating modal & seat count modal
   const [showRatingModal, setShowRatingModal] = useState(false);
+  const [showSeatModal, setShowSeatModal] = useState(false);
 
   // Contributor extra fields
   const [recommendedDishes, setRecommendedDishes] = useState("");
@@ -109,17 +118,52 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
     setPhotoPreviews(prev => [...prev, ...newPreviews]);
   };
 
+  const handleVideoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setVideoFile(file);
+      setVideoPreview(URL.createObjectURL(file));
+    }
+  };
+
   const toggleLanguage = (lang: string) => {
     setSelectedLanguages(prev =>
       prev.includes(lang) ? prev.filter(l => l !== lang) : [...prev, lang]
     );
   };
 
+  const toggleCategory = (cat: string) => {
+    setSelectedCategories(prev =>
+      prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
+    );
+  };
+
   const handleSubmit = async () => {
     setUploading(true);
     try {
+      // Upload photos to DB
       for (const file of photoFiles) {
         await addPhoto.mutateAsync({ shopId, file });
+      }
+
+      // Upload video to storage and save as shop_photo
+      if (videoFile) {
+        const ext = videoFile.name.split(".").pop() || "mp4";
+        const rand = Math.random().toString(36).slice(2, 8);
+        const filePath = `videos/${shopId}/${Date.now()}-${rand}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("videos")
+          .upload(filePath, videoFile, { contentType: videoFile.type, upsert: false });
+        if (!uploadErr) {
+          const { data: urlData } = supabase.storage.from("videos").getPublicUrl(filePath);
+          // Save video reference as shop_photo with video URL
+          await supabase.from("shop_photos").insert({
+            shop_id: shopId,
+            image_url: urlData.publicUrl,
+            file_path: filePath,
+            uploader_name: user?.email?.split("@")[0] || "匿名",
+          });
+        }
       }
 
       if (rating > 0 || favoriteMenu.trim()) {
@@ -133,6 +177,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
         });
       }
 
+      // Save submission with all new fields (contributor or not, save what we can)
       if (isContributor && user) {
         const submission: any = {
           shop_id: shopId,
@@ -144,6 +189,10 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
           main_score: tasteScore || null,
           service_score: serviceScore || null,
           atmosphere_score: atmosphereScore || null,
+          seat_count: seatCount || null,
+          has_credit_card: paymentScore >= 4 ? true : paymentScore > 0 ? false : null,
+          spoken_languages: selectedLanguages.length > 0 ? selectedLanguages : null,
+          selected_categories: selectedCategories.length > 0 ? selectedCategories : null,
         };
         if (selectedBudget) {
           const match = selectedBudget.match(/(\d[\d,]*)/);
@@ -153,11 +202,14 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
       }
 
       toast({ title: "編集内容を送信しました！" });
+      // Reset all
       setFavoriteMenu(""); setSelectedGenre(null); setRating(0);
       setPhotoFiles([]); setPhotoPreviews([]);
+      setVideoFile(null); setVideoPreview(null);
       setSelectedBudget(null); setTasteScore(0); setServiceScore(0);
       setSpeedScore(0); setAtmosphereScore(0); setPaymentScore(0);
-      setSelectedLanguages([]); setRecommendedDishes(""); setNotes("");
+      setSelectedLanguages([]); setSelectedCategories([]);
+      setSeatCount(""); setRecommendedDishes(""); setNotes("");
       onOpenChange(false);
     } catch {
       toast({ title: "送信に失敗しました", variant: "destructive" });
@@ -229,9 +281,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
                     {filteredSuggestions.map(suggestion => (
                       <button
                         key={suggestion}
-                        onClick={() => {
-                          setFavoriteMenu(suggestion);
-                        }}
+                        onClick={() => setFavoriteMenu(suggestion)}
                         className="w-full text-left px-3 py-2 text-xs hover:bg-muted transition-colors text-foreground"
                       >
                         {suggestion}
@@ -261,9 +311,45 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
                 )}
               </div>
 
+              {/* Add Video */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-foreground">🎬 動画を追加</label>
+                <button
+                  onClick={() => videoInputRef.current?.click()}
+                  className="w-full py-3 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
+                >
+                  <Video className="w-5 h-5 mx-auto mb-1" />
+                  タップして動画を選択
+                </button>
+                <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={handleVideoSelect} />
+                {videoPreview && (
+                  <video src={videoPreview} className="w-24 h-16 rounded-lg object-cover border border-border/50" muted />
+                )}
+              </div>
+
+              {/* Categories */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-foreground">🏷️ カテゴリ</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {categoryOptions.map(cat => (
+                    <button
+                      key={cat}
+                      onClick={() => toggleCategory(cat)}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                        selectedCategories.includes(cat)
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Genre */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">🏷️ ジャンル</label>
+                <label className="text-xs font-bold text-foreground">🍴 ジャンル</label>
                 <div className="flex flex-wrap gap-1.5">
                   {genres.map(g => (
                     <button
@@ -322,7 +408,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
               {/* Submit */}
               <Button
                 onClick={handleSubmit}
-                disabled={uploading || (photoFiles.length === 0 && !favoriteMenu.trim() && rating === 0 && !selectedGenre)}
+                disabled={uploading || (photoFiles.length === 0 && !videoFile && !favoriteMenu.trim() && rating === 0 && !selectedGenre && selectedCategories.length === 0)}
                 className="w-full h-11 rounded-xl text-sm font-black"
               >
                 {uploading ? "送信中..." : "送信する"}
@@ -333,7 +419,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
       </DrawerContent>
     </Drawer>
 
-    {/* Detailed Rating Drawer - swipe to close */}
+    {/* Detailed Rating Drawer */}
     <Drawer open={showRatingModal} onOpenChange={setShowRatingModal}>
       <DrawerContent className="max-h-[85vh] rounded-t-2xl">
         <div className="flex items-center justify-between p-4 border-b border-border">
@@ -384,6 +470,17 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
             <StarRatingRow label="🏠 店内の雰囲気" value={atmosphereScore} onChange={setAtmosphereScore} />
             <StarRatingRow label="💳 決済手段の充実" value={paymentScore} onChange={setPaymentScore} />
 
+            {/* Seat count */}
+            <div className="flex items-center justify-between py-2">
+              <span className="text-sm font-bold text-foreground">🪑 座席数</span>
+              <button
+                onClick={() => setShowSeatModal(true)}
+                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-muted/50 text-foreground hover:bg-muted transition-all"
+              >
+                {seatCount ? `${seatCount}席` : "入力する"}
+              </button>
+            </div>
+
             {/* Language */}
             <div className="space-y-2 pt-2">
               <label className="text-xs font-bold text-foreground">🌐 言語</label>
@@ -414,6 +511,28 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
         </div>
       </DrawerContent>
     </Drawer>
+
+    {/* Seat Count Modal */}
+    <Dialog open={showSeatModal} onOpenChange={setShowSeatModal}>
+      <DialogContent className="max-w-xs rounded-2xl">
+        <h3 className="text-base font-black text-foreground mb-3">🪑 座席数を入力</h3>
+        <Input
+          type="number"
+          min={1}
+          max={100}
+          value={seatCount}
+          onChange={e => {
+            const v = parseInt(e.target.value);
+            if (isNaN(v)) setSeatCount("");
+            else setSeatCount(Math.min(100, Math.max(1, v)));
+          }}
+          placeholder="1〜100"
+        />
+        <Button onClick={() => setShowSeatModal(false)} className="w-full mt-3 font-bold">
+          確定
+        </Button>
+      </DialogContent>
+    </Dialog>
     </>
   );
 };
