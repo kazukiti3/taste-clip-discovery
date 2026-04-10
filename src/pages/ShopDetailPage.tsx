@@ -760,8 +760,13 @@ const ShopDetailPage = () => {
                 </button>
                 <Clock className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.avgBudget || avgPrice || "—"}</p>
-                {aggregatedData.avgBudget && <p className="text-[8px] text-muted-foreground mt-0.5">ユーザー報告</p>}
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
+                {aggregatedData.avgBudget && (
+                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
+                    <p className="text-[8px] text-primary font-bold">提案されています</p>
+                    <p className="text-[10px] text-foreground font-medium mt-0.5">{aggregatedData.avgBudget}</p>
+                  </div>
+                )}
               </div>
               <div className="bg-muted/50 rounded-lg p-3 relative">
                 <button onClick={() => setSettingsField("seats")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
@@ -769,7 +774,13 @@ const ShopDetailPage = () => {
                 </button>
                 <Users className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.reportedSeats || seats}{t("generic.seat")}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}{t("generic.seat")}</p>
+                {aggregatedData.reportedSeats && (
+                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
+                    <p className="text-[8px] text-primary font-bold">提案されています</p>
+                    <p className="text-[10px] text-foreground font-medium mt-0.5">{aggregatedData.reportedSeats}席</p>
+                  </div>
+                )}
               </div>
               <div className="bg-muted/50 rounded-lg p-3">
                 <Clock className="w-4 h-4 mb-1 text-primary" />
@@ -785,9 +796,13 @@ const ShopDetailPage = () => {
                 </button>
                 <Globe className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">言語</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
-                  {aggregatedData.hasEnglish ? "◎ 英語対応" : "ー"}
-                </p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">ー</p>
+                {aggregatedData.hasEnglish && (
+                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
+                    <p className="text-[8px] text-primary font-bold">提案されています</p>
+                    <p className="text-[10px] text-foreground font-medium mt-0.5">◎ 英語対応</p>
+                  </div>
+                )}
               </div>
               <div className="bg-muted/50 rounded-lg p-3 relative">
                 <button onClick={() => setSettingsField("payment")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
@@ -795,9 +810,13 @@ const ShopDetailPage = () => {
                 </button>
                 <CreditCard className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">決済</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
-                  {aggregatedData.hasCreditCard ? "◎ カード可" : "ー"}
-                </p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">ー</p>
+                {aggregatedData.hasCreditCard && (
+                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
+                    <p className="text-[8px] text-primary font-bold">提案されています</p>
+                    <p className="text-[10px] text-foreground font-medium mt-0.5">◎ カード可</p>
+                  </div>
+                )}
               </div>
             </div>
 
