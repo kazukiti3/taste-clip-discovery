@@ -163,11 +163,13 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
     if (!shopId) return;
     setLoading(true);
 
-    const [seatsRes, reservationsRes, shopRes] = await Promise.all([
+    const [seatsRes, reservationsRes, shopRes, durationRes] = await Promise.all([
       supabase.from("seats").select("*").eq("is_active", true).eq("shop_id", shopId).order("display_order", { ascending: true }),
       supabase.from("reservations").select("*").eq("reservation_date", reservationDate).eq("shop_id", shopId).in("status", ["confirmed", "checked_in", "occupied"]),
       supabase.from("shops").select("open_time, close_time, total_seats").eq("id", shopId).single(),
+      supabase.from("shop_settings").select("setting_value").eq("shop_id", shopId).eq("setting_key", "reservation_duration").maybeSingle(),
     ]);
+    if (durationRes.data) setReservationDuration(parseInt(durationRes.data.setting_value) || 120);
 
     if (seatsRes.data) setDbSeats(seatsRes.data as DbSeat[]);
     if (reservationsRes.data) setReservations(reservationsRes.data);
