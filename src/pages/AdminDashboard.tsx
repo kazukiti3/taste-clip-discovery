@@ -2128,7 +2128,25 @@ const AdminDashboard = () => {
       </div>
       )}
 
-      {/* ── MOBILE STICKY BOTTOM ACTION BAR ────── */}
+      {/* AI Occupancy Manual Correction */}
+      {activeTab === "seats" && seats.length > 0 && (
+        <div className="max-w-6xl mx-auto w-full px-4 pb-4">
+          <ManualSeatCorrection
+            shopId={shopId || ""}
+            seats={seats.map(s => ({
+              id: s.id,
+              seat_name: s.seat_name,
+              current_status: (s as any).current_status || "unknown",
+              status_source: (s as any).status_source || "ai",
+              ai_suggested_status: (s as any).ai_suggested_status || null,
+              manual_lock_until: (s as any).manual_lock_until || null,
+              last_ai_update_at: (s as any).last_ai_update_at || null,
+            }))}
+            onUpdate={() => init()}
+          />
+        </div>
+      )}
+
       {isMobile && activeTab === "seats" && selectedSeatIds.size > 0 && selectedSeatInfo && (
         <div className="fixed bottom-14 left-0 right-0 z-[55] bg-card border-t-2 border-border px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
           {selectedSeatInfo.status === "available" ? (
