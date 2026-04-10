@@ -995,7 +995,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       </Dialog>
 
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
-        <DialogContent className="max-w-md p-0 gap-0 rounded-2xl border-none overflow-hidden [&>button]:hidden" style={{ background: "hsl(0, 0%, 7%)" }}>
+        <DialogContent className="max-w-md p-0 gap-0 rounded-2xl border-none overflow-hidden [&>button]:hidden" style={{ background: "hsl(0, 0%, 7%)", height: "80vh", maxHeight: "80vh" }}>
           <div className="flex flex-col p-5 pb-8" style={{ maxHeight: "85vh", overflowY: "auto" }}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-black text-white">レストランを検索</h3>
