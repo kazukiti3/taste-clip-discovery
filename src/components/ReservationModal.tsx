@@ -128,6 +128,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
   const [shopOpenTime, setShopOpenTime] = useState<string | undefined>();
   const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
   const [totalSeats, setTotalSeats] = useState<number>(20);
+  const [reservationDuration, setReservationDuration] = useState<number>(120);
 
   // Current JST minutes for LIVE mode
   const [liveMinutes, setLiveMinutes] = useState(() => {
