@@ -487,9 +487,8 @@ const ShopDetailPage = () => {
     resetHeroTimer();
   }, [heroMedia.length, resetHeroTimer]);
 
-  // Page-level swipe-back (from left edge)
+  // Page-level swipe-back (from anywhere — swipe right to go back)
   const onPageTouchStart = useCallback((e: React.TouchEvent) => {
-    if (e.touches[0].clientX > 40) return;
     swipeStartX.current = e.touches[0].clientX;
     swipeStartY.current = e.touches[0].clientY;
     setSwipeDx(0);
@@ -538,30 +537,7 @@ const ShopDetailPage = () => {
     alert("チェックインしました！🎉");
   };
 
-  // Tab swipe handling
-  const tabKeys = ["reservation", "overview", "menu", "reviews"] as const;
-  const tabTouchStartX = useRef<number | null>(null);
-  const tabTouchStartY = useRef<number | null>(null);
-
-  const onTabTouchStart = useCallback((e: React.TouchEvent) => {
-    tabTouchStartX.current = e.touches[0].clientX;
-    tabTouchStartY.current = e.touches[0].clientY;
-  }, []);
-
-  const onTabTouchEnd = useCallback((e: React.TouchEvent) => {
-    if (tabTouchStartX.current === null || tabTouchStartY.current === null) return;
-    const dx = e.changedTouches[0].clientX - tabTouchStartX.current;
-    const dy = Math.abs(e.changedTouches[0].clientY - tabTouchStartY.current);
-    tabTouchStartX.current = null;
-    tabTouchStartY.current = null;
-    if (Math.abs(dx) < 60 || dy > 80) return;
-    const currentIdx = tabKeys.indexOf(activeTab);
-    if (dx < -60 && currentIdx < tabKeys.length - 1) {
-      setActiveTab(tabKeys[currentIdx + 1]);
-    } else if (dx > 60 && currentIdx > 0) {
-      setActiveTab(tabKeys[currentIdx - 1]);
-    }
-  }, [activeTab]);
+  // Tab swipe removed — swipe right anywhere navigates back
 
   if (isLoading) {
     return (
