@@ -46,7 +46,7 @@ export const usePinchZoom = ({
     [containerRef]
   );
 
-  const getDist = (t1: Touch, t2: Touch) =>
+  const getDist = (t1: React.Touch, t2: React.Touch) =>
     Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
 
   const onTouchStart = useCallback(
