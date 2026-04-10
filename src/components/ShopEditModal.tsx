@@ -1,20 +1,15 @@
 import { useState, useRef } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ImagePlus, Star, LogIn, ArrowLeft } from "lucide-react";
+import { ImagePlus, Star, LogIn, ArrowLeft, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAddShopPhoto } from "@/hooks/useShopPhotos";
 import { useAddReview } from "@/hooks/useReviews";
 import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 
 const genres = [
   "焼き鳥", "焼肉", "寿司", "居酒屋", "ベトナム料理", "ラーメン",
@@ -36,6 +31,16 @@ const budgetRanges = [
 
 const languageOptions = ["日本語", "英語", "ベトナム語", "中国語", "韓国語"];
 
+const menuSuggestions = [
+  "フォー", "バインミー", "コムタム", "ブンチャー", "ゴイクン", "チャーカー",
+  "バインセオ", "カオラウ", "ミークアン", "ネムザン", "チャーゾー",
+  "焼き鳥盛り合わせ", "つくね", "レバー", "ねぎま", "皮", "ハツ",
+  "特製ラーメン", "味噌ラーメン", "豚骨ラーメン", "塩ラーメン",
+  "刺身盛り合わせ", "寿司セット", "天ぷら", "唐揚げ", "枝豆",
+  "ビール", "日本酒", "焼酎", "ワイン", "カクテル",
+  "チーズケーキ", "抹茶アイス", "パンナコッタ",
+];
+
 interface ShopEditModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -44,12 +49,12 @@ interface ShopEditModalProps {
 }
 
 const StarRatingRow = ({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) => (
-  <div className="flex items-center justify-between py-1.5">
-    <span className="text-xs font-bold text-foreground">{label}</span>
-    <div className="flex items-center gap-0.5">
+  <div className="flex items-center justify-between py-2">
+    <span className="text-sm font-bold text-foreground">{label}</span>
+    <div className="flex items-center gap-1">
       {[1, 2, 3, 4, 5].map(s => (
         <button key={s} onClick={() => onChange(s)}>
-          <Star className={`w-5 h-5 transition-colors ${s <= value ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} />
+          <Star className={`w-6 h-6 transition-colors ${s <= value ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} />
         </button>
       ))}
     </div>
@@ -86,9 +91,17 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
   const [paymentScore, setPaymentScore] = useState(0);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
 
+  // Rating modal
+  const [showRatingModal, setShowRatingModal] = useState(false);
+
   // Contributor extra fields
   const [recommendedDishes, setRecommendedDishes] = useState("");
   const [notes, setNotes] = useState("");
+
+  // Menu suggestions
+  const filteredSuggestions = favoriteMenu.trim()
+    ? menuSuggestions.filter(s => s.toLowerCase().includes(favoriteMenu.toLowerCase()) && s !== favoriteMenu).slice(0, 5)
+    : [];
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -170,6 +183,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
   };
 
   return (
+    <>
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-[85vh] rounded-t-2xl">
         {view === "contributor-login" ? (
@@ -203,14 +217,29 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
             </div>
 
             <div className="p-4 space-y-4">
-              {/* Favorite Menu */}
-              <div className="space-y-1.5">
+              {/* Favorite Menu with suggestions */}
+              <div className="space-y-1.5 relative">
                 <label className="text-xs font-bold text-foreground">🍽️ おすすめメニュー</label>
                 <Input
                   value={favoriteMenu}
                   onChange={e => setFavoriteMenu(e.target.value)}
                   placeholder="例: 特製つくね、シーフードフォー..."
                 />
+                {filteredSuggestions.length > 0 && (
+                  <div className="absolute left-0 right-0 top-full z-50 bg-background border border-border rounded-lg shadow-lg mt-1 overflow-hidden">
+                    {filteredSuggestions.map(suggestion => (
+                      <button
+                        key={suggestion}
+                        onClick={() => {
+                          setFavoriteMenu(suggestion);
+                        }}
+                        className="w-full text-left px-3 py-2 text-xs hover:bg-muted transition-colors text-foreground"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Add Photos */}
@@ -253,97 +282,25 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
                 </div>
               </div>
 
-              {/* Rating - Overall */}
+              {/* Rating - Stars that open modal */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-foreground">⭐ 評価</label>
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map(s => (
-                    <button key={s} onClick={() => setRating(s)}>
+                    <button key={s} onClick={() => { setRating(s); setShowRatingModal(true); }}>
                       <Star className={`w-7 h-7 transition-colors ${s <= rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} />
                     </button>
                   ))}
                   {rating > 0 && <span className="text-sm font-bold text-foreground ml-2">{rating}.0</span>}
                 </div>
-
-                {/* Detailed rating accordion */}
-                <Accordion type="multiple" className="mt-2">
-                  <AccordionItem value="budget">
-                    <AccordionTrigger className="text-xs font-bold py-2">💰 予算</AccordionTrigger>
-                    <AccordionContent>
-                      <div className="flex flex-wrap gap-1.5">
-                        {budgetRanges.map(range => (
-                          <button
-                            key={range}
-                            onClick={() => setSelectedBudget(selectedBudget === range ? null : range)}
-                            className={`px-2 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
-                              selectedBudget === range
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted/50 text-muted-foreground hover:bg-muted"
-                            }`}
-                          >
-                            {range}
-                          </button>
-                        ))}
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="taste">
-                    <AccordionTrigger className="text-xs font-bold py-2">😋 美味しさ</AccordionTrigger>
-                    <AccordionContent>
-                      <StarRatingRow label="美味しさ" value={tasteScore} onChange={setTasteScore} />
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="service">
-                    <AccordionTrigger className="text-xs font-bold py-2">🤝 サービス</AccordionTrigger>
-                    <AccordionContent>
-                      <StarRatingRow label="サービス" value={serviceScore} onChange={setServiceScore} />
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="speed">
-                    <AccordionTrigger className="text-xs font-bold py-2">⚡ 商品到着の早さ</AccordionTrigger>
-                    <AccordionContent>
-                      <StarRatingRow label="商品到着の早さ" value={speedScore} onChange={setSpeedScore} />
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="atmosphere">
-                    <AccordionTrigger className="text-xs font-bold py-2">🏠 店内の雰囲気</AccordionTrigger>
-                    <AccordionContent>
-                      <StarRatingRow label="店内の雰囲気" value={atmosphereScore} onChange={setAtmosphereScore} />
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="payment">
-                    <AccordionTrigger className="text-xs font-bold py-2">💳 決済手段の充実</AccordionTrigger>
-                    <AccordionContent>
-                      <StarRatingRow label="決済手段の充実" value={paymentScore} onChange={setPaymentScore} />
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="language">
-                    <AccordionTrigger className="text-xs font-bold py-2">🌐 言語</AccordionTrigger>
-                    <AccordionContent>
-                      <div className="flex flex-wrap gap-1.5">
-                        {languageOptions.map(lang => (
-                          <button
-                            key={lang}
-                            onClick={() => toggleLanguage(lang)}
-                            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
-                              selectedLanguages.includes(lang)
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted/50 text-muted-foreground hover:bg-muted"
-                            }`}
-                          >
-                            {lang}
-                          </button>
-                        ))}
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
+                {rating > 0 && (
+                  <button
+                    onClick={() => setShowRatingModal(true)}
+                    className="text-[10px] text-primary font-bold hover:underline"
+                  >
+                    タップして詳細評価を入力 →
+                  </button>
+                )}
               </div>
 
               {/* Contributor extra fields */}
@@ -376,6 +333,89 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
         )}
       </DrawerContent>
     </Drawer>
+
+    {/* Detailed Rating Modal */}
+    <Dialog open={showRatingModal} onOpenChange={setShowRatingModal}>
+      <DialogContent className="max-w-sm rounded-2xl p-0 gap-0 max-h-[85vh] overflow-hidden">
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <h3 className="text-base font-black text-foreground">⭐ 詳細評価</h3>
+          <button onClick={() => setShowRatingModal(false)} className="p-1 rounded-lg hover:bg-muted">
+            <X className="w-5 h-5 text-muted-foreground" />
+          </button>
+        </div>
+        <div className="overflow-y-auto p-4 space-y-4">
+          {/* Overall */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-foreground">総合評価</label>
+            <div className="flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map(s => (
+                <button key={s} onClick={() => setRating(s)}>
+                  <Star className={`w-8 h-8 transition-colors ${s <= rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`} />
+                </button>
+              ))}
+              {rating > 0 && <span className="text-lg font-black text-foreground ml-2">{rating}.0</span>}
+            </div>
+          </div>
+
+          <div className="border-t border-border pt-3 space-y-1">
+            {/* Budget */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-foreground">💰 予算</label>
+              <div className="flex flex-wrap gap-1.5">
+                {budgetRanges.map(range => (
+                  <button
+                    key={range}
+                    onClick={() => setSelectedBudget(selectedBudget === range ? null : range)}
+                    className={`px-2 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
+                      selectedBudget === range
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {range}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Detailed ratings */}
+            <StarRatingRow label="😋 美味しさ" value={tasteScore} onChange={setTasteScore} />
+            <StarRatingRow label="🤝 サービス" value={serviceScore} onChange={setServiceScore} />
+            <StarRatingRow label="⚡ 商品到着の早さ" value={speedScore} onChange={setSpeedScore} />
+            <StarRatingRow label="🏠 店内の雰囲気" value={atmosphereScore} onChange={setAtmosphereScore} />
+            <StarRatingRow label="💳 決済手段の充実" value={paymentScore} onChange={setPaymentScore} />
+
+            {/* Language */}
+            <div className="space-y-2 pt-2">
+              <label className="text-xs font-bold text-foreground">🌐 言語</label>
+              <div className="flex flex-wrap gap-1.5">
+                {languageOptions.map(lang => (
+                  <button
+                    key={lang}
+                    onClick={() => toggleLanguage(lang)}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                      selectedLanguages.includes(lang)
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <Button
+            onClick={() => setShowRatingModal(false)}
+            className="w-full h-10 rounded-xl text-sm font-bold"
+          >
+            完了
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 };
 
