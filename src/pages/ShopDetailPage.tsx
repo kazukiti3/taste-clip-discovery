@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard } from "lucide-react";
+import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard, Settings, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
 import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
@@ -11,6 +11,9 @@ import { useLikes } from "@/hooks/useLikes";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ReservationModal from "@/components/ReservationModal";
 import GoogleInfoModal from "@/components/GoogleInfoModal";
 import AuthModal from "@/components/AuthModal";
@@ -51,6 +54,136 @@ const Ticker = () => (
     </div>
   </div>
 );
+
+// ---- Stories Lightbox with navigation ----
+interface StoryPhoto { image_url: string; created_at: string; }
+const StoriesLightbox = ({ photos, startIndex, onClose }: { photos: StoryPhoto[]; startIndex: number; onClose: () => void }) => {
+  const [currentIndex, setCurrentIndex] = useState(startIndex);
+
+  const goNext = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (currentIndex < photos.length - 1) setCurrentIndex(currentIndex + 1);
+    else onClose();
+  };
+  const goPrev = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center" onClick={onClose}>
+      {/* Progress bar */}
+      <div className="absolute top-4 left-4 right-4 flex gap-1 z-10">
+        {photos.map((_, i) => (
+          <div key={i} className="flex-1 h-0.5 rounded-full overflow-hidden bg-white/30">
+            <div className={`h-full rounded-full transition-all ${i <= currentIndex ? "bg-white w-full" : "w-0"}`} />
+          </div>
+        ))}
+      </div>
+
+      {/* Close */}
+      <button onClick={onClose} className="absolute top-10 right-4 z-10 text-white/80 hover:text-white"><X className="w-6 h-6" /></button>
+
+      {/* Counter */}
+      <span className="absolute top-10 left-4 z-10 text-white/70 text-xs font-bold">{currentIndex + 1} / {photos.length}</span>
+
+      {/* Image */}
+      <img src={photos[currentIndex].image_url} alt="" className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg" onClick={e => e.stopPropagation()} />
+
+      {/* Nav areas */}
+      {currentIndex > 0 && (
+        <button onClick={goPrev} className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center">
+          <ChevronLeft className="w-5 h-5 text-white" />
+        </button>
+      )}
+      {currentIndex < photos.length - 1 && (
+        <button onClick={goNext} className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center">
+          <ChevronRight className="w-5 h-5 text-white" />
+        </button>
+      )}
+
+      {/* Tap right half to go next */}
+      <div className="absolute inset-0 flex">
+        <div className="w-1/3 h-full" onClick={goPrev} />
+        <div className="w-1/3 h-full" onClick={e => e.stopPropagation()} />
+        <div className="w-1/3 h-full" onClick={goNext} />
+      </div>
+    </div>
+  );
+};
+
+// ---- Overview Settings Modal ----
+const OverviewSettingsModal = ({ open, onOpenChange, shopId, field }: { open: boolean; onOpenChange: (v: boolean) => void; shopId: string; field: "budget" | "seats" | "language" | "payment" }) => {
+  const [budgetMin, setBudgetMin] = useState("");
+  const [seatCount, setSeatCount] = useState("");
+  const [language, setLanguage] = useState("英語");
+  const [hasCard, setHasCard] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const { user } = useAuth();
+
+  const titles: Record<string, string> = { budget: "予算情報を追加", seats: "座席情報を追加", language: "言語情報を追加", payment: "決済情報を追加" };
+
+  const handleSubmit = async () => {
+    if (!user) return;
+    setSubmitting(true);
+    try {
+      const payload: any = { shop_id: shopId, submitted_by: user.id };
+      if (field === "budget") payload.budget_min = parseInt(budgetMin) || null;
+      if (field === "seats") payload.seat_count = parseInt(seatCount) || null;
+      if (field === "language") payload.spoken_languages = [language];
+      if (field === "payment") payload.has_credit_card = hasCard;
+      await supabase.from("shop_edit_submissions").insert(payload);
+      onOpenChange(false);
+    } finally { setSubmitting(false); }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-[340px] rounded-2xl">
+        <DialogHeader><DialogTitle className="text-sm font-bold">{titles[field]}</DialogTitle></DialogHeader>
+        <div className="space-y-3 pt-2">
+          {field === "budget" && (
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">平均予算 (ドン)</label>
+              <Input type="number" placeholder="例: 200000" value={budgetMin} onChange={e => setBudgetMin(e.target.value)} />
+            </div>
+          )}
+          {field === "seats" && (
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">座席数</label>
+              <Input type="number" placeholder="例: 30" value={seatCount} onChange={e => setSeatCount(e.target.value)} />
+            </div>
+          )}
+          {field === "language" && (
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">対応言語</label>
+              <Select value={language} onValueChange={setLanguage}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="英語">英語</SelectItem>
+                  <SelectItem value="日本語">日本語</SelectItem>
+                  <SelectItem value="ベトナム語">ベトナム語</SelectItem>
+                  <SelectItem value="中国語">中国語</SelectItem>
+                  <SelectItem value="韓国語">韓国語</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          {field === "payment" && (
+            <div className="flex items-center gap-3">
+              <Checkbox id="cc" checked={hasCard} onCheckedChange={v => setHasCard(!!v)} />
+              <label htmlFor="cc" className="text-xs text-foreground cursor-pointer">クレジットカード対応</label>
+            </div>
+          )}
+          <Button onClick={handleSubmit} disabled={submitting} className="w-full text-xs font-bold" size="sm">
+            {submitting ? "送信中..." : "情報を追加"}
+          </Button>
+          {!user && <p className="text-[10px] text-destructive text-center">※ ログインが必要です</p>}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 // ---- Reviews Section ----
 const ReviewsSection = ({ shopId }: { shopId?: string }) => {
@@ -202,8 +335,7 @@ const ShopDetailPage = () => {
       const { data } = await supabase
         .from("shop_edit_submissions")
         .select("budget_min, spoken_languages, has_credit_card, seat_count, selected_categories")
-        .eq("shop_id", id!)
-        ;
+        .eq("shop_id", id!);
       return data || [];
     },
   });
@@ -252,8 +384,16 @@ const ShopDetailPage = () => {
   // Swipe-right to go back
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
+  const [swipeDx, setSwipeDx] = useState(0);
+  const [storyLightbox, setStoryLightbox] = useState<{ photos: StoryPhoto[]; startIndex: number } | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Overview settings modal
+  const [settingsField, setSettingsField] = useState<"budget" | "seats" | "language" | "payment" | null>(null);
+
+  // Thumbnail settings
+  const thumbFileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: shopPhotos } = useShopPhotos(id);
   const addPhoto = useAddShopPhoto();
@@ -279,6 +419,14 @@ const ShopDetailPage = () => {
     finally { setUploading(false); if (fileInputRef.current) fileInputRef.current.value = ""; }
   };
 
+  const handleThumbPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !id) return;
+    setUploading(true);
+    try { await addPhoto.mutateAsync({ shopId: id, file }); } catch { }
+    finally { setUploading(false); if (thumbFileInputRef.current) thumbFileInputRef.current.value = ""; }
+  };
+
   const handleFollow = () => {
     if (!id) return;
     const newFollowing = !isFollowing;
@@ -292,7 +440,6 @@ const ShopDetailPage = () => {
 
   const handleCheckIn = () => {
     if (!user) { setAuthOpen(true); return; }
-    // Simple check-in feedback
     alert("チェックインしました！🎉");
   };
 
@@ -322,10 +469,18 @@ const ShopDetailPage = () => {
 
   return (
     <div
-      className="min-h-screen bg-background pb-20"
+      className="min-h-screen bg-background pb-20 relative"
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0].clientX;
         touchStartY.current = e.touches[0].clientY;
+        setSwipeDx(0);
+      }}
+      onTouchMove={(e) => {
+        if (touchStartX.current === null || touchStartY.current === null) return;
+        const dx = e.touches[0].clientX - touchStartX.current;
+        const dy = Math.abs(e.touches[0].clientY - touchStartY.current);
+        if (dx > 20 && dy < 80) setSwipeDx(dx);
+        else setSwipeDx(0);
       }}
       onTouchEnd={(e) => {
         if (touchStartX.current === null || touchStartY.current === null) return;
@@ -334,8 +489,21 @@ const ShopDetailPage = () => {
         if (dx > 100 && dy < 80) navigate(-1);
         touchStartX.current = null;
         touchStartY.current = null;
+        setSwipeDx(0);
       }}
     >
+      {/* Swipe-back indicator on left side */}
+      {swipeDx > 30 && (
+        <div
+          className="fixed left-0 top-1/2 -translate-y-1/2 z-[60] flex items-center justify-center transition-all"
+          style={{ opacity: Math.min(1, swipeDx / 100), transform: `translateX(${Math.min(swipeDx * 0.3, 30)}px) translateY(-50%)` }}
+        >
+          <div className="w-10 h-10 rounded-full bg-primary/80 backdrop-blur-sm flex items-center justify-center shadow-lg">
+            <ArrowLeft className="w-5 h-5 text-primary-foreground" />
+          </div>
+        </div>
+      )}
+
       {/* Ticker */}
       <Ticker />
 
@@ -348,8 +516,7 @@ const ShopDetailPage = () => {
         <ArrowLeft className="w-5 h-5 text-white" />
       </button>
 
-
-      {/* Hero video/image */}
+      {/* Hero video/image with settings button */}
       <div className="relative w-full aspect-video bg-black overflow-hidden">
         {(heroPlaying || heroVideo) && heroVideo ? (
           <video src={heroVideo} autoPlay loop muted={heroMuted} playsInline className="w-full h-full object-cover" />
@@ -373,6 +540,16 @@ const ShopDetailPage = () => {
             {heroMuted ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-white" />}
           </button>
         )}
+
+        {/* Settings button on thumbnail - bottom right */}
+        <button
+          onClick={() => thumbFileInputRef.current?.click()}
+          className="absolute bottom-3 right-3 z-20 w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center hover:bg-black/70 transition-colors"
+          title="写真を追加"
+        >
+          <Settings className="w-4 h-4 text-white" />
+        </button>
+        <input ref={thumbFileInputRef} type="file" accept="image/*,video/*" className="hidden" onChange={handleThumbPhotoUpload} />
 
         {/* Bottom info on hero */}
         <div className="absolute bottom-0 left-0 right-0 p-4">
@@ -406,7 +583,9 @@ const ShopDetailPage = () => {
               const d = new Date(photos[0].created_at);
               const label = `${d.getFullYear().toString().slice(2)}年${d.getMonth()+1}月${d.getDate()}日`;
               return (
-                <button key={dateKey} className="flex flex-col items-center gap-1 shrink-0" onClick={() => setLightboxUrl(thumb)}>
+                <button key={dateKey} className="flex flex-col items-center gap-1 shrink-0"
+                  onClick={() => setStoryLightbox({ photos: photos.map(p => ({ image_url: p.image_url, created_at: p.created_at })), startIndex: 0 })}
+                >
                   <div className="w-16 h-16 rounded-full p-[2px]" style={{ background: "linear-gradient(135deg, hsl(340,80%,55%), hsl(30,100%,55%), hsl(50,100%,50%))" }}>
                     <img src={thumb} alt={dateKey} className="w-full h-full rounded-full object-cover border-2 border-background" />
                   </div>
@@ -419,9 +598,8 @@ const ShopDetailPage = () => {
         );
       })()}
 
-      {/* Instagram-style stats: Followers & Reviews circles + Follow & Check-In buttons */}
+      {/* Instagram-style stats */}
       <div className="px-4 py-3 flex items-center gap-3 border-b border-border">
-        {/* Circles */}
         <div className="flex items-center gap-4 flex-1">
           <div className="flex flex-col items-center cursor-default">
             <div className="w-12 h-12 rounded-full bg-muted border-2 border-primary/30 flex items-center justify-center">
@@ -438,24 +616,13 @@ const ShopDetailPage = () => {
             <span className="text-[9px] text-muted-foreground">Reviews</span>
           </div>
         </div>
-
-        {/* Buttons */}
         <div className="flex gap-2">
-          <Button
-            onClick={handleFollow}
-            size="sm"
-            className={`rounded-full text-xs font-bold px-4 h-9 ${isFollowing ? "bg-muted text-foreground hover:bg-muted/80" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
-          >
+          <Button onClick={handleFollow} size="sm"
+            className={`rounded-full text-xs font-bold px-4 h-9 ${isFollowing ? "bg-muted text-foreground hover:bg-muted/80" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>
             {isFollowing ? "Following" : "Follow"}
           </Button>
-          <Button
-            onClick={handleCheckIn}
-            size="sm"
-            variant="outline"
-            className="rounded-full text-xs font-bold px-4 h-9"
-          >
-            <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-            Check-In
+          <Button onClick={handleCheckIn} size="sm" variant="outline" className="rounded-full text-xs font-bold px-4 h-9">
+            <CheckCircle2 className="w-3.5 h-3.5 mr-1" />Check-In
           </Button>
         </div>
       </div>
@@ -464,17 +631,12 @@ const ShopDetailPage = () => {
       <div className="px-4 pt-3 sticky top-0 bg-background z-30">
         <div className="flex rounded-xl bg-muted/50 border border-border p-1">
           {tabs.map(tab => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
+            <button key={tab.key} onClick={() => setActiveTab(tab.key)}
               className={`flex-1 py-2 rounded-lg text-[11px] font-bold transition-all ${
                 activeTab === tab.key
-                  ? tab.key === "reservation"
-                    ? "bg-accent text-accent-foreground shadow-sm"
-                    : "bg-primary text-primary-foreground shadow-sm"
+                  ? tab.key === "reservation" ? "bg-accent text-accent-foreground shadow-sm" : "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
+              }`}>
               {tab.label}
             </button>
           ))}
@@ -485,13 +647,7 @@ const ShopDetailPage = () => {
       <div className="pt-3">
         {activeTab === "reservation" && (
           <div className="px-4 pb-4">
-            <ReservationModal
-              restaurantName={shop.name}
-              shopId={shop.id}
-              open={true}
-              onOpenChange={() => {}}
-              inline
-            />
+            <ReservationModal restaurantName={shop.name} shopId={shop.id} open={true} onOpenChange={() => {}} inline />
           </div>
         )}
 
@@ -499,36 +655,46 @@ const ShopDetailPage = () => {
           <div className="px-4 space-y-3 pb-4">
             {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
             <div className="grid grid-cols-3 gap-2">
+              <div className="bg-muted/50 rounded-lg p-3 relative">
+                <button onClick={() => setSettingsField("budget")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                  <Settings className="w-3 h-3 text-primary" />
+                </button>
+                <Clock className="w-4 h-4 mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.avgBudget || avgPrice || "—"}</p>
+                {aggregatedData.avgBudget && <p className="text-[8px] text-muted-foreground mt-0.5">ユーザー報告</p>}
+              </div>
+              <div className="bg-muted/50 rounded-lg p-3 relative">
+                <button onClick={() => setSettingsField("seats")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                  <Settings className="w-3 h-3 text-primary" />
+                </button>
+                <Users className="w-4 h-4 mb-1 text-primary" />
+                <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
+                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.reportedSeats || seats}{t("generic.seat")}</p>
+              </div>
               <div className="bg-muted/50 rounded-lg p-3">
                 <Clock className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">{t("detail.hours")}</p>
                 <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{hours || "—"}</p>
               </div>
-              <div className="bg-muted/50 rounded-lg p-3">
-                <Star className="w-4 h-4 mb-1 text-primary" />
-                <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.avgBudget || avgPrice || "—"}</p>
-                {aggregatedData.avgBudget && (
-                  <p className="text-[8px] text-muted-foreground mt-0.5">ユーザー報告</p>
-                )}
-              </div>
-              <div className="bg-muted/50 rounded-lg p-3">
-                <Users className="w-4 h-4 mb-1 text-primary" />
-                <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.reportedSeats || seats}{t("generic.seat")}</p>
-              </div>
             </div>
 
-            {/* 言語 & 決済 */}
+            {/* 言語 & 決済 with settings */}
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-muted/50 rounded-lg p-3">
+              <div className="bg-muted/50 rounded-lg p-3 relative">
+                <button onClick={() => setSettingsField("language")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                  <Settings className="w-3 h-3 text-primary" />
+                </button>
                 <Globe className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">言語</p>
                 <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
                   {aggregatedData.hasEnglish ? "◎ 英語対応" : "ー"}
                 </p>
               </div>
-              <div className="bg-muted/50 rounded-lg p-3">
+              <div className="bg-muted/50 rounded-lg p-3 relative">
+                <button onClick={() => setSettingsField("payment")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                  <Settings className="w-3 h-3 text-primary" />
+                </button>
                 <CreditCard className="w-4 h-4 mb-1 text-primary" />
                 <p className="text-[9px] text-muted-foreground">決済</p>
                 <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
@@ -619,11 +785,21 @@ const ShopDetailPage = () => {
         <span className="text-xs font-black">今すぐ編集</span>
       </button>
 
-      {/* Lightbox */}
+      {/* Stories Lightbox */}
+      {storyLightbox && (
+        <StoriesLightbox photos={storyLightbox.photos} startIndex={storyLightbox.startIndex} onClose={() => setStoryLightbox(null)} />
+      )}
+
+      {/* Simple Lightbox */}
       {lightboxUrl && (
         <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center" onClick={() => setLightboxUrl(null)}>
           <img src={lightboxUrl} alt="Photo" className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg" />
         </div>
+      )}
+
+      {/* Overview settings modal */}
+      {settingsField && id && (
+        <OverviewSettingsModal open={!!settingsField} onOpenChange={v => { if (!v) setSettingsField(null); }} shopId={id} field={settingsField} />
       )}
 
       {/* Modals */}
