@@ -190,6 +190,7 @@ const AdminDashboard = () => {
   const [showHoursModal, setShowHoursModal] = useState(false);
   const [editOpenTime, setEditOpenTime] = useState("");
   const [editCloseTime, setEditCloseTime] = useState("");
+  const [editReservationDuration, setEditReservationDuration] = useState<number>(120);
   const [savingHours, setSavingHours] = useState(false);
 
   // Timetable reservation edit modal
