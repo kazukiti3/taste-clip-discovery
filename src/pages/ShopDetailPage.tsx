@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard, Settings, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -72,7 +72,6 @@ const StoriesLightbox = ({ photos, startIndex, onClose }: { photos: StoryPhoto[]
 
   return (
     <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center" onClick={onClose}>
-      {/* Progress bar */}
       <div className="absolute top-4 left-4 right-4 flex gap-1 z-10">
         {photos.map((_, i) => (
           <div key={i} className="flex-1 h-0.5 rounded-full overflow-hidden bg-white/30">
@@ -80,17 +79,9 @@ const StoriesLightbox = ({ photos, startIndex, onClose }: { photos: StoryPhoto[]
           </div>
         ))}
       </div>
-
-      {/* Close */}
       <button onClick={onClose} className="absolute top-10 right-4 z-10 text-white/80 hover:text-white"><X className="w-6 h-6" /></button>
-
-      {/* Counter */}
       <span className="absolute top-10 left-4 z-10 text-white/70 text-xs font-bold">{currentIndex + 1} / {photos.length}</span>
-
-      {/* Image */}
       <img src={photos[currentIndex].image_url} alt="" className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg" onClick={e => e.stopPropagation()} />
-
-      {/* Nav areas */}
       {currentIndex > 0 && (
         <button onClick={goPrev} className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center">
           <ChevronLeft className="w-5 h-5 text-white" />
@@ -101,8 +92,6 @@ const StoriesLightbox = ({ photos, startIndex, onClose }: { photos: StoryPhoto[]
           <ChevronRight className="w-5 h-5 text-white" />
         </button>
       )}
-
-      {/* Tap right half to go next */}
       <div className="absolute inset-0 flex">
         <div className="w-1/3 h-full" onClick={goPrev} />
         <div className="w-1/3 h-full" onClick={e => e.stopPropagation()} />
@@ -112,22 +101,24 @@ const StoriesLightbox = ({ photos, startIndex, onClose }: { photos: StoryPhoto[]
   );
 };
 
-// ---- Overview Settings Modal ----
+// ---- Overview Settings Modal (NO LOGIN REQUIRED) ----
 const OverviewSettingsModal = ({ open, onOpenChange, shopId, field }: { open: boolean; onOpenChange: (v: boolean) => void; shopId: string; field: "budget" | "seats" | "language" | "payment" }) => {
   const [budgetMin, setBudgetMin] = useState("");
   const [seatCount, setSeatCount] = useState("");
   const [language, setLanguage] = useState("英語");
   const [hasCard, setHasCard] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const { user } = useAuth();
 
   const titles: Record<string, string> = { budget: "予算情報を追加", seats: "座席情報を追加", language: "言語情報を追加", payment: "決済情報を追加" };
 
   const handleSubmit = async () => {
-    if (!user) return;
     setSubmitting(true);
     try {
-      const payload: any = { shop_id: shopId, submitted_by: user.id };
+      // Use anonymous device ID as submitter for non-logged-in users
+      const deviceId = localStorage.getItem("device_id") || crypto.randomUUID();
+      localStorage.setItem("device_id", deviceId);
+
+      const payload: any = { shop_id: shopId, submitted_by: deviceId };
       if (field === "budget") payload.budget_min = parseInt(budgetMin) || null;
       if (field === "seats") payload.seat_count = parseInt(seatCount) || null;
       if (field === "language") payload.spoken_languages = [language];
@@ -178,7 +169,53 @@ const OverviewSettingsModal = ({ open, onOpenChange, shopId, field }: { open: bo
           <Button onClick={handleSubmit} disabled={submitting} className="w-full text-xs font-bold" size="sm">
             {submitting ? "送信中..." : "情報を追加"}
           </Button>
-          {!user && <p className="text-[10px] text-destructive text-center">※ ログインが必要です</p>}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ---- Hero Media Settings Modal ----
+const HeroMediaSettingsModal = ({ open, onOpenChange, shopId, shopPhotos, onUpload }: {
+  open: boolean; onOpenChange: (v: boolean) => void; shopId: string;
+  shopPhotos: Array<{ id: string; image_url: string; file_path: string }>;
+  onUpload: (file: File) => Promise<void>;
+}) => {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  // Show up to 5 hero media
+  const heroMedia = shopPhotos.slice(0, 5);
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try { await onUpload(file); } finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-[360px] rounded-2xl">
+        <DialogHeader><DialogTitle className="text-sm font-bold">メイン写真・動画を管理</DialogTitle></DialogHeader>
+        <div className="space-y-3 pt-2">
+          <p className="text-[10px] text-muted-foreground">最大5枚の写真・動画が3秒ごとに自動切り替えされます</p>
+          <div className="grid grid-cols-3 gap-2">
+            {heroMedia.map((m, i) => (
+              <div key={m.id} className="relative aspect-square rounded-lg overflow-hidden border border-border">
+                <img src={m.image_url} alt="" className="w-full h-full object-cover" />
+                <span className="absolute top-1 left-1 bg-black/60 text-white text-[8px] px-1 rounded">{i + 1}</span>
+              </div>
+            ))}
+            {heroMedia.length < 5 && (
+              <button onClick={() => fileRef.current?.click()} disabled={uploading}
+                className="aspect-square rounded-lg border-2 border-dashed border-border flex items-center justify-center hover:bg-muted/30 transition-colors">
+                <ImagePlus className="w-5 h-5 text-muted-foreground" />
+              </button>
+            )}
+          </div>
+          <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={handleFile} />
+          {uploading && <p className="text-[10px] text-primary text-center">アップロード中...</p>}
+          <p className="text-[9px] text-muted-foreground text-center">写真をアップロードするとメインビジュアルに表示されます</p>
         </div>
       </DialogContent>
     </Dialog>
@@ -327,7 +364,6 @@ const ShopDetailPage = () => {
   const { isFavorited, toggleFavorite } = useFavorites(user?.id);
   const { data: reviews } = useReviews(id);
 
-  // Fetch user submissions for aggregated data (language, payment, budget)
   const { data: submissions } = useQuery({
     queryKey: ["shop_submissions", id],
     enabled: !!id,
@@ -340,18 +376,14 @@ const ShopDetailPage = () => {
     },
   });
 
-  // Aggregate submission data
   const aggregatedData = useMemo(() => {
     if (!submissions || submissions.length === 0) return { hasEnglish: false, hasCreditCard: false, avgBudget: null as string | null, reportedSeats: null as number | null };
-    
     const englishCount = submissions.filter(s => s.spoken_languages?.includes("英語")).length;
     const creditCount = submissions.filter(s => s.has_credit_card === true).length;
     const budgets = submissions.filter(s => s.budget_min).map(s => s.budget_min!);
     const seats = submissions.filter(s => s.seat_count).map(s => s.seat_count!);
-    
     const avgBudgetVal = budgets.length > 0 ? Math.round(budgets.reduce((a, b) => a + b, 0) / budgets.length) : null;
     const avgBudgetStr = avgBudgetVal ? `${(avgBudgetVal / 1000).toFixed(0)},000ドン` : null;
-    
     return {
       hasEnglish: englishCount > submissions.length * 0.3,
       hasCreditCard: creditCount > submissions.length * 0.3,
@@ -381,19 +413,14 @@ const ShopDetailPage = () => {
       return stored ? parseInt(stored) : 0;
     } catch { return 0; }
   });
-  // Swipe-right to go back
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
-  const [swipeDx, setSwipeDx] = useState(0);
   const [storyLightbox, setStoryLightbox] = useState<{ photos: StoryPhoto[]; startIndex: number } | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Overview settings modal
   const [settingsField, setSettingsField] = useState<"budget" | "seats" | "language" | "payment" | null>(null);
+  const [heroSettingsOpen, setHeroSettingsOpen] = useState(false);
 
-  // Thumbnail settings
-  const thumbFileInputRef = useRef<HTMLInputElement>(null);
+  // Hero carousel state
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
 
   const { data: shopPhotos } = useShopPhotos(id);
   const addPhoto = useAddShopPhoto();
@@ -411,6 +438,29 @@ const ShopDetailPage = () => {
   const categories: string[] = (shop?.categories as string[]) || [];
   const heroImage = shop?.image_url || "/placeholder.svg";
 
+  // Build hero media array: max 5 items (shop main image + uploaded photos)
+  const heroMedia = useMemo(() => {
+    const items: { url: string; type: "image" | "video" }[] = [];
+    if (heroVideo) items.push({ url: heroVideo, type: "video" });
+    else items.push({ url: heroImage, type: "image" });
+    if (shopPhotos) {
+      for (const p of shopPhotos) {
+        if (items.length >= 5) break;
+        items.push({ url: p.image_url, type: "image" });
+      }
+    }
+    return items;
+  }, [heroVideo, heroImage, shopPhotos]);
+
+  // Auto-rotate hero every 3 seconds
+  useEffect(() => {
+    if (heroMedia.length <= 1) return;
+    const timer = setInterval(() => {
+      setHeroSlideIndex(prev => (prev + 1) % heroMedia.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [heroMedia.length]);
+
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !id) return;
@@ -419,12 +469,9 @@ const ShopDetailPage = () => {
     finally { setUploading(false); if (fileInputRef.current) fileInputRef.current.value = ""; }
   };
 
-  const handleThumbPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !id) return;
-    setUploading(true);
-    try { await addPhoto.mutateAsync({ shopId: id, file }); } catch { }
-    finally { setUploading(false); if (thumbFileInputRef.current) thumbFileInputRef.current.value = ""; }
+  const handleHeroUpload = async (file: File) => {
+    if (!id) return;
+    await addPhoto.mutateAsync({ shopId: id, file });
   };
 
   const handleFollow = () => {
@@ -442,6 +489,31 @@ const ShopDetailPage = () => {
     if (!user) { setAuthOpen(true); return; }
     alert("チェックインしました！🎉");
   };
+
+  // Tab swipe handling
+  const tabKeys = ["reservation", "overview", "menu", "reviews"] as const;
+  const tabTouchStartX = useRef<number | null>(null);
+  const tabTouchStartY = useRef<number | null>(null);
+
+  const onTabTouchStart = useCallback((e: React.TouchEvent) => {
+    tabTouchStartX.current = e.touches[0].clientX;
+    tabTouchStartY.current = e.touches[0].clientY;
+  }, []);
+
+  const onTabTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (tabTouchStartX.current === null || tabTouchStartY.current === null) return;
+    const dx = e.changedTouches[0].clientX - tabTouchStartX.current;
+    const dy = Math.abs(e.changedTouches[0].clientY - tabTouchStartY.current);
+    tabTouchStartX.current = null;
+    tabTouchStartY.current = null;
+    if (Math.abs(dx) < 60 || dy > 80) return;
+    const currentIdx = tabKeys.indexOf(activeTab);
+    if (dx < -60 && currentIdx < tabKeys.length - 1) {
+      setActiveTab(tabKeys[currentIdx + 1]);
+    } else if (dx > 60 && currentIdx > 0) {
+      setActiveTab(tabKeys[currentIdx - 1]);
+    }
+  }, [activeTab]);
 
   if (isLoading) {
     return (
@@ -467,43 +539,10 @@ const ShopDetailPage = () => {
     { key: "reviews" as const, label: t("detail.reviews") },
   ];
 
-  return (
-    <div
-      className="min-h-screen bg-background pb-20 relative"
-      onTouchStart={(e) => {
-        touchStartX.current = e.touches[0].clientX;
-        touchStartY.current = e.touches[0].clientY;
-        setSwipeDx(0);
-      }}
-      onTouchMove={(e) => {
-        if (touchStartX.current === null || touchStartY.current === null) return;
-        const dx = e.touches[0].clientX - touchStartX.current;
-        const dy = Math.abs(e.touches[0].clientY - touchStartY.current);
-        if (dx > 20 && dy < 80) setSwipeDx(dx);
-        else setSwipeDx(0);
-      }}
-      onTouchEnd={(e) => {
-        if (touchStartX.current === null || touchStartY.current === null) return;
-        const dx = e.changedTouches[0].clientX - touchStartX.current;
-        const dy = Math.abs(e.changedTouches[0].clientY - touchStartY.current);
-        if (dx > 100 && dy < 80) navigate(-1);
-        touchStartX.current = null;
-        touchStartY.current = null;
-        setSwipeDx(0);
-      }}
-    >
-      {/* Swipe-back indicator on left side */}
-      {swipeDx > 30 && (
-        <div
-          className="fixed left-0 top-1/2 -translate-y-1/2 z-[60] flex items-center justify-center transition-all"
-          style={{ opacity: Math.min(1, swipeDx / 100), transform: `translateX(${Math.min(swipeDx * 0.3, 30)}px) translateY(-50%)` }}
-        >
-          <div className="w-10 h-10 rounded-full bg-primary/80 backdrop-blur-sm flex items-center justify-center shadow-lg">
-            <ArrowLeft className="w-5 h-5 text-primary-foreground" />
-          </div>
-        </div>
-      )}
+  const currentSlide = heroMedia[heroSlideIndex % heroMedia.length];
 
+  return (
+    <div className="min-h-screen bg-background pb-20 relative">
       {/* Ticker */}
       <Ticker />
 
@@ -516,40 +555,41 @@ const ShopDetailPage = () => {
         <ArrowLeft className="w-5 h-5 text-white" />
       </button>
 
-      {/* Hero video/image with settings button */}
+      {/* Hero carousel with max 5 items, auto-rotating every 3s */}
       <div className="relative w-full aspect-video bg-black overflow-hidden">
-        {(heroPlaying || heroVideo) && heroVideo ? (
-          <video src={heroVideo} autoPlay loop muted={heroMuted} playsInline className="w-full h-full object-cover" />
+        {currentSlide?.type === "video" ? (
+          <video src={currentSlide.url} autoPlay loop muted={heroMuted} playsInline className="w-full h-full object-cover" />
         ) : (
-          <img src={heroImage} alt={shop.name} className="w-full h-full object-cover" />
+          <img src={currentSlide?.url || heroImage} alt={shop.name} className="w-full h-full object-cover transition-opacity duration-500" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
-        {/* Badges */}
+        {/* Carousel dots */}
+        {heroMedia.length > 1 && (
+          <div className="absolute top-3 right-14 flex gap-1 z-10">
+            {heroMedia.map((_, i) => (
+              <div key={i} className={`w-1.5 h-1.5 rounded-full transition-all ${i === heroSlideIndex % heroMedia.length ? "bg-white scale-125" : "bg-white/40"}`} />
+            ))}
+          </div>
+        )}
+
         <ShopBadges shop={shop} size="lg" className="absolute top-4 right-4 z-20 flex gap-2.5" />
 
-        {!heroPlaying && heroVideo && (
-          <button onClick={() => setHeroPlaying(true)}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/30 transition-all">
-            <Play className="w-6 h-6 text-white fill-white" />
-          </button>
-        )}
-        {heroPlaying && (
+        {currentSlide?.type === "video" && (
           <button onClick={() => setHeroMuted(!heroMuted)}
             className="absolute top-3 left-14 w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center">
             {heroMuted ? <VolumeX className="w-4 h-4 text-white" /> : <Volume2 className="w-4 h-4 text-white" />}
           </button>
         )}
 
-        {/* Settings button on thumbnail - bottom right */}
+        {/* Settings button on hero - opens media manager */}
         <button
-          onClick={() => thumbFileInputRef.current?.click()}
+          onClick={() => setHeroSettingsOpen(true)}
           className="absolute bottom-3 right-3 z-20 w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center hover:bg-black/70 transition-colors"
-          title="写真を追加"
+          title="写真・動画を管理"
         >
           <Settings className="w-4 h-4 text-white" />
         </button>
-        <input ref={thumbFileInputRef} type="file" accept="image/*,video/*" className="hidden" onChange={handleThumbPhotoUpload} />
 
         {/* Bottom info on hero */}
         <div className="absolute bottom-0 left-0 right-0 p-4">
@@ -643,8 +683,8 @@ const ShopDetailPage = () => {
         </div>
       </div>
 
-      {/* Tab content */}
-      <div className="pt-3">
+      {/* Tab content with swipe to change tabs */}
+      <div className="pt-3" onTouchStart={onTabTouchStart} onTouchEnd={onTabTouchEnd}>
         {activeTab === "reservation" && (
           <div className="px-4 pb-4">
             <ReservationModal restaurantName={shop.name} shopId={shop.id} open={true} onOpenChange={() => {}} inline />
@@ -679,7 +719,6 @@ const ShopDetailPage = () => {
               </div>
             </div>
 
-            {/* 言語 & 決済 with settings */}
             <div className="grid grid-cols-2 gap-2">
               <div className="bg-muted/50 rounded-lg p-3 relative">
                 <button onClick={() => setSettingsField("language")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
@@ -708,7 +747,6 @@ const ShopDetailPage = () => {
               <ExternalLink className="w-4 h-4" />Googleで詳細を見る
             </button>
 
-            {/* Photos */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black text-foreground">写真</h3>
@@ -800,6 +838,17 @@ const ShopDetailPage = () => {
       {/* Overview settings modal */}
       {settingsField && id && (
         <OverviewSettingsModal open={!!settingsField} onOpenChange={v => { if (!v) setSettingsField(null); }} shopId={id} field={settingsField} />
+      )}
+
+      {/* Hero media settings modal */}
+      {heroSettingsOpen && id && shopPhotos && (
+        <HeroMediaSettingsModal
+          open={heroSettingsOpen}
+          onOpenChange={setHeroSettingsOpen}
+          shopId={id}
+          shopPhotos={shopPhotos}
+          onUpload={handleHeroUpload}
+        />
       )}
 
       {/* Modals */}
