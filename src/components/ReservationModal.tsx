@@ -390,37 +390,6 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                 </PopoverContent>
               </Popover>
 
-              {/* Party size selector - above the floor map */}
-              <div className="flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span className="text-xs font-bold text-foreground shrink-0">{t("reservation.partySize")}:</span>
-                <div className="flex gap-1 flex-1">
-                  {[1, 2, 3, 4].map(n => (
-                    <button
-                      key={n}
-                      onClick={() => setPartySize(n)}
-                      className={`flex-1 h-8 rounded-lg text-xs font-bold transition-all ${
-                        partySize === n
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-foreground hover:bg-muted/80"
-                      }`}
-                    >
-                      {n}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => setShowLargePartyModal(true)}
-                    className={`flex-1 h-8 rounded-lg text-xs font-bold transition-all ${
-                      partySize >= 5
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-foreground hover:bg-muted/80"
-                    }`}
-                  >
-                    {partySize >= 5 ? `${partySize}` : "5+"}
-                  </button>
-                </div>
-              </div>
-
               {/* LIVE / LATER toggle - LIVE first when within open hours */}
               <div className="flex gap-2">
                 <button

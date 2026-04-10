@@ -1,6 +1,5 @@
 import { useState, useRef } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ImagePlus, Star, LogIn, ArrowLeft, X } from "lucide-react";
@@ -334,16 +333,16 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
       </DrawerContent>
     </Drawer>
 
-    {/* Detailed Rating Modal */}
-    <Dialog open={showRatingModal} onOpenChange={setShowRatingModal}>
-      <DialogContent className="max-w-sm rounded-2xl p-0 gap-0 max-h-[85vh] overflow-hidden">
+    {/* Detailed Rating Drawer - swipe to close */}
+    <Drawer open={showRatingModal} onOpenChange={setShowRatingModal}>
+      <DrawerContent className="max-h-[85vh] rounded-t-2xl">
         <div className="flex items-center justify-between p-4 border-b border-border">
           <h3 className="text-base font-black text-foreground">⭐ 詳細評価</h3>
           <button onClick={() => setShowRatingModal(false)} className="p-1 rounded-lg hover:bg-muted">
             <X className="w-5 h-5 text-muted-foreground" />
           </button>
         </div>
-        <div className="overflow-y-auto p-4 space-y-4">
+        <div className="overflow-y-auto p-4 space-y-4 max-h-[75vh]">
           {/* Overall */}
           <div className="space-y-2">
             <label className="text-xs font-bold text-foreground">総合評価</label>
@@ -413,8 +412,8 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
             完了
           </Button>
         </div>
-      </DialogContent>
-    </Dialog>
+      </DrawerContent>
+    </Drawer>
     </>
   );
 };
