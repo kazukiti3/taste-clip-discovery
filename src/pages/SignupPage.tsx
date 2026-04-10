@@ -23,13 +23,21 @@ const SignupPage = () => {
     }
     setLoading(true);
 
+    // Normalize invite code: trim whitespace, case-insensitive "admin" shortcut
+    let normalizedCode = inviteCode.trim();
+    if (normalizedCode.toLowerCase() === "admin") {
+      normalizedCode = "TASTE-DIAMOND-001";
+    } else {
+      normalizedCode = normalizedCode.toUpperCase();
+    }
+
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
           display_name: displayName.trim(),
-          invite_code: inviteCode.trim() || "",
+          invite_code: normalizedCode || "",
         },
         emailRedirectTo: window.location.origin,
       },
@@ -164,7 +172,7 @@ const SignupPage = () => {
               <div className="flex items-start gap-1.5 mt-1.5">
                 <Info className="w-3 h-3 text-muted-foreground mt-0.5 shrink-0" />
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  招待コードをお持ちの方は入力してください。コントリビューターとして地域のレストラン情報を共有できます。
+                  招待コードをお持ちの方は入力してください。入力するとコントリビューターとして登録できます。
                 </p>
               </div>
             </div>
