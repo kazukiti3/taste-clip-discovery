@@ -175,7 +175,7 @@ const AdminDashboard = () => {
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getVNMinutes);
   const [activeTab, setActiveTab] = useState<"seats" | "capture" | "submissions" | "hours" | "history">("seats");
-  const [cameraSubTab, setCameraSubTab] = useState<"camera" | "devices" | "gallery">("camera");
+  const [cameraSubTab, setCameraSubTab] = useState<"camera" | "devices" | "gallery" | "mapping" | "debug">("camera");
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
   const [showLayoutEditor, setShowLayoutEditor] = useState(false);
