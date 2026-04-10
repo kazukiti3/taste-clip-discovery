@@ -718,8 +718,8 @@ const ShopDetailPage = () => {
         </div>
       </div>
 
-      {/* Tab content with swipe to change tabs */}
-      <div className="pt-3" onTouchStart={onTabTouchStart} onTouchEnd={onTabTouchEnd}>
+      {/* Tab content */}
+      <div className="pt-3">
         {activeTab === "reservation" && (
           <div className="px-4 pb-4">
             <ReservationModal restaurantName={shop.name} shopId={shop.id} open={true} onOpenChange={() => {}} inline />
