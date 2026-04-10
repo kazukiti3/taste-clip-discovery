@@ -12,6 +12,7 @@ import MobileFilterOverlay from "@/components/MobileFilterOverlay";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ShopBadges from "@/components/ShopBadges";
+import AddShopModal from "@/components/AddShopModal";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import goroichiThumb from "@/assets/goroichi-thumbnail.png";
