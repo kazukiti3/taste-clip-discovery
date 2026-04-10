@@ -421,6 +421,13 @@ const ShopDetailPage = () => {
 
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const heroTouchStartX = useRef<number | null>(null);
+  const heroAutoTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Swipe-back state for this page
+  const [swipeDx, setSwipeDx] = useState(0);
+  const swipeStartX = useRef<number | null>(null);
+  const swipeStartY = useRef<number | null>(null);
 
   const { data: shopPhotos } = useShopPhotos(id);
   const addPhoto = useAddShopPhoto();
