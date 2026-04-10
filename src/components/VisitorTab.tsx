@@ -271,6 +271,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [quickReserveOpen, setQuickReserveOpen] = useState(false);
   const [mealMode, setMealMode] = useState<"lunch" | "dinner" | null>(null);
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
+  const [addShopOpen, setAddShopOpen] = useState(false);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [storyLocation, setStoryLocation] = useState<{ id: string; label: string } | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
