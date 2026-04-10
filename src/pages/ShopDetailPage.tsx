@@ -203,7 +203,7 @@ const ShopDetailPage = () => {
         .from("shop_edit_submissions")
         .select("budget_min, spoken_languages, has_credit_card, seat_count, selected_categories")
         .eq("shop_id", id!)
-        .eq("status", "pending");
+        ;
       return data || [];
     },
   });
