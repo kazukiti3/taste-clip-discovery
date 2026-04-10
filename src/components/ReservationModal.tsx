@@ -73,9 +73,9 @@ const mapPosition = (seat: DbSeat, allSeats: DbSeat[]) => {
   };
 };
 
-const computeEndTime = (startTime: string): string => {
+const computeEndTime = (startTime: string, durationMin: number = 120): string => {
   const [h, m] = startTime.split(":").map(Number);
-  const totalMin = h * 60 + m + 120;
+  const totalMin = h * 60 + m + durationMin;
   const endH = Math.floor(totalMin / 60) % 24;
   const endM = totalMin % 60;
   return `${endH.toString().padStart(2, "0")}:${endM.toString().padStart(2, "0")}`;
