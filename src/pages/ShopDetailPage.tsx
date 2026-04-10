@@ -459,14 +459,55 @@ const ShopDetailPage = () => {
     return items;
   }, [heroVideo, heroImage, shopPhotos]);
 
-  // Auto-rotate hero every 3 seconds
-  useEffect(() => {
+  // Auto-rotate hero every 3 seconds (pause on manual swipe)
+  const resetHeroTimer = useCallback(() => {
+    if (heroAutoTimer.current) clearInterval(heroAutoTimer.current);
     if (heroMedia.length <= 1) return;
-    const timer = setInterval(() => {
+    heroAutoTimer.current = setInterval(() => {
       setHeroSlideIndex(prev => (prev + 1) % heroMedia.length);
     }, 3000);
-    return () => clearInterval(timer);
   }, [heroMedia.length]);
+
+  useEffect(() => {
+    resetHeroTimer();
+    return () => { if (heroAutoTimer.current) clearInterval(heroAutoTimer.current); };
+  }, [resetHeroTimer]);
+
+  // Hero swipe handlers
+  const onHeroTouchStart = useCallback((e: React.TouchEvent) => {
+    heroTouchStartX.current = e.touches[0].clientX;
+  }, []);
+  const onHeroTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (heroTouchStartX.current === null) return;
+    const dx = e.changedTouches[0].clientX - heroTouchStartX.current;
+    heroTouchStartX.current = null;
+    if (Math.abs(dx) < 50) return;
+    if (dx < -50) setHeroSlideIndex(prev => (prev + 1) % heroMedia.length);
+    else if (dx > 50) setHeroSlideIndex(prev => (prev - 1 + heroMedia.length) % heroMedia.length);
+    resetHeroTimer();
+  }, [heroMedia.length, resetHeroTimer]);
+
+  // Page-level swipe-back (from left edge)
+  const onPageTouchStart = useCallback((e: React.TouchEvent) => {
+    if (e.touches[0].clientX > 40) return;
+    swipeStartX.current = e.touches[0].clientX;
+    swipeStartY.current = e.touches[0].clientY;
+    setSwipeDx(0);
+  }, []);
+  const onPageTouchMove = useCallback((e: React.TouchEvent) => {
+    if (swipeStartX.current === null || swipeStartY.current === null) return;
+    const dx = e.touches[0].clientX - swipeStartX.current;
+    const dy = Math.abs(e.touches[0].clientY - swipeStartY.current);
+    if (dx > 10 && dy < 80) setSwipeDx(dx);
+    else if (dy > 80) { swipeStartX.current = null; setSwipeDx(0); }
+  }, []);
+  const onPageTouchEnd = useCallback(() => {
+    if (swipeStartX.current === null) return;
+    if (swipeDx > 80) navigate(-1);
+    swipeStartX.current = null;
+    swipeStartY.current = null;
+    setSwipeDx(0);
+  }, [swipeDx, navigate]);
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
