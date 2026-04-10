@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard } from "lucide-react";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
 import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
