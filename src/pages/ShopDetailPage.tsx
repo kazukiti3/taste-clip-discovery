@@ -214,6 +214,9 @@ const ShopDetailPage = () => {
       return stored ? parseInt(stored) : 0;
     } catch { return 0; }
   });
+  // Swipe-right to go back
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -246,12 +249,10 @@ const ShopDetailPage = () => {
     const newFollowing = !isFollowing;
     setIsFollowing(newFollowing);
     localStorage.setItem(`follow_${id}`, JSON.stringify(newFollowing));
-    // Total followers = cumulative tap count, never decreases
-    const totalTaps = parseInt(localStorage.getItem(`followers_total_taps_${id}`) || "0");
-    const newTotalTaps = totalTaps + 1;
-    localStorage.setItem(`followers_total_taps_${id}`, String(newTotalTaps));
-    setFollowerCount(newTotalTaps);
-    localStorage.setItem(`followers_count_${id}`, String(newTotalTaps));
+    const currentCount = parseInt(localStorage.getItem(`followers_count_${id}`) || "0");
+    const newCount = newFollowing ? currentCount + 1 : Math.max(0, currentCount - 1);
+    setFollowerCount(newCount);
+    localStorage.setItem(`followers_count_${id}`, String(newCount));
   };
 
   const handleCheckIn = () => {
@@ -285,7 +286,21 @@ const ShopDetailPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div
+      className="min-h-screen bg-background pb-20"
+      onTouchStart={(e) => {
+        touchStartX.current = e.touches[0].clientX;
+        touchStartY.current = e.touches[0].clientY;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartX.current === null || touchStartY.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX.current;
+        const dy = Math.abs(e.changedTouches[0].clientY - touchStartY.current);
+        if (dx > 100 && dy < 80) navigate(-1);
+        touchStartX.current = null;
+        touchStartY.current = null;
+      }}
+    >
       {/* Ticker */}
       <Ticker />
 
