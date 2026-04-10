@@ -194,6 +194,40 @@ const ShopDetailPage = () => {
   const { isFavorited, toggleFavorite } = useFavorites(user?.id);
   const { data: reviews } = useReviews(id);
 
+  // Fetch user submissions for aggregated data (language, payment, budget)
+  const { data: submissions } = useQuery({
+    queryKey: ["shop_submissions", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("shop_edit_submissions")
+        .select("budget_min, spoken_languages, has_credit_card, seat_count, selected_categories")
+        .eq("shop_id", id!)
+        .eq("status", "pending");
+      return data || [];
+    },
+  });
+
+  // Aggregate submission data
+  const aggregatedData = useMemo(() => {
+    if (!submissions || submissions.length === 0) return { hasEnglish: false, hasCreditCard: false, avgBudget: null as string | null, reportedSeats: null as number | null };
+    
+    const englishCount = submissions.filter(s => s.spoken_languages?.includes("英語")).length;
+    const creditCount = submissions.filter(s => s.has_credit_card === true).length;
+    const budgets = submissions.filter(s => s.budget_min).map(s => s.budget_min!);
+    const seats = submissions.filter(s => s.seat_count).map(s => s.seat_count!);
+    
+    const avgBudgetVal = budgets.length > 0 ? Math.round(budgets.reduce((a, b) => a + b, 0) / budgets.length) : null;
+    const avgBudgetStr = avgBudgetVal ? `${(avgBudgetVal / 1000).toFixed(0)},000ドン` : null;
+    
+    return {
+      hasEnglish: englishCount > submissions.length * 0.3,
+      hasCreditCard: creditCount > submissions.length * 0.3,
+      avgBudget: avgBudgetStr,
+      reportedSeats: seats.length > 0 ? Math.round(seats.reduce((a, b) => a + b, 0) / seats.length) : null,
+    };
+  }, [submissions]);
+
   const shop = shops?.find(s => s.id === id);
 
   const [heroMuted, setHeroMuted] = useState(true);
