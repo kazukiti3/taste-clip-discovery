@@ -739,6 +739,25 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                   </button>
                 );
               })}
+              {/* 8th box: Add Shop */}
+              <button
+                onClick={() => setAddShopOpen(true)}
+                className="flex flex-col items-center gap-1 py-2.5 rounded-xl transition-all active:scale-95"
+                style={{
+                  background: isLunchMode ? "hsla(0, 0%, 0%, 0.05)" : "hsla(0, 0%, 100%, 0.06)",
+                  border: `1px solid ${isLunchMode ? "hsla(0, 0%, 0%, 0.1)" : "hsla(0, 0%, 100%, 0.1)"}`,
+                }}
+              >
+                <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: isLunchMode ? "hsla(0, 0%, 0%, 0.08)" : "hsla(0, 0%, 100%, 0.1)" }}>
+                  <Plus className="w-5 h-5" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.5)" : "hsla(0, 0%, 100%, 0.5)" }} />
+                </div>
+                <span
+                  className="text-[10px] font-bold"
+                  style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}
+                >
+                  店舗を追加
+                </span>
+              </button>
             </div>
           </div>
 
