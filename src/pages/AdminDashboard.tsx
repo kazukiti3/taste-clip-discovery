@@ -25,14 +25,14 @@ import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
 
 const DAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
 
-const getJSTDate = () => {
+const getVNDate = () => {
   const now = new Date();
-  return new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+  return new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
 };
 
-const getJSTMinutes = () => {
-  const jst = getJSTDate();
-  return jst.getHours() * 60 + jst.getMinutes();
+const getVNMinutes = () => {
+  const vn = getVNDate();
+  return vn.getHours() * 60 + vn.getMinutes();
 };
 
 const timeToMinutes = (t: string) => {
