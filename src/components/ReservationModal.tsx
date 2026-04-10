@@ -73,9 +73,9 @@ const mapPosition = (seat: DbSeat, allSeats: DbSeat[]) => {
   };
 };
 
-const computeEndTime = (startTime: string): string => {
+const computeEndTime = (startTime: string, durationMin: number = 120): string => {
   const [h, m] = startTime.split(":").map(Number);
-  const totalMin = h * 60 + m + 120;
+  const totalMin = h * 60 + m + durationMin;
   const endH = Math.floor(totalMin / 60) % 24;
   const endM = totalMin % 60;
   return `${endH.toString().padStart(2, "0")}:${endM.toString().padStart(2, "0")}`;
@@ -120,7 +120,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showLargePartyModal, setShowLargePartyModal] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [isLiveMode, setIsLiveMode] = useState(false);
+  const [isLiveMode, setIsLiveMode] = useState<boolean | null>(null);
 
   const [dbSeats, setDbSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
@@ -128,6 +128,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
   const [shopOpenTime, setShopOpenTime] = useState<string | undefined>();
   const [shopCloseTime, setShopCloseTime] = useState<string | undefined>();
   const [totalSeats, setTotalSeats] = useState<number>(20);
+  const [reservationDuration, setReservationDuration] = useState<number>(120);
 
   // Current JST minutes for LIVE mode
   const [liveMinutes, setLiveMinutes] = useState(() => {
@@ -162,11 +163,13 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
     if (!shopId) return;
     setLoading(true);
 
-    const [seatsRes, reservationsRes, shopRes] = await Promise.all([
+    const [seatsRes, reservationsRes, shopRes, durationRes] = await Promise.all([
       supabase.from("seats").select("*").eq("is_active", true).eq("shop_id", shopId).order("display_order", { ascending: true }),
       supabase.from("reservations").select("*").eq("reservation_date", reservationDate).eq("shop_id", shopId).in("status", ["confirmed", "checked_in", "occupied"]),
       supabase.from("shops").select("open_time, close_time, total_seats").eq("id", shopId).single(),
+      supabase.from("shop_settings").select("setting_value").eq("shop_id", shopId).eq("setting_key", "reservation_duration").maybeSingle(),
     ]);
+    if (durationRes.data) setReservationDuration(parseInt(durationRes.data.setting_value) || 120);
 
     if (seatsRes.data) setDbSeats(seatsRes.data as DbSeat[]);
     if (reservationsRes.data) setReservations(reservationsRes.data);
@@ -174,6 +177,19 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
       setShopOpenTime(shopRes.data.open_time || undefined);
       setShopCloseTime(shopRes.data.close_time || undefined);
       setTotalSeats(shopRes.data.total_seats || dbSeats.reduce((sum, s) => sum + s.capacity, 0) || 20);
+      // Auto-switch LIVE/LATER based on open hours (only on first load)
+      if (isLiveMode === null) {
+        const openMin = shopRes.data.open_time ? timeToMinutes(shopRes.data.open_time) : null;
+        const closeMin = shopRes.data.close_time ? timeToMinutes(shopRes.data.close_time) : null;
+        const now = new Date();
+        const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+        const currentMin = jst.getHours() * 60 + jst.getMinutes();
+        if (openMin !== null && closeMin !== null && currentMin >= openMin && currentMin < closeMin) {
+          setIsLiveMode(true);
+        } else {
+          setIsLiveMode(false);
+        }
+      }
     }
     setLoading(false);
   }, [shopId, reservationDate]);
@@ -213,7 +229,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
 
     // Normal time-based mode
     const selected = timeToMinutes(selectedTime);
-    const selectedEnd = selected + 120;
+    const selectedEnd = selected + reservationDuration;
 
     const matching = reservations.filter(r =>
       r.seat_id === seatId && r.status !== "cancelled" && r.status !== "completed"
@@ -262,7 +278,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
 
     setIsSubmitting(true);
     const animal = ANIMAL_ICONS[assignedAnimal];
-    const endTime = computeEndTime(selectedTime);
+    const endTime = computeEndTime(selectedTime, reservationDuration);
     const finalPartySize = partySize || selectedSeat?.capacity || 1;
 
     try {
@@ -374,7 +390,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                 </PopoverContent>
               </Popover>
 
-              {/* Party size selector */}
+              {/* Party size selector - above the floor map */}
               <div className="flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span className="text-xs font-bold text-foreground shrink-0">{t("reservation.partySize")}:</span>
@@ -405,16 +421,8 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                 </div>
               </div>
 
-              {/* LIVE / LATER toggle */}
+              {/* LIVE / LATER toggle - LIVE first when within open hours */}
               <div className="flex gap-2">
-                <button
-                  onClick={() => { setIsLiveMode(false); setSelectedSeatId(null); }}
-                  className={`relative flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all ${
-                    !isLiveMode ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-muted-foreground hover:bg-primary/10"
-                  }`}
-                >
-                  LATER
-                </button>
                 <button
                   onClick={() => { setIsLiveMode(true); setSelectedSeatId(null); }}
                   className={`relative flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all ${
@@ -427,6 +435,14 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                     <Radio className="w-3.5 h-3.5" />
                     LIVE
                   </span>
+                </button>
+                <button
+                  onClick={() => { setIsLiveMode(false); setSelectedSeatId(null); }}
+                  className={`relative flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all ${
+                    !isLiveMode ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-muted-foreground hover:bg-primary/10"
+                  }`}
+                >
+                  LATER
                 </button>
               </div>
 
@@ -458,7 +474,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                     <Radio className="w-3 h-3" /> {t("reservation.liveStatus")}
                   </p>
                 ) : (
-                  <p className="text-[9px] text-muted-foreground">🕐 {t("reservation.timeRule")}（{selectedTime} 〜 {computeEndTime(selectedTime)}）</p>
+                  <p className="text-[9px] text-muted-foreground">🕐 {t("reservation.timeRule")}（{selectedTime} 〜 {computeEndTime(selectedTime, reservationDuration)}）</p>
                 )}
               </div>
 

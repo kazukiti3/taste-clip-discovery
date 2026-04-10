@@ -208,11 +208,11 @@ const ShopDetailPage = () => {
     try { return JSON.parse(localStorage.getItem(`follow_${id}`) || "false"); } catch { return false; }
   });
   const [followerCount, setFollowerCount] = useState(() => {
-    if (!id) return 50;
+    if (!id) return 0;
     try {
-      const stored = localStorage.getItem(`followers_${id}`);
-      return stored ? parseInt(stored) : Math.floor(Math.random() * 200) + 50;
-    } catch { return 50; }
+      const stored = localStorage.getItem(`followers_count_${id}`);
+      return stored ? parseInt(stored) : 0;
+    } catch { return 0; }
   });
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -246,9 +246,12 @@ const ShopDetailPage = () => {
     const newFollowing = !isFollowing;
     setIsFollowing(newFollowing);
     localStorage.setItem(`follow_${id}`, JSON.stringify(newFollowing));
-    const newCount = followerCount + (newFollowing ? 1 : -1);
-    setFollowerCount(newCount);
-    localStorage.setItem(`followers_${id}`, String(newCount));
+    // Total followers = cumulative tap count, never decreases
+    const totalTaps = parseInt(localStorage.getItem(`followers_total_taps_${id}`) || "0");
+    const newTotalTaps = totalTaps + 1;
+    localStorage.setItem(`followers_total_taps_${id}`, String(newTotalTaps));
+    setFollowerCount(newTotalTaps);
+    localStorage.setItem(`followers_count_${id}`, String(newTotalTaps));
   };
 
   const handleCheckIn = () => {
