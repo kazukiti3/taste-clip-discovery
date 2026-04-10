@@ -388,6 +388,37 @@ const ShopDetailPage = () => {
         </div>
       </div>
 
+      {/* Instagram-style story circles by date */}
+      {shopPhotos && shopPhotos.length > 0 && (() => {
+        const grouped = shopPhotos.reduce((acc, photo) => {
+          const d = new Date(photo.created_at);
+          const key = `${d.getMonth() + 1}/${d.getDate()}`;
+          if (!acc[key]) acc[key] = [];
+          acc[key].push(photo);
+          return acc;
+        }, {} as Record<string, typeof shopPhotos>);
+        const dateKeys = Object.keys(grouped).slice(0, 10);
+        return (
+          <div className="flex gap-3 overflow-x-auto no-scrollbar px-4 py-3 border-b border-border">
+            {dateKeys.map(dateKey => {
+              const photos = grouped[dateKey];
+              const thumb = photos[0].image_url;
+              const d = new Date(photos[0].created_at);
+              const label = `${d.getFullYear().toString().slice(2)}年${d.getMonth()+1}月${d.getDate()}日`;
+              return (
+                <button key={dateKey} className="flex flex-col items-center gap-1 shrink-0" onClick={() => setLightboxUrl(thumb)}>
+                  <div className="w-16 h-16 rounded-full p-[2px]" style={{ background: "linear-gradient(135deg, hsl(340,80%,55%), hsl(30,100%,55%), hsl(50,100%,50%))" }}>
+                    <img src={thumb} alt={dateKey} className="w-full h-full rounded-full object-cover border-2 border-background" />
+                  </div>
+                  <span className="text-[9px] text-muted-foreground font-medium whitespace-nowrap">{label}</span>
+                  {photos.length > 1 && <span className="text-[8px] text-primary font-bold">+{photos.length - 1}</span>}
+                </button>
+              );
+            })}
+          </div>
+        );
+      })()}
+
       {/* Instagram-style stats: Followers & Reviews circles + Follow & Check-In buttons */}
       <div className="px-4 py-3 flex items-center gap-3 border-b border-border">
         {/* Circles */}
