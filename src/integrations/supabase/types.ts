@@ -576,14 +576,18 @@ export type Database = {
           dessert_score: number | null
           drink_score: number | null
           genre: string | null
+          has_credit_card: boolean | null
           id: string
           main_score: number | null
           notes: string | null
           recommended_dishes: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          seat_count: number | null
+          selected_categories: string[] | null
           service_score: number | null
           shop_id: string
+          spoken_languages: string[] | null
           status: string
           submitted_by: string
           total_satisfaction_score: number | null
@@ -597,14 +601,18 @@ export type Database = {
           dessert_score?: number | null
           drink_score?: number | null
           genre?: string | null
+          has_credit_card?: boolean | null
           id?: string
           main_score?: number | null
           notes?: string | null
           recommended_dishes?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          seat_count?: number | null
+          selected_categories?: string[] | null
           service_score?: number | null
           shop_id: string
+          spoken_languages?: string[] | null
           status?: string
           submitted_by: string
           total_satisfaction_score?: number | null
@@ -618,14 +626,18 @@ export type Database = {
           dessert_score?: number | null
           drink_score?: number | null
           genre?: string | null
+          has_credit_card?: boolean | null
           id?: string
           main_score?: number | null
           notes?: string | null
           recommended_dishes?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          seat_count?: number | null
+          selected_categories?: string[] | null
           service_score?: number | null
           shop_id?: string
+          spoken_languages?: string[] | null
           status?: string
           submitted_by?: string
           total_satisfaction_score?: number | null
