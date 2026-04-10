@@ -847,6 +847,9 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       {/* Bottom navigation (mobile) */}
       <BottomNav activeTab="home" onTabChange={onBottomTabChange} />
 
+      {/* Add Shop Modal */}
+      <AddShopModal open={addShopOpen} onOpenChange={setAddShopOpen} />
+
       {/* Restaurant detail modal */}
       <RestaurantDetailModal
         restaurant={selectedRestaurant}
