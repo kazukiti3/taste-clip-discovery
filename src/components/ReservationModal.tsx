@@ -120,7 +120,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showLargePartyModal, setShowLargePartyModal] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [isLiveMode, setIsLiveMode] = useState(false);
+  const [isLiveMode, setIsLiveMode] = useState<boolean | null>(null);
 
   const [dbSeats, setDbSeats] = useState<DbSeat[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
