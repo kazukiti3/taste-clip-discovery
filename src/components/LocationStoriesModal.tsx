@@ -43,6 +43,11 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
     },
   });
 
+  // Swipe-to-dismiss state
+  const [dragY, setDragY] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef<{ y: number; time: number } | null>(null);
+
   // Build slides from DB shops filtered by genre/feature + area
   const slides: StorySlide[] = (() => {
     if (!shops || shops.length === 0) return [];
