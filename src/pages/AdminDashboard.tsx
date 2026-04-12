@@ -1537,7 +1537,7 @@ const AdminDashboard = () => {
               key={id}
               onClick={() => {
                 setActiveTab(id);
-                if (id === "hours") {
+                if (id === "extra") {
                   setEditOpenTime(shopOpenTime || "");
                   setEditCloseTime(shopCloseTime || "");
                 }
