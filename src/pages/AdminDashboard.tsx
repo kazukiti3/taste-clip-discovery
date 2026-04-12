@@ -9,7 +9,7 @@ import {
 import {
   Loader2, LogOut, RefreshCw, Store, Clock, Users,
   CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera, Smartphone,
-  ChevronRight, ChevronLeft, Lightbulb, FileText, GripVertical, CalendarDays, Settings
+  ChevronRight, ChevronLeft, Lightbulb, FileText, GripVertical, CalendarDays, Settings, Plus, Tag, Percent
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
