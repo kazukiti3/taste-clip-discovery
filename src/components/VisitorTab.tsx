@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon, Search, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon, Search, Plus, Settings } from "lucide-react";
 import QuickReservationModal from "@/components/QuickReservationModal";
 import LocationStoriesModal from "@/components/LocationStoriesModal";
 import { useLikes } from "@/hooks/useLikes";
@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { supabase } from "@/integrations/supabase/client";
 import ShopBadges from "@/components/ShopBadges";
 import AddShopModal from "@/components/AddShopModal";
+import { toast } from "sonner";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import goroichiThumb from "@/assets/goroichi-thumbnail.png";
@@ -202,18 +203,21 @@ function buildRankingGroups(
 const flatAreas = areaTree.map(a => ({ id: a.id, label: a.label }));
 
 // ===== THUMBNAIL CARD =====
+// TEMPORARY: Gear icon allows anyone to upload thumbnails. Tighten permissions later.
 const ShopThumbnail = ({
   restaurant,
   rank,
   onClick,
   large = false,
   shopData,
+  onGearClick,
 }: {
   restaurant: Restaurant;
   rank?: number;
   onClick: () => void;
   large?: boolean;
   shopData?: ShopRow;
+  onGearClick?: (shopId: string) => void;
 }) => (
   <button
     onClick={onClick}
@@ -244,6 +248,17 @@ const ShopThumbnail = ({
         >
           {rank + 1}
         </span>
+      )}
+      {/* TEMPORARY: Gear icon for thumbnail upload - open to anyone for now */}
+      {restaurant.shopId && onGearClick && (
+        <button
+          onClick={e => { e.stopPropagation(); onGearClick(restaurant.shopId!); }}
+          className="absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center z-10 transition-opacity opacity-60 hover:opacity-100"
+          style={{ background: "hsla(0,0%,0%,0.5)", backdropFilter: "blur(4px)" }}
+          title="サムネイル変更"
+        >
+          <Settings className="w-3 h-3 text-white" />
+        </button>
       )}
       {shopData && <ShopBadges shop={shopData} size={large ? "md" : "sm"} />}
       <div className="absolute bottom-0 left-0 right-0 px-1.5 pb-1.5">
@@ -282,6 +297,54 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [quickFilterModal, setQuickFilterModal] = useState<{ label: string; restaurants: Restaurant[] } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const thumbnailInputRef = useRef<HTMLInputElement>(null);
+
+  // TEMPORARY: Thumbnail upload state - open to anyone for quick mass upload
+  const [thumbUploadShopId, setThumbUploadShopId] = useState<string | null>(null);
+  const [thumbUploading, setThumbUploading] = useState(false);
+  const queryClient = useQueryClient();
+
+  const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !thumbUploadShopId) return;
+    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      toast.error("JPG, PNG, WebP形式のみ対応しています");
+      return;
+    }
+    setThumbUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const filePath = `${thumbUploadShopId}/thumbnail-${Date.now()}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from("shop-photos")
+        .upload(filePath, file, { contentType: file.type, upsert: false });
+      if (uploadErr) throw uploadErr;
+      const { data: urlData } = supabase.storage.from("shop-photos").getPublicUrl(filePath);
+      const publicUrl = urlData.publicUrl;
+      // Update shops.image_url with the new thumbnail
+      const { error: updateErr } = await supabase
+        .from("shops")
+        .update({ image_url: publicUrl })
+        .eq("id", thumbUploadShopId);
+      if (updateErr) throw updateErr;
+      toast.success("サムネイル画像を更新しました");
+      queryClient.invalidateQueries({ queryKey: ["shops"] });
+    } catch (err) {
+      console.error("Thumbnail upload error:", err);
+      toast.error("アップロードに失敗しました");
+    } finally {
+      setThumbUploading(false);
+      setThumbUploadShopId(null);
+      if (thumbnailInputRef.current) thumbnailInputRef.current.value = "";
+    }
+  };
+
+  const openThumbUpload = (shopId: string) => {
+    setThumbUploadShopId(shopId);
+    // Trigger file picker after state update
+    setTimeout(() => thumbnailInputRef.current?.click(), 100);
+  };
 
   const { likes } = useLikes();
   const { history: viewHistory, addView } = useViewHistory();
@@ -829,6 +892,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                         large
                         onClick={() => handleThumbnailClick(restaurant)}
                         shopData={restaurant.shopId ? shopMap.get(restaurant.shopId) : undefined}
+                        onGearClick={openThumbUpload}
                       />
                     ))}
                   </div>
@@ -863,6 +927,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                         rank={idx}
                         onClick={() => handleThumbnailClick(restaurant)}
                         shopData={restaurant.shopId ? shopMap.get(restaurant.shopId) : undefined}
+                        onGearClick={openThumbUpload}
                       />
                     ))}
                   </div>
@@ -881,6 +946,15 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
       {/* Bottom navigation (mobile) */}
       <BottomNav activeTab="home" onTabChange={onBottomTabChange} />
+
+      {/* TEMPORARY: Hidden file input for thumbnail upload - anyone can upload for now */}
+      <input
+        ref={thumbnailInputRef}
+        type="file"
+        accept="image/jpeg,image/jpg,image/png,image/webp"
+        className="hidden"
+        onChange={handleThumbnailUpload}
+      />
 
       {/* Add Shop Modal */}
       <AddShopModal open={addShopOpen} onOpenChange={setAddShopOpen} />
