@@ -87,14 +87,19 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
       "Goroichi": goroichiStory,
     };
 
-    return filtered.map(s => ({
-      image: storyImageOverrides[s.name] || s.image_url || "",
-      restaurantName: s.name,
-      description: s.description || "",
-      rating: Number(s.rating) || 4.0,
-      price: s.price_display || "",
-      shopData: s,
-    }));
+    return filtered.map(s => {
+      // Use shop_photos first, then overrides, then default image
+      const shopPhoto = allShopPhotos?.find(p => p.shop_id === s.id);
+      const image = storyImageOverrides[s.name] || shopPhoto?.image_url || s.image_url || "";
+      return {
+        image,
+        restaurantName: s.name,
+        description: s.description || "",
+        rating: Number(s.rating) || 4.0,
+        price: s.price_display || "",
+        shopData: s,
+      };
+    });
   })();
 
   useEffect(() => {
