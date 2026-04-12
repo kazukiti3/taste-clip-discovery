@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard, Settings, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard, Settings, ChevronLeft, ChevronRight, X, Ticket, Zap, Tag, Percent } from "lucide-react";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
 import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
@@ -21,6 +21,7 @@ import ShopBadges from "@/components/ShopBadges";
 import ShopEditModal from "@/components/ShopEditModal";
 import BottomNav from "@/components/BottomNav";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useShopCoupons, ShopCoupon } from "@/hooks/useShopCoupons";
 
 // ---- local storage reviews tracking ----
 const MY_REVIEWS_KEY = "my_review_ids";
@@ -449,10 +450,14 @@ const ShopDetailPage = () => {
   const [heroSettingsOpen, setHeroSettingsOpen] = useState(false);
   // Auto-rotate between shop and user data every 5 seconds
   const [overviewShowUser, setOverviewShowUser] = useState(false);
+  const [couponModalOpen, setCouponModalOpen] = useState(false);
   useEffect(() => {
     const iv = setInterval(() => setOverviewShowUser(prev => !prev), 5000);
     return () => clearInterval(iv);
   }, []);
+
+  // Fetch active coupons for this shop
+  const { data: activeCoupons } = useShopCoupons(id);
 
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
@@ -745,6 +750,53 @@ const ShopDetailPage = () => {
           </Button>
         </div>
       </div>
+
+      {/* Coupon button - only when coupons exist */}
+      {activeCoupons && activeCoupons.length > 0 && (
+        <div className="px-4 py-2 border-b border-border">
+          <button
+            onClick={() => setCouponModalOpen(true)}
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-accent/60 border border-accent text-accent-foreground text-xs font-bold transition-colors hover:bg-accent"
+          >
+            <Ticket className="w-4 h-4" />
+            クーポン {activeCoupons.length}枚利用可能
+          </button>
+        </div>
+      )}
+
+      {/* Coupon Modal */}
+      <Dialog open={couponModalOpen} onOpenChange={setCouponModalOpen}>
+        <DialogContent className="max-w-[360px] rounded-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-sm font-bold flex items-center gap-2">
+              <Ticket className="w-4 h-4 text-primary" />クーポン一覧
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 pt-1">
+            {activeCoupons?.map(c => (
+              <div key={c.id} className="rounded-xl border border-primary/20 p-4 space-y-2 bg-primary/5">
+                <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                  {c.is_auto && <Zap className="w-3 h-3 text-yellow-500" />}
+                  {c.title}
+                </p>
+                {c.description && <p className="text-xs text-muted-foreground">{c.description}</p>}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2.5 py-1 rounded-lg bg-primary/10 text-primary text-xs font-bold">
+                    {c.discount_type === "percent" ? `${c.discount_value}% OFF` : c.discount_type === "fixed" ? `¥${c.discount_value} OFF` : "無料特典"}
+                  </span>
+                  <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <Clock className="w-3 h-3" />{c.valid_from} 〜 {c.valid_until}
+                  </span>
+                </div>
+                <p className="text-[10px] text-muted-foreground">残り: {c.max_uses - c.used_count}回利用可能</p>
+              </div>
+            ))}
+            {(!activeCoupons || activeCoupons.length === 0) && (
+              <p className="text-center text-muted-foreground text-sm py-4">現在利用可能なクーポンはありません</p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Tabs */}
       <div className="px-4 pt-3 sticky top-0 bg-background z-30">
