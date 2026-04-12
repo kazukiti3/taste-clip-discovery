@@ -1235,8 +1235,10 @@ const AdminDashboard = () => {
             </Button>
           </div>
         </>
-      ) : (
+      ) : extraSubTab === "coupon" ? (
         <CouponCreator shopId={shopId!} />
+      ) : (
+        <GuerrillaCouponCreator shopId={shopId!} />
       )}
     </div>
     );
