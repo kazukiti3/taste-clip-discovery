@@ -404,15 +404,17 @@ const ShopDetailPage = () => {
   });
 
   const aggregatedData = useMemo(() => {
-    if (!submissions || submissions.length === 0) return { hasEnglish: false, hasCreditCard: false, avgBudget: null as string | null, reportedSeats: null as number | null };
-    const englishCount = submissions.filter(s => s.spoken_languages?.includes("英語")).length;
+    if (!submissions || submissions.length === 0) return { languages: [] as string[], hasCreditCard: false, avgBudget: null as string | null, reportedSeats: null as number | null };
+    const langCounts: Record<string, number> = {};
+    submissions.forEach(s => s.spoken_languages?.forEach((l: string) => { langCounts[l] = (langCounts[l] || 0) + 1; }));
+    const trustedLangs = Object.entries(langCounts).filter(([, c]) => c > submissions.length * 0.2).map(([l]) => l);
     const creditCount = submissions.filter(s => s.has_credit_card === true).length;
     const budgets = submissions.filter(s => s.budget_min).map(s => s.budget_min!);
     const seats = submissions.filter(s => s.seat_count).map(s => s.seat_count!);
     const avgBudgetVal = budgets.length > 0 ? Math.round(budgets.reduce((a, b) => a + b, 0) / budgets.length) : null;
     const avgBudgetStr = avgBudgetVal ? `${(avgBudgetVal / 1000).toFixed(0)},000ドン` : null;
     return {
-      hasEnglish: englishCount > submissions.length * 0.3,
+      languages: trustedLangs,
       hasCreditCard: creditCount > submissions.length * 0.3,
       avgBudget: avgBudgetStr,
       reportedSeats: seats.length > 0 ? Math.round(seats.reduce((a, b) => a + b, 0) / seats.length) : null,
