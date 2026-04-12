@@ -450,10 +450,14 @@ const ShopDetailPage = () => {
   const [heroSettingsOpen, setHeroSettingsOpen] = useState(false);
   // Auto-rotate between shop and user data every 5 seconds
   const [overviewShowUser, setOverviewShowUser] = useState(false);
+  const [couponModalOpen, setCouponModalOpen] = useState(false);
   useEffect(() => {
     const iv = setInterval(() => setOverviewShowUser(prev => !prev), 5000);
     return () => clearInterval(iv);
   }, []);
+
+  // Fetch active coupons for this shop
+  const { data: activeCoupons } = useShopCoupons(id);
 
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
