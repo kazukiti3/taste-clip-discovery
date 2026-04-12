@@ -23,6 +23,7 @@ import ManualSeatCorrection from "@/components/ManualSeatCorrection";
 import { useIsMobile } from "@/hooks/use-mobile";
 import AdminSubmissionReview from "@/components/AdminSubmissionReview";
 import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
+import CouponCreator from "@/components/CouponCreator";
 
 /* ── helpers ─────────────────────────────────────── */
 
