@@ -515,7 +515,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       "フォー": "🍜", "バインミー": "🥖", "Pho": "🍜", "Phở": "🍜",
       "Cơm Tấm": "🍚", "Com tam": "🍚", "Cafe": "☕", "Bánh Mì": "🥖",
       "Bánh Xèo": "🥞", "BBQ": "🔥", "和食": "🇯🇵",
-      "Bar": "🍸", "American": "🍔",
+      "Bar": "🍸", "American": "🍔", "マッサージ": "💆",
     };
 
     // Filter shops by active options
@@ -553,7 +553,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         }
       });
     }
-    return Array.from(genreCount.entries())
+    const circles = Array.from(genreCount.entries())
       .sort((a, b) => b[1] - a[1])
       .map(([genre, count]) => ({
         id: genre.toLowerCase().replace(/\s+/g, ""),
@@ -561,6 +561,14 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         emoji: genreEmoji.get(genre) || "🍽️",
         count,
       }));
+    // Ensure マッサージ always appears, positioned after cafe-like entries
+    if (!circles.find(c => c.label === "マッサージ")) {
+      const cafeIdx = circles.findIndex(c => c.label === "カフェ" || c.label === "Cafe");
+      const massageEntry = { id: "マッサージ", label: "マッサージ", emoji: "💆", count: 0 };
+      if (cafeIdx >= 0) circles.splice(cafeIdx + 1, 0, massageEntry);
+      else circles.push(massageEntry);
+    }
+    return circles;
   }, [shops, activeOptions, userSubmissions]);
 
   if (isLoading) {
