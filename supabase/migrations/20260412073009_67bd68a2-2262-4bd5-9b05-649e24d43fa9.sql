@@ -1,0 +1,1 @@
+UPDATE shops SET is_active = false WHERE id = '402dc56f-203f-4551-ac65-e2665e387e4a';
