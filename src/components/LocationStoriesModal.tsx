@@ -39,7 +39,15 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
     if (!shops || shops.length === 0) return [];
 
     let filtered: ShopRow[];
-    if (locationId === "koshitsu") {
+    if (locationId === "new_shops") {
+      // Show shops added within last 7 days
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+      filtered = shops.filter(s => {
+        if (!s.created_at) return false;
+        return new Date(s.created_at) >= oneWeekAgo;
+      });
+    } else if (locationId === "koshitsu") {
       filtered = shops.filter(s => s.has_private_room === true);
     } else {
       // Match genre (case-insensitive)

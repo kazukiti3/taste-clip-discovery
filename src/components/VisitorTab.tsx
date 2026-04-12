@@ -639,6 +639,15 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </div>
             {/* Options filter row removed */}
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
+              {/* 新規追加 circle - shows newly added shops within a week */}
+              <button onClick={() => setStoryLocation({ id: "new_shops", label: "新規追加" })} className="flex flex-col items-center gap-1.5 shrink-0">
+                <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(120, 70%, 45%), hsl(180, 80%, 50%), hsl(200, 80%, 55%))", padding: "2.5px" }}>
+                  <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
+                    🆕
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>新規追加</span>
+              </button>
               {/* Genre circles from DB */}
               {genreCircles.map(genre => (
                 <button key={genre.id} onClick={() => setStoryLocation({ id: genre.id, label: genre.label })} className="flex flex-col items-center gap-1.5 shrink-0">
