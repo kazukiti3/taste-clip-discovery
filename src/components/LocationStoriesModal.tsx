@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { X, MapPin, Star } from "lucide-react";
 import type { ShopRow } from "@/hooks/useShops";
 import ShopBadges from "@/components/ShopBadges";
+import { supabase } from "@/integrations/supabase/client";
 import goroichiStory from "@/assets/goroichi-story.png";
 
 interface LocationStoriesModalProps {
