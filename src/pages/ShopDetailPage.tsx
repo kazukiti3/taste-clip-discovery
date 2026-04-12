@@ -449,6 +449,10 @@ const ShopDetailPage = () => {
   const [heroSettingsOpen, setHeroSettingsOpen] = useState(false);
   // Auto-rotate between shop and user data every 5 seconds
   const [overviewShowUser, setOverviewShowUser] = useState(false);
+  useEffect(() => {
+    const iv = setInterval(() => setOverviewShowUser(prev => !prev), 5000);
+    return () => clearInterval(iv);
+  }, []);
 
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
