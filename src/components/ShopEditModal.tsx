@@ -300,39 +300,36 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
                 )}
               </div>
 
-              {/* Add Photos */}
+              {/* Add Photos & Videos */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">📸 写真を追加</label>
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full py-3 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
-                >
-                  <ImagePlus className="w-5 h-5 mx-auto mb-1" />
-                  タップして写真を選択
-                </button>
+                <label className="text-xs font-bold text-foreground">📸 写真・動画を追加</label>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex-1 py-3 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
+                  >
+                    <ImagePlus className="w-5 h-5 mx-auto mb-1" />
+                    写真を選択
+                  </button>
+                  <button
+                    onClick={() => videoInputRef.current?.click()}
+                    className="flex-1 py-3 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
+                  >
+                    <Video className="w-5 h-5 mx-auto mb-1" />
+                    動画を選択
+                  </button>
+                </div>
                 <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handlePhotoSelect} />
-                {photoPreviews.length > 0 && (
+                <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={handleVideoSelect} />
+                {(photoPreviews.length > 0 || videoPreview) && (
                   <div className="flex gap-2 overflow-x-auto no-scrollbar pt-1">
                     {photoPreviews.map((url, i) => (
                       <img key={i} src={url} alt={`Preview ${i}`} className="w-16 h-16 rounded-lg object-cover shrink-0 border border-border/50" />
                     ))}
+                    {videoPreview && (
+                      <video src={videoPreview} className="w-16 h-16 rounded-lg object-cover shrink-0 border border-border/50" muted />
+                    )}
                   </div>
-                )}
-              </div>
-
-              {/* Add Video */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">🎬 動画を追加</label>
-                <button
-                  onClick={() => videoInputRef.current?.click()}
-                  className="w-full py-3 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
-                >
-                  <Video className="w-5 h-5 mx-auto mb-1" />
-                  タップして動画を選択
-                </button>
-                <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={handleVideoSelect} />
-                {videoPreview && (
-                  <video src={videoPreview} className="w-24 h-16 rounded-lg object-cover border border-border/50" muted />
                 )}
               </div>
 
