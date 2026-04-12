@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, Save, Plus, Grid3X3, Maximize, Minimize, Undo2, RotateCcw } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Trash2, Save, Grid3X3, Maximize, Minimize, Undo2, RotateCcw, GripVertical } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { usePinchZoom } from "@/hooks/usePinchZoom";
 
@@ -34,54 +35,41 @@ interface Props {
 }
 
 const MAX_SEATS = 20;
+const PIN_SIZE = 40; // px
+const DEFAULT_RECT_SIZE = 8; // % - used for the underlying mapping rect
 
-const COLORS = [
-  { border: "#facc15", bg: "rgba(250,204,21,0.25)" },
-  { border: "#22d3ee", bg: "rgba(34,211,238,0.25)" },
-  { border: "#a78bfa", bg: "rgba(167,139,250,0.25)" },
-  { border: "#fb923c", bg: "rgba(251,146,60,0.25)" },
-  { border: "#34d399", bg: "rgba(52,211,153,0.25)" },
-  { border: "#f472b6", bg: "rgba(244,114,182,0.25)" },
-  { border: "#60a5fa", bg: "rgba(96,165,250,0.25)" },
-  { border: "#e879f9", bg: "rgba(232,121,249,0.25)" },
-  { border: "#fbbf24", bg: "rgba(251,191,36,0.25)" },
-  { border: "#2dd4bf", bg: "rgba(45,212,191,0.25)" },
-  { border: "#c084fc", bg: "rgba(192,132,252,0.25)" },
-  { border: "#f87171", bg: "rgba(248,113,113,0.25)" },
-  { border: "#4ade80", bg: "rgba(74,222,128,0.25)" },
-  { border: "#38bdf8", bg: "rgba(56,189,248,0.25)" },
-  { border: "#fb7185", bg: "rgba(251,113,133,0.25)" },
-  { border: "#a3e635", bg: "rgba(163,230,53,0.25)" },
-  { border: "#818cf8", bg: "rgba(129,140,248,0.25)" },
-  { border: "#fdba74", bg: "rgba(253,186,116,0.25)" },
-  { border: "#86efac", bg: "rgba(134,239,172,0.25)" },
-  { border: "#7dd3fc", bg: "rgba(125,211,252,0.25)" },
+const PIN_COLORS = [
+  "#facc15", "#22d3ee", "#a78bfa", "#fb923c", "#34d399",
+  "#f472b6", "#60a5fa", "#e879f9", "#fbbf24", "#2dd4bf",
+  "#c084fc", "#f87171", "#4ade80", "#38bdf8", "#fb7185",
+  "#a3e635", "#818cf8", "#fdba74", "#86efac", "#7dd3fc",
 ];
 
 const SeatMappingEditor = ({ shopId }: Props) => {
   const { toast } = useToast();
   const canvasRef = useRef<HTMLDivElement>(null);
   const zoomContainerRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
 
   const [cameras, setCameras] = useState<CameraDevice[]>([]);
   const [seats, setSeats] = useState<Seat[]>([]);
   const [selectedCameraId, setSelectedCameraId] = useState("");
   const [mappings, setMappings] = useState<SeatMapping[]>([]);
   const [latestImage, setLatestImage] = useState("");
-  const [selectedMapping, setSelectedMapping] = useState<number | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [isResizing, setIsResizing] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [saving, setSaving] = useState(false);
-  const [continuousDraw, setContinuousDraw] = useState(false);
-  const [drawStart, setDrawStart] = useState<{ x: number; y: number } | null>(null);
-  const [drawCurrent, setDrawCurrent] = useState<{ x: number; y: number } | null>(null);
   const [showGrid, setShowGrid] = useState(false);
-  const [dimOverlay, setDimOverlay] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLandscape, setIsLandscape] = useState(false);
   const [undoStack, setUndoStack] = useState<SeatMapping[][]>([]);
+
+  // Bottom sheet state
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetSeatIndex, setSheetSeatIndex] = useState<number | null>(null);
+
+  // Long-press drag state
+  const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTriggered = useRef(false);
+  const tapPrevented = useRef(false);
 
   const zoom = usePinchZoom({ minScale: 1, maxScale: 5, containerRef: zoomContainerRef });
 
@@ -100,7 +88,7 @@ const SeatMappingEditor = ({ shopId }: Props) => {
     load();
   }, [shopId]);
 
-  // Load mappings and latest image when camera changes
+  // Load mappings and latest image
   useEffect(() => {
     if (!selectedCameraId || !shopId) return;
     const load = async () => {
@@ -114,13 +102,11 @@ const SeatMappingEditor = ({ shopId }: Props) => {
     load();
   }, [selectedCameraId, shopId]);
 
-  // Detect landscape orientation from image
+  // Detect landscape
   useEffect(() => {
     if (!latestImage) return;
     const img = new Image();
-    img.onload = () => {
-      setIsLandscape(img.naturalWidth > img.naturalHeight);
-    };
+    img.onload = () => setIsLandscape(img.naturalWidth > img.naturalHeight);
     img.src = latestImage;
   }, [latestImage]);
 
@@ -142,110 +128,137 @@ const SeatMappingEditor = ({ shopId }: Props) => {
     });
   }, []);
 
-  const getRelativePos = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+  const getRelativePos = useCallback((clientX: number, clientY: number) => {
     if (!canvasRef.current) return { x: 0, y: 0 };
     const rect = canvasRef.current.getBoundingClientRect();
-    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
     return {
       x: ((clientX - rect.left) / rect.width) * 100,
       y: ((clientY - rect.top) / rect.height) * 100,
     };
   }, []);
 
-  const handlePointerDown = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    if (zoom.isZoomed) return;
-    if ("touches" in e && e.touches.length >= 2) return;
+  // Find if a pin is at position (within tap radius)
+  const findPinAtPos = useCallback((px: number, py: number): number | null => {
+    if (!canvasRef.current) return null;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const tapRadiusPct = (PIN_SIZE / 2 / rect.width) * 100;
+    const tapRadiusPctY = (PIN_SIZE / 2 / rect.height) * 100;
 
-    const pos = getRelativePos(e);
-
-    if (continuousDraw && canAddMore && nextAvailableSeat) {
-      pushUndo();
-      setDrawStart(pos);
-      setDrawCurrent(pos);
-      setDimOverlay(true);
-      return;
-    }
-
-    // Check if clicking on a mapping
     for (let i = mappings.length - 1; i >= 0; i--) {
       const m = mappings[i];
-      if (pos.x >= m.x && pos.x <= m.x + m.width && pos.y >= m.y && pos.y <= m.y + m.height) {
-        setSelectedMapping(i);
-        const cornerX = m.x + m.width;
-        const cornerY = m.y + m.height;
-        if (Math.abs(pos.x - cornerX) < 5 && Math.abs(pos.y - cornerY) < 5) {
-          setIsResizing(true);
-          pushUndo();
-        } else {
-          setIsDragging(true);
-          pushUndo();
-        }
-        setDragStart(pos);
-        return;
+      const cx = m.x + m.width / 2;
+      const cy = m.y + m.height / 2;
+      if (Math.abs(px - cx) < tapRadiusPct && Math.abs(py - cy) < tapRadiusPctY) {
+        return i;
       }
     }
-    setSelectedMapping(null);
-  }, [mappings, getRelativePos, continuousDraw, canAddMore, nextAvailableSeat, zoom.isZoomed, pushUndo]);
+    return null;
+  }, [mappings]);
 
-  const handlePointerMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    if (zoom.isZoomed) return;
-    if ("touches" in e && e.touches.length >= 2) return;
-
-    const pos = getRelativePos(e);
-
-    if (drawStart && continuousDraw) {
-      setDrawCurrent(pos);
+  // Tap on image → create new pin or open sheet for existing pin
+  const handleCanvasTap = useCallback((clientX: number, clientY: number) => {
+    if (zoom.isZoomed || tapPrevented.current) {
+      tapPrevented.current = false;
       return;
     }
 
-    if (selectedMapping === null) return;
-    const dx = pos.x - dragStart.x;
-    const dy = pos.y - dragStart.y;
+    const pos = getRelativePos(clientX, clientY);
+    const existingIdx = findPinAtPos(pos.x, pos.y);
 
+    if (existingIdx !== null) {
+      // Tap on existing pin → open bottom sheet
+      setSheetSeatIndex(existingIdx);
+      setSheetOpen(true);
+      return;
+    }
+
+    // Tap on empty area → create new pin
+    if (!canAddMore || !nextAvailableSeat) {
+      if (!canAddMore) {
+        toast({ title: "上限に達しました", description: `最大${MAX_SEATS}席まで`, variant: "destructive" });
+      }
+      return;
+    }
+
+    pushUndo();
+    const halfW = DEFAULT_RECT_SIZE / 2;
+    const halfH = DEFAULT_RECT_SIZE / 2;
+    setMappings(prev => [...prev, {
+      camera_id: selectedCameraId,
+      seat_id: nextAvailableSeat.id,
+      shop_id: shopId,
+      x: Math.max(0, Math.min(100 - DEFAULT_RECT_SIZE, pos.x - halfW)),
+      y: Math.max(0, Math.min(100 - DEFAULT_RECT_SIZE, pos.y - halfH)),
+      width: DEFAULT_RECT_SIZE,
+      height: DEFAULT_RECT_SIZE,
+    }]);
+  }, [zoom.isZoomed, getRelativePos, findPinAtPos, canAddMore, nextAvailableSeat, pushUndo, selectedCameraId, shopId, toast]);
+
+  // Long press handlers for dragging pins
+  const startLongPress = useCallback((index: number) => {
+    longPressTriggered.current = false;
+    longPressTimer.current = setTimeout(() => {
+      longPressTriggered.current = true;
+      tapPrevented.current = true;
+      pushUndo();
+      setDraggingIndex(index);
+      // Haptic feedback if available
+      if (navigator.vibrate) navigator.vibrate(30);
+    }, 400);
+  }, [pushUndo]);
+
+  const cancelLongPress = useCallback(() => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  }, []);
+
+  // Handle drag move
+  const handleDragMove = useCallback((clientX: number, clientY: number) => {
+    if (draggingIndex === null) return;
+    const pos = getRelativePos(clientX, clientY);
     setMappings(prev => {
       const updated = [...prev];
-      const m = { ...updated[selectedMapping] };
-      if (isResizing) {
-        m.width = Math.max(3, m.width + dx);
-        m.height = Math.max(3, m.height + dy);
-      } else if (isDragging) {
-        m.x = Math.max(0, Math.min(100 - m.width, m.x + dx));
-        m.y = Math.max(0, Math.min(100 - m.height, m.y + dy));
-      }
-      updated[selectedMapping] = m;
+      const m = { ...updated[draggingIndex] };
+      m.x = Math.max(0, Math.min(100 - m.width, pos.x - m.width / 2));
+      m.y = Math.max(0, Math.min(100 - m.height, pos.y - m.height / 2));
+      updated[draggingIndex] = m;
       return updated;
     });
-    setDragStart(pos);
-  }, [selectedMapping, isDragging, isResizing, dragStart, getRelativePos, drawStart, continuousDraw, zoom.isZoomed]);
+  }, [draggingIndex, getRelativePos]);
 
-  const handlePointerUp = useCallback(() => {
-    if (drawStart && drawCurrent && continuousDraw && nextAvailableSeat) {
-      const x = Math.min(drawStart.x, drawCurrent.x);
-      const y = Math.min(drawStart.y, drawCurrent.y);
-      const w = Math.abs(drawCurrent.x - drawStart.x);
-      const h = Math.abs(drawCurrent.y - drawStart.y);
-      if (w > 2 && h > 2) {
-        setMappings(prev => [...prev, {
-          camera_id: selectedCameraId,
-          seat_id: nextAvailableSeat.id,
-          shop_id: shopId,
-          x, y, width: w, height: h,
-        }]);
-      }
-      setDrawStart(null);
-      setDrawCurrent(null);
-      setDimOverlay(false);
-      return;
-    }
-    setIsDragging(false);
-    setIsResizing(false);
-  }, [drawStart, drawCurrent, continuousDraw, nextAvailableSeat, selectedCameraId, shopId]);
+  const handleDragEnd = useCallback(() => {
+    setDraggingIndex(null);
+    cancelLongPress();
+  }, [cancelLongPress]);
 
   const deleteMapping = (index: number) => {
     pushUndo();
     setMappings(prev => prev.filter((_, i) => i !== index));
-    setSelectedMapping(null);
+    setSheetOpen(false);
+    setSheetSeatIndex(null);
+  };
+
+  const resizeMapping = (index: number, delta: number) => {
+    pushUndo();
+    setMappings(prev => {
+      const updated = [...prev];
+      const m = { ...updated[index] };
+      m.width = Math.max(3, Math.min(30, m.width + delta));
+      m.height = Math.max(3, Math.min(30, m.height + delta));
+      updated[index] = m;
+      return updated;
+    });
+  };
+
+  const changeSeatType = (index: number, newSeatId: string) => {
+    pushUndo();
+    setMappings(prev => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], seat_id: newSeatId };
+      return updated;
+    });
   };
 
   const saveMappings = async () => {
@@ -270,20 +283,27 @@ const SeatMappingEditor = ({ shopId }: Props) => {
   };
 
   const getSeatName = (seatId: string) => seats.find(s => s.id === seatId)?.seat_name || "?";
+  const getSeatType = (seatId: string) => seats.find(s => s.id === seatId)?.seat_type || "table";
 
   const toggleFullscreen = () => {
     setIsFullscreen(f => !f);
     zoom.resetZoom();
   };
 
-  // Fullscreen wrapper
+  const sheetSeat = sheetSeatIndex !== null ? mappings[sheetSeatIndex] : null;
+
+  // Available seats for swapping (current seat + unassigned)
+  const swapOptions = sheetSeat
+    ? seats.filter(s => s.id === sheetSeat.seat_id || !assignedSeatIds.has(s.id))
+    : [];
+
   const wrapperClass = isFullscreen
     ? "fixed inset-0 z-[100] bg-black flex flex-col"
     : "flex flex-col h-full";
 
   return (
     <div className={wrapperClass}>
-      {/* Top bar - camera select + controls */}
+      {/* Top bar */}
       <div className={`flex items-center gap-2 px-2 py-1.5 shrink-0 ${isFullscreen ? "bg-black/80" : ""}`}>
         {!isFullscreen && (
           <Select value={selectedCameraId} onValueChange={setSelectedCameraId}>
@@ -298,16 +318,14 @@ const SeatMappingEditor = ({ shopId }: Props) => {
           </Select>
         )}
 
-        {/* Seat counter */}
         <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
           mappings.length >= MAX_SEATS
             ? "bg-destructive/20 text-destructive"
             : "bg-muted text-muted-foreground"
         }`}>
-          席: {mappings.length} / {MAX_SEATS}
+          {mappings.length} / {MAX_SEATS}
         </span>
 
-        {/* Zoom % */}
         <span className="text-[10px] text-muted-foreground ml-auto">
           {Math.round(zoom.scale * 100)}%
         </span>
@@ -326,45 +344,50 @@ const SeatMappingEditor = ({ shopId }: Props) => {
         </button>
       </div>
 
+      {/* Tap hint */}
+      {mappings.length === 0 && canAddMore && (
+        <div className="text-center text-xs text-muted-foreground py-1 bg-muted/30">
+          画像をタップして席を配置 📍
+        </div>
+      )}
+
       {/* Main image area */}
       <div
         ref={zoomContainerRef}
-        className={`flex-1 overflow-auto relative touch-none ${isFullscreen ? "" : ""}`}
-        onTouchStart={zoom.isZoomed ? zoom.onTouchStart : undefined}
-        onTouchMove={zoom.isZoomed ? zoom.onTouchMove : undefined}
-        onTouchEnd={zoom.isZoomed ? zoom.onTouchEnd : undefined}
+        className="flex-1 overflow-auto relative touch-none"
+        onTouchStart={zoom.isZoomed && draggingIndex === null ? zoom.onTouchStart : undefined}
+        onTouchMove={zoom.isZoomed && draggingIndex === null ? zoom.onTouchMove : undefined}
+        onTouchEnd={zoom.isZoomed && draggingIndex === null ? zoom.onTouchEnd : undefined}
         onWheel={zoom.onWheel}
       >
         <div style={zoom.transformStyle} className={isLandscape ? "min-w-full" : "w-full h-full"}>
           <div
             ref={canvasRef}
-            className={`relative select-none bg-black ${
-              isLandscape ? "w-full" : "w-full"
-            }`}
-            style={{
-              cursor: continuousDraw ? "crosshair" : "default",
-              // For landscape: let image define height naturally
-              // For portrait: use aspect-ratio
-              ...(isLandscape ? {} : { aspectRatio: "9/16" }),
+            className="relative select-none bg-black w-full"
+            style={isLandscape ? {} : { aspectRatio: "9/16" }}
+            onClick={(e) => {
+              if (draggingIndex !== null) return;
+              handleCanvasTap(e.clientX, e.clientY);
             }}
-            onMouseDown={handlePointerDown}
-            onMouseMove={handlePointerMove}
-            onMouseUp={handlePointerUp}
-            onMouseLeave={handlePointerUp}
             onTouchStart={(e) => {
               if (e.touches.length === 2) {
                 zoom.onTouchStart(e);
+                cancelLongPress();
                 return;
               }
               if (e.touches.length === 1) {
-                // Check double-tap for quick zoom
                 if (zoom.checkDoubleTap(e)) {
                   e.preventDefault();
+                  cancelLongPress();
                   return;
                 }
-                if (!zoom.isZoomed) {
-                  handlePointerDown(e);
-                } else {
+                // Check if touching a pin for long-press
+                const pos = getRelativePos(e.touches[0].clientX, e.touches[0].clientY);
+                const pinIdx = findPinAtPos(pos.x, pos.y);
+                if (pinIdx !== null) {
+                  startLongPress(pinIdx);
+                }
+                if (zoom.isZoomed && draggingIndex === null) {
                   zoom.onTouchStart(e);
                 }
               }
@@ -372,25 +395,41 @@ const SeatMappingEditor = ({ shopId }: Props) => {
             onTouchMove={(e) => {
               if (e.touches.length >= 2) {
                 zoom.onTouchMove(e);
+                cancelLongPress();
                 return;
               }
-              if (!zoom.isZoomed && e.touches.length === 1 && (drawStart || isDragging || isResizing)) {
-                handlePointerMove(e);
-              } else if (zoom.isZoomed) {
+              if (draggingIndex !== null && e.touches.length === 1) {
+                e.preventDefault();
+                cancelLongPress();
+                handleDragMove(e.touches[0].clientX, e.touches[0].clientY);
+                return;
+              }
+              // Cancel long press on any significant movement
+              cancelLongPress();
+              if (zoom.isZoomed) {
                 zoom.onTouchMove(e);
               }
             }}
             onTouchEnd={(e) => {
-              handlePointerUp();
+              cancelLongPress();
+              if (draggingIndex !== null) {
+                handleDragEnd();
+                tapPrevented.current = true;
+                return;
+              }
+              if (!longPressTriggered.current && e.changedTouches.length === 1) {
+                // It was a simple tap
+                handleCanvasTap(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+              }
               zoom.onTouchEnd();
+              longPressTriggered.current = false;
             }}
           >
             {latestImage ? (
               <img
-                ref={imgRef}
                 src={latestImage}
                 alt="Camera view"
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain pointer-events-none"
                 draggable={false}
                 style={isLandscape ? { width: "100%", height: "auto" } : undefined}
               />
@@ -398,11 +437,6 @@ const SeatMappingEditor = ({ shopId }: Props) => {
               <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm min-h-[200px]">
                 カメラ画像がありません
               </div>
-            )}
-
-            {/* Dim overlay when drawing */}
-            {dimOverlay && (
-              <div className="absolute inset-0 bg-black/30 pointer-events-none" />
             )}
 
             {/* Grid overlay */}
@@ -419,102 +453,60 @@ const SeatMappingEditor = ({ shopId }: Props) => {
               </div>
             )}
 
-            {/* Existing mappings */}
+            {/* Pin markers */}
             {mappings.map((m, i) => {
-              const color = COLORS[i % COLORS.length];
-              const isSelected = selectedMapping === i;
+              const color = PIN_COLORS[i % PIN_COLORS.length];
+              const cx = m.x + m.width / 2;
+              const cy = m.y + m.height / 2;
+              const isDragTarget = draggingIndex === i;
+
               return (
                 <div
                   key={i}
-                  className="absolute rounded-sm"
+                  className="absolute pointer-events-none"
                   style={{
-                    left: `${m.x}%`, top: `${m.y}%`,
-                    width: `${m.width}%`, height: `${m.height}%`,
-                    border: `${isSelected ? 4 : 3}px solid ${color.border}`,
-                    background: color.bg,
-                    boxShadow: isSelected ? `0 0 16px ${color.border}` : "none",
+                    left: `${cx}%`,
+                    top: `${cy}%`,
+                    transform: "translate(-50%, -50%)",
+                    zIndex: isDragTarget ? 50 : 10,
                   }}
                 >
-                  {/* Label */}
-                  <span
-                    className="absolute -top-5 left-0 text-[9px] font-bold px-1 rounded whitespace-nowrap"
-                    style={{ background: color.border, color: "#000" }}
-                  >
-                    {i + 1}. {getSeatName(m.seat_id)}
-                  </span>
-                  {/* Delete button on selected */}
-                  {isSelected && (
-                    <button
-                      className="absolute -top-5 -right-1 w-4 h-4 rounded-full bg-red-500 flex items-center justify-center"
-                      onMouseDown={(e) => { e.stopPropagation(); deleteMapping(i); }}
-                      onTouchStart={(e) => { e.stopPropagation(); deleteMapping(i); }}
-                    >
-                      <Trash2 className="w-2.5 h-2.5 text-white" />
-                    </button>
-                  )}
-                  {/* Resize handle - bottom-right */}
+                  {/* Circle pin */}
                   <div
-                    className="absolute -bottom-2 -right-2 w-5 h-5 rounded-full cursor-se-resize border-2 border-black/30"
-                    style={{ background: color.border }}
-                  />
+                    className={`flex items-center justify-center rounded-full border-[3px] shadow-lg transition-transform ${
+                      isDragTarget ? "scale-125" : ""
+                    }`}
+                    style={{
+                      width: PIN_SIZE,
+                      height: PIN_SIZE,
+                      borderColor: color,
+                      background: `${color}33`,
+                      backdropFilter: "blur(2px)",
+                      boxShadow: isDragTarget
+                        ? `0 0 20px ${color}, 0 4px 12px rgba(0,0,0,0.4)`
+                        : `0 2px 8px rgba(0,0,0,0.3)`,
+                    }}
+                  >
+                    <span className="text-white text-xs font-bold drop-shadow-md" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.8)" }}>
+                      {i + 1}
+                    </span>
+                  </div>
+                  {/* Drag indicator pulse */}
+                  {isDragTarget && (
+                    <div
+                      className="absolute inset-0 rounded-full animate-ping opacity-30"
+                      style={{ border: `2px solid ${color}` }}
+                    />
+                  )}
                 </div>
               );
             })}
-
-            {/* Drawing preview */}
-            {drawStart && drawCurrent && (
-              <div
-                className="absolute border-[3px] border-dashed rounded-sm pointer-events-none"
-                style={{
-                  left: `${Math.min(drawStart.x, drawCurrent.x)}%`,
-                  top: `${Math.min(drawStart.y, drawCurrent.y)}%`,
-                  width: `${Math.abs(drawCurrent.x - drawStart.x)}%`,
-                  height: `${Math.abs(drawCurrent.y - drawStart.y)}%`,
-                  borderColor: COLORS[mappings.length % COLORS.length].border,
-                  background: COLORS[mappings.length % COLORS.length].bg,
-                }}
-              />
-            )}
           </div>
         </div>
       </div>
 
-      {/* Mapping list - compact chips */}
-      {mappings.length > 0 && !isFullscreen && (
-        <div className="px-2 py-1 max-h-20 overflow-y-auto border-t border-border shrink-0">
-          <div className="flex flex-wrap gap-1">
-            {mappings.map((m, i) => {
-              const color = COLORS[i % COLORS.length];
-              return (
-                <div
-                  key={i}
-                  className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] cursor-pointer ${
-                    selectedMapping === i ? "ring-2 ring-offset-1" : ""
-                  }`}
-                  style={{
-                    background: color.bg,
-                    borderLeft: `3px solid ${color.border}`,
-                    ...(selectedMapping === i ? { boxShadow: `0 0 0 2px ${color.border}` } : {}),
-                  }}
-                  onClick={() => setSelectedMapping(selectedMapping === i ? null : i)}
-                >
-                  <span className="font-bold">{i + 1}. {getSeatName(m.seat_id)}</span>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); deleteMapping(i); }}
-                    className="ml-0.5 text-destructive hover:text-destructive/80"
-                  >
-                    <Trash2 className="w-2.5 h-2.5" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Floating bottom toolbar */}
       <div className={`shrink-0 ${isFullscreen ? "absolute bottom-0 left-0 right-0" : "sticky bottom-0 left-0 right-0"} bg-background/90 backdrop-blur-md border-t border-border px-3 py-2 flex items-center gap-2 z-10`}>
-        {/* Grid toggle */}
         <button
           onClick={() => setShowGrid(!showGrid)}
           className={`p-2 rounded-lg transition-colors ${showGrid ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
@@ -522,7 +514,6 @@ const SeatMappingEditor = ({ shopId }: Props) => {
           <Grid3X3 className="w-4 h-4" />
         </button>
 
-        {/* Undo */}
         <button
           onClick={handleUndo}
           disabled={undoStack.length === 0}
@@ -531,41 +522,104 @@ const SeatMappingEditor = ({ shopId }: Props) => {
           <Undo2 className="w-4 h-4" />
         </button>
 
-        {/* Continuous draw toggle */}
-        <button
-          onClick={() => {
-            setContinuousDraw(!continuousDraw);
-            setSelectedMapping(null);
-          }}
-          disabled={!canAddMore}
-          className={`flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
-            continuousDraw
-              ? "bg-yellow-500 text-black"
-              : "bg-muted text-muted-foreground"
-          } ${!canAddMore ? "opacity-40" : ""}`}
-        >
-          <Plus className="w-3.5 h-3.5" />
-          {continuousDraw
-            ? `${nextAvailableSeat?.seat_name || "完了"}`
-            : `追加`
-          }
-        </button>
+        <span className="text-[10px] text-muted-foreground">
+          タップで配置 / 長押しで移動
+        </span>
 
-        {continuousDraw && (
-          <button
-            onClick={() => setContinuousDraw(false)}
-            className="text-xs text-muted-foreground underline"
-          >
-            完了
-          </button>
-        )}
-
-        {/* Save button */}
         <Button size="sm" onClick={saveMappings} disabled={saving} className="h-8 ml-auto">
           <Save className="w-3.5 h-3.5 mr-1" />
           {saving ? "..." : "保存"}
         </Button>
       </div>
+
+      {/* Bottom sheet for seat options */}
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="bottom" className="rounded-t-2xl max-h-[50vh]">
+          <SheetHeader>
+            <SheetTitle className="flex items-center gap-2">
+              {sheetSeatIndex !== null && (
+                <>
+                  <div
+                    className="w-8 h-8 rounded-full flex items-center justify-center border-2 text-white text-sm font-bold"
+                    style={{
+                      borderColor: PIN_COLORS[sheetSeatIndex % PIN_COLORS.length],
+                      background: `${PIN_COLORS[sheetSeatIndex % PIN_COLORS.length]}55`,
+                    }}
+                  >
+                    {sheetSeatIndex + 1}
+                  </div>
+                  <span>{sheetSeat ? getSeatName(sheetSeat.seat_id) : ""}</span>
+                  <span className="text-xs text-muted-foreground ml-1">
+                    ({sheetSeat ? getSeatType(sheetSeat.seat_id) : ""})
+                  </span>
+                </>
+              )}
+            </SheetTitle>
+          </SheetHeader>
+
+          <div className="space-y-4 mt-4">
+            {/* Resize controls */}
+            <div>
+              <p className="text-xs text-muted-foreground mb-2">検出エリアサイズ</p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => sheetSeatIndex !== null && resizeMapping(sheetSeatIndex, -2)}
+                >
+                  小さく
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => sheetSeatIndex !== null && resizeMapping(sheetSeatIndex, 2)}
+                >
+                  大きく
+                </Button>
+              </div>
+            </div>
+
+            {/* Change seat assignment */}
+            {swapOptions.length > 1 && sheetSeat && (
+              <div>
+                <p className="text-xs text-muted-foreground mb-2">席を変更</p>
+                <Select
+                  value={sheetSeat.seat_id}
+                  onValueChange={(val) => {
+                    if (sheetSeatIndex !== null) changeSeatType(sheetSeatIndex, val);
+                  }}
+                >
+                  <SelectTrigger className="w-full h-9 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {swapOptions.map(s => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.seat_name} ({s.seat_type})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {/* Delete */}
+            <Button
+              variant="destructive"
+              className="w-full"
+              onClick={() => sheetSeatIndex !== null && deleteMapping(sheetSeatIndex)}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              この席を削除
+            </Button>
+
+            {/* Tip */}
+            <p className="text-[10px] text-muted-foreground text-center">
+              💡 長押しで席をドラッグ移動できます
+            </p>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
