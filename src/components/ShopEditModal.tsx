@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const genres = [
   "焼き鳥", "焼肉", "寿司", "居酒屋", "ベトナム料理", "ラーメン",
-  "うどん", "カレー", "カフェ", "バー", "海鮮", "鉄板焼き", "フォー", "バインミー",
+  "うどん", "カレー", "カフェ", "バー", "海鮮", "鉄板焼き", "フォー", "バインミー", "マッサージ",
 ];
 
 const budgetRanges = [
@@ -74,7 +74,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
 
   const [view, setView] = useState<"main" | "contributor-login">("main");
   const [favoriteMenu, setFavoriteMenu] = useState("");
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [rating, setRating] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
