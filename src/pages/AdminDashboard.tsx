@@ -24,6 +24,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import AdminSubmissionReview from "@/components/AdminSubmissionReview";
 import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
 import CouponCreator from "@/components/CouponCreator";
+import GuerrillaCouponCreator from "@/components/GuerrillaCouponCreator";
 
 /* ── helpers ─────────────────────────────────────── */
 
