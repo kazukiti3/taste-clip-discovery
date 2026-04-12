@@ -447,7 +447,8 @@ const ShopDetailPage = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [settingsField, setSettingsField] = useState<"budget" | "seats" | "language" | "payment" | null>(null);
   const [heroSettingsOpen, setHeroSettingsOpen] = useState(false);
-  const [overviewSource, setOverviewSource] = useState<"shop" | "user">("user");
+  // Auto-rotate between shop and user data every 5 seconds
+  const [overviewShowUser, setOverviewShowUser] = useState(false);
 
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
