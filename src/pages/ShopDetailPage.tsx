@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard, Settings, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
@@ -101,6 +101,7 @@ const StoriesLightbox = ({ photos, startIndex, onClose }: { photos: StoryPhoto[]
   );
 };
 
+import { toast } from "sonner";
 // ---- Overview Settings Modal (NO LOGIN REQUIRED) ----
 const OverviewSettingsModal = ({ open, onOpenChange, shopId, field, onSuccess }: { open: boolean; onOpenChange: (v: boolean) => void; shopId: string; field: "budget" | "seats" | "language" | "payment"; onSuccess?: () => void }) => {
   const [budgetMin, setBudgetMin] = useState("");
@@ -161,7 +162,8 @@ const OverviewSettingsModal = ({ open, onOpenChange, shopId, field, onSuccess }:
           {field === "seats" && (
             <div>
               <label className="text-xs text-muted-foreground mb-1 block">座席数</label>
-              <Input type="number" placeholder="例: 30" value={seatCount} onChange={e => setSeatCount(e.target.value)} />
+              <Input type="number" placeholder="例: 30" value={seatCount} onChange={e => { setSeatCount(e.target.value); setSeatError(""); }} />
+              {seatError && <p className="text-xs text-destructive mt-1">{seatError}</p>}
             </div>
           )}
           {field === "language" && (
