@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon, Search, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon, Search, Plus, Settings } from "lucide-react";
 import QuickReservationModal from "@/components/QuickReservationModal";
 import LocationStoriesModal from "@/components/LocationStoriesModal";
 import { useLikes } from "@/hooks/useLikes";
@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { supabase } from "@/integrations/supabase/client";
 import ShopBadges from "@/components/ShopBadges";
 import AddShopModal from "@/components/AddShopModal";
+import { toast } from "sonner";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import goroichiThumb from "@/assets/goroichi-thumbnail.png";
