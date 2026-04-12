@@ -31,10 +31,17 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
   const [progress, setProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Swipe-to-dismiss state
-  const [dragY, setDragY] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStartRef = useRef<{ y: number; time: number } | null>(null);
+  // Fetch shop_photos to use in stories
+  const { data: allShopPhotos } = useQuery({
+    queryKey: ["all_shop_photos_for_stories"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("shop_photos")
+        .select("shop_id, image_url")
+        .order("created_at", { ascending: false });
+      return data || [];
+    },
+  });
 
   // Build slides from DB shops filtered by genre/feature + area
   const slides: StorySlide[] = (() => {
