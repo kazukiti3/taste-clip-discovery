@@ -477,6 +477,19 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         }
       }
     });
+    // Also include user-submitted genres from shop_edit_submissions
+    if (userSubmissions) {
+      userSubmissions.forEach((sub: any) => {
+        if (sub.genre && !genreCount.has(sub.genre)) {
+          genreCount.set(sub.genre, 1);
+          if (!genreEmoji.has(sub.genre)) {
+            genreEmoji.set(sub.genre, emojiMap[sub.genre] || "🍽️");
+          }
+        } else if (sub.genre) {
+          genreCount.set(sub.genre, (genreCount.get(sub.genre) || 0) + 1);
+        }
+      });
+    }
     return Array.from(genreCount.entries())
       .sort((a, b) => b[1] - a[1])
       .map(([genre, count]) => ({
