@@ -860,7 +860,7 @@ const ShopDetailPage = () => {
                     <Globe className="w-4 h-4 mb-1 text-primary" />
                     <p className="text-[9px] text-muted-foreground">言語</p>
                     <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
-                      {aggregatedData.hasEnglish ? "◎ 英語対応" : "—"}
+                      {aggregatedData.languages.length > 0 ? `◎ ${aggregatedData.languages.join("・")}` : "—"}
                     </p>
                   </div>
                   <div className="bg-muted/50 rounded-lg p-3 relative">
