@@ -451,6 +451,7 @@ const ShopDetailPage = () => {
   // Auto-rotate between shop and user data every 5 seconds
   const [overviewShowUser, setOverviewShowUser] = useState(false);
   const [couponModalOpen, setCouponModalOpen] = useState(false);
+  const [guerrillaCouponModal, setGuerrillaCouponModal] = useState(false);
   useEffect(() => {
     const iv = setInterval(() => setOverviewShowUser(prev => !prev), 5000);
     return () => clearInterval(iv);
