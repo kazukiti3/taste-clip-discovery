@@ -892,6 +892,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                         large
                         onClick={() => handleThumbnailClick(restaurant)}
                         shopData={restaurant.shopId ? shopMap.get(restaurant.shopId) : undefined}
+                        onGearClick={openThumbUpload}
                       />
                     ))}
                   </div>
@@ -926,6 +927,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                         rank={idx}
                         onClick={() => handleThumbnailClick(restaurant)}
                         shopData={restaurant.shopId ? shopMap.get(restaurant.shopId) : undefined}
+                        onGearClick={openThumbUpload}
                       />
                     ))}
                   </div>
