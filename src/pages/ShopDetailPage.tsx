@@ -590,6 +590,7 @@ const ShopDetailPage = () => {
 
   const handleCheckIn = () => {
     if (!user) { setAuthOpen(true); return; }
+    setHasCheckedIn(true);
     if (guerrillaCoupons.length > 0) {
       setGuerrillaCouponModal(true);
     } else {
@@ -729,7 +730,6 @@ const ShopDetailPage = () => {
                     <img src={thumb} alt={dateKey} className="w-full h-full rounded-full object-cover border-2 border-background" />
                   </div>
                   <span className="text-[9px] text-muted-foreground font-medium whitespace-nowrap">{label}</span>
-                  {photos.length > 1 && <span className="text-[8px] text-primary font-bold">+{photos.length - 1}</span>}
                 </button>
               );
             })}
@@ -739,7 +739,7 @@ const ShopDetailPage = () => {
 
       {/* Compact stats + actions */}
       <div className="px-4 py-2 border-b border-border space-y-2">
-        {/* Star rating row */}
+        {/* Star rating + follower circle row */}
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map(s => {
@@ -756,19 +756,25 @@ const ShopDetailPage = () => {
           </div>
           <span className="text-xs font-black text-foreground">{rating}</span>
           <span className="text-[10px] text-muted-foreground">({reviewCount}件)</span>
-          <span className="mx-1 text-muted-foreground/30">|</span>
-          <Users className="w-3.5 h-3.5 text-primary" />
-          <span className="text-xs font-black text-foreground">{followerCount}</span>
+          <div className="flex-1" />
+          <button onClick={handleFollow} className="flex flex-col items-center gap-0.5">
+            <div className={`w-9 h-9 rounded-full flex items-center justify-center border-2 transition-colors ${isFollowing ? "border-primary bg-primary/10" : "border-muted-foreground/30 bg-muted/30"}`}>
+              <Heart className={`w-4 h-4 transition-colors ${isFollowing ? "fill-primary text-primary" : "text-muted-foreground"}`} />
+            </div>
+            <span className="text-[9px] font-bold text-foreground">{followerCount}</span>
+          </button>
         </div>
         {/* Action buttons */}
         <div className="flex gap-2">
-          <Button onClick={handleFollow} size="sm"
-            className={`rounded-full text-xs font-bold px-4 h-8 ${isFollowing ? "bg-muted text-foreground hover:bg-muted/80" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>
-            {isFollowing ? "Following" : "Follow"}
-          </Button>
           <Button onClick={handleCheckIn} size="sm" variant="outline" className="rounded-full text-xs font-bold px-4 h-8">
             <CheckCircle2 className="w-3.5 h-3.5 mr-1" />Check-In
           </Button>
+          {hasCheckedIn && guerrillaCoupons.length > 0 && (
+            <Button onClick={() => setGuerrillaCouponModal(true)} size="sm"
+              className="rounded-full text-xs font-bold px-4 h-8 bg-gradient-to-r from-orange-500 via-red-500 to-orange-500 text-white border-0 hover:from-orange-600 hover:via-red-600 hover:to-orange-600 animate-pulse">
+              <Zap className="w-3.5 h-3.5 mr-1" />ゲリラクーポン
+            </Button>
+          )}
         </div>
       </div>
 
