@@ -625,10 +625,14 @@ const ShopDetailPage = () => {
 
       {/* Hero carousel with max 5 items, auto-rotating every 3s */}
       <div className="relative w-full aspect-video bg-black overflow-hidden" onTouchStart={onHeroTouchStart} onTouchEnd={onHeroTouchEnd}>
-        {currentSlide?.type === "video" ? (
+        {heroMedia.length === 0 ? (
+          <div className="w-full h-full flex items-center justify-center">
+            <ImagePlus className="w-10 h-10 text-white/20" />
+          </div>
+        ) : currentSlide?.type === "video" ? (
           <video src={currentSlide.url} autoPlay loop muted={heroMuted} playsInline className="w-full h-full object-cover" />
         ) : (
-          <img src={currentSlide?.url || heroImage} alt={shop.name} className="w-full h-full object-cover transition-opacity duration-500" />
+          <img src={currentSlide?.url} alt={shop.name} className="w-full h-full object-cover transition-opacity duration-500" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
