@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon, Search, Plus } from "lucide-react";
 import QuickReservationModal from "@/components/QuickReservationModal";
@@ -11,6 +12,7 @@ import BottomNav from "@/components/BottomNav";
 import MobileFilterOverlay from "@/components/MobileFilterOverlay";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
 import ShopBadges from "@/components/ShopBadges";
 import AddShopModal from "@/components/AddShopModal";
 
