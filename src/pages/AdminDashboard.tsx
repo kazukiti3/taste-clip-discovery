@@ -1148,6 +1148,7 @@ const AdminDashboard = () => {
         {([
           { id: "hours" as const, label: "営業時間", icon: Clock },
           { id: "coupon" as const, label: "クーポン発行", icon: Tag },
+          { id: "guerrilla" as const, label: "ゲリラクーポン", icon: Zap },
         ]).map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -1158,13 +1159,13 @@ const AdminDashboard = () => {
                 setEditCloseTime(shopCloseTime || "");
               }
             }}
-            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
               extraSubTab === id
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "bg-muted text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Icon className="w-4 h-4" />
+            <Icon className="w-3.5 h-3.5" />
             {label}
           </button>
         ))}

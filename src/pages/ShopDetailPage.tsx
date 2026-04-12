@@ -589,7 +589,11 @@ const ShopDetailPage = () => {
 
   const handleCheckIn = () => {
     if (!user) { setAuthOpen(true); return; }
-    alert("チェックインしました！🎉");
+    if (guerrillaCoupons.length > 0) {
+      setGuerrillaCouponModal(true);
+    } else {
+      toast.success("チェックインしました！🎉");
+    }
   };
 
   // Tab swipe removed — swipe right anywhere navigates back
