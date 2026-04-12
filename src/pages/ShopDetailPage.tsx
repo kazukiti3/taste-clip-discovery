@@ -818,6 +818,45 @@ const ShopDetailPage = () => {
         </DialogContent>
       </Dialog>
 
+      {/* Guerrilla Coupon Modal - shown on Check-In */}
+      <Dialog open={guerrillaCouponModal} onOpenChange={setGuerrillaCouponModal}>
+        <DialogContent className="max-w-[360px] rounded-2xl max-h-[80vh] overflow-y-auto p-0">
+          <div className="relative overflow-hidden">
+            <div className="bg-gradient-to-r from-yellow-500 via-orange-500 to-yellow-500 px-5 pt-6 pb-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Zap className="w-5 h-5 text-black" />
+                <h2 className="text-lg font-black text-black">ゲリラクーポン</h2>
+              </div>
+              <p className="text-xs text-black/70">チェックインありがとう！限定クーポンをGET🎉</p>
+            </div>
+            <div className="p-4 space-y-3">
+              {guerrillaCoupons.map(c => (
+                <div key={c.id} className="rounded-xl border-2 border-yellow-500/30 p-4 space-y-2 bg-yellow-500/5">
+                  <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                    <Zap className="w-4 h-4 text-yellow-500" />
+                    {c.title}
+                  </p>
+                  {c.description && <p className="text-xs text-muted-foreground">{c.description}</p>}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-3 py-1.5 rounded-xl bg-yellow-500 text-black text-sm font-black">
+                      {c.discount_type === "percent" ? `${c.discount_value}% OFF` : c.discount_type === "fixed" ? `¥${c.discount_value} OFF` : "無料特典"}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground">残り: {c.max_uses - c.used_count}回利用可能</p>
+                </div>
+              ))}
+              {guerrillaCoupons.length === 0 && (
+                <p className="text-center text-muted-foreground text-sm py-4">現在ゲリラクーポンはありません</p>
+              )}
+              <Button onClick={() => { setGuerrillaCouponModal(false); toast.success("チェックインしました！🎉"); }}
+                className="w-full font-bold rounded-xl bg-yellow-500 hover:bg-yellow-600 text-black mt-2">
+                <CheckCircle2 className="w-4 h-4 mr-1.5" />チェックイン完了
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Tabs */}
       <div className="px-4 pt-3 sticky top-0 bg-background z-30">
         <div className="flex rounded-xl bg-muted/50 border border-border p-1">
