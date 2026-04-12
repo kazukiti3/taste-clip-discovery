@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { X, MapPin, Star } from "lucide-react";
 import type { ShopRow } from "@/hooks/useShops";
 import ShopBadges from "@/components/ShopBadges";
+import { supabase } from "@/integrations/supabase/client";
 import goroichiStory from "@/assets/goroichi-story.png";
 
 interface LocationStoriesModalProps {
@@ -29,6 +31,18 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
   const [progress, setProgress] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Fetch shop_photos to use in stories
+  const { data: allShopPhotos } = useQuery({
+    queryKey: ["all_shop_photos_for_stories"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("shop_photos")
+        .select("shop_id, image_url")
+        .order("created_at", { ascending: false });
+      return data || [];
+    },
+  });
+
   // Swipe-to-dismiss state
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -39,7 +53,15 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
     if (!shops || shops.length === 0) return [];
 
     let filtered: ShopRow[];
-    if (locationId === "koshitsu") {
+    if (locationId === "new_shops") {
+      // Show shops added within last 7 days
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+      filtered = shops.filter(s => {
+        if (!s.created_at) return false;
+        return new Date(s.created_at) >= oneWeekAgo;
+      });
+    } else if (locationId === "koshitsu") {
       filtered = shops.filter(s => s.has_private_room === true);
     } else {
       // Match genre (case-insensitive)
@@ -65,14 +87,19 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
       "Goroichi": goroichiStory,
     };
 
-    return filtered.map(s => ({
-      image: storyImageOverrides[s.name] || s.image_url || "",
-      restaurantName: s.name,
-      description: s.description || "",
-      rating: Number(s.rating) || 4.0,
-      price: s.price_display || "",
-      shopData: s,
-    }));
+    return filtered.map(s => {
+      // Use shop_photos first, then overrides, then default image
+      const shopPhoto = allShopPhotos?.find(p => p.shop_id === s.id);
+      const image = storyImageOverrides[s.name] || shopPhoto?.image_url || s.image_url || "";
+      return {
+        image,
+        restaurantName: s.name,
+        description: s.description || "",
+        rating: Number(s.rating) || 4.0,
+        price: s.price_display || "",
+        shopData: s,
+      };
+    });
   })();
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, ChevronRight, Volume2, VolumeX, Play, MapPin, Heart, Clock, User, Users as UsersIcon, CalendarCheck, Star, Sun, Moon, Search, Plus } from "lucide-react";
 import QuickReservationModal from "@/components/QuickReservationModal";
@@ -11,6 +12,7 @@ import BottomNav from "@/components/BottomNav";
 import MobileFilterOverlay from "@/components/MobileFilterOverlay";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { supabase } from "@/integrations/supabase/client";
 import ShopBadges from "@/components/ShopBadges";
 import AddShopModal from "@/components/AddShopModal";
 
@@ -286,6 +288,17 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
   const { data: shops, isLoading } = useShops();
 
+  // Fetch user-submitted genres/categories from shop_edit_submissions
+  const { data: userSubmissions } = useQuery({
+    queryKey: ["submissions_genres"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("shop_edit_submissions")
+        .select("shop_id, genre, selected_categories");
+      return data || [];
+    },
+  });
+
   // Convert DB shops to Restaurant objects grouped by sub_area
   const { shopsBySubArea, allShops, rankingGroups, shopMap } = useMemo(() => {
     if (!shops || shops.length === 0) return { shopsBySubArea: {}, allShops: [], rankingGroups: {}, shopMap: new Map<string, ShopRow>() };
@@ -464,6 +477,19 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         }
       }
     });
+    // Also include user-submitted genres from shop_edit_submissions
+    if (userSubmissions) {
+      userSubmissions.forEach((sub: any) => {
+        if (sub.genre && !genreCount.has(sub.genre)) {
+          genreCount.set(sub.genre, 1);
+          if (!genreEmoji.has(sub.genre)) {
+            genreEmoji.set(sub.genre, emojiMap[sub.genre] || "🍽️");
+          }
+        } else if (sub.genre) {
+          genreCount.set(sub.genre, (genreCount.get(sub.genre) || 0) + 1);
+        }
+      });
+    }
     return Array.from(genreCount.entries())
       .sort((a, b) => b[1] - a[1])
       .map(([genre, count]) => ({
@@ -472,7 +498,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         emoji: genreEmoji.get(genre) || "🍽️",
         count,
       }));
-  }, [shops, activeOptions]);
+  }, [shops, activeOptions, userSubmissions]);
 
   if (isLoading) {
     return (
@@ -639,6 +665,15 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
             </div>
             {/* Options filter row removed */}
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
+              {/* 新規追加 circle - shows newly added shops within a week */}
+              <button onClick={() => setStoryLocation({ id: "new_shops", label: "新規追加" })} className="flex flex-col items-center gap-1.5 shrink-0">
+                <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(120, 70%, 45%), hsl(180, 80%, 50%), hsl(200, 80%, 55%))", padding: "2.5px" }}>
+                  <div className="w-full h-full rounded-full flex items-center justify-center text-xl" style={{ background: isLunchMode ? "hsl(40, 30%, 96%)" : "hsl(0, 0%, 7%)" }}>
+                    🆕
+                  </div>
+                </div>
+                <span className="text-[10px] font-bold text-center leading-tight max-w-[72px]" style={{ color: isLunchMode ? "hsla(0, 0%, 0%, 0.6)" : "hsla(0, 0%, 100%, 0.6)" }}>新規追加</span>
+              </button>
               {/* Genre circles from DB */}
               {genreCircles.map(genre => (
                 <button key={genre.id} onClick={() => setStoryLocation({ id: genre.id, label: genre.label })} className="flex flex-col items-center gap-1.5 shrink-0">

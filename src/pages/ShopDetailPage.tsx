@@ -418,6 +418,7 @@ const ShopDetailPage = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [settingsField, setSettingsField] = useState<"budget" | "seats" | "language" | "payment" | null>(null);
   const [heroSettingsOpen, setHeroSettingsOpen] = useState(false);
+  const [overviewSource, setOverviewSource] = useState<"shop" | "user">("shop");
 
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
@@ -728,73 +729,115 @@ const ShopDetailPage = () => {
 
         {activeTab === "overview" && (
           <div className="px-4 space-y-3 pb-4">
-            {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
-            <div className="grid grid-cols-3 gap-2">
-              <div className="bg-muted/50 rounded-lg p-3 relative">
-                <button onClick={() => setSettingsField("budget")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
-                  <Settings className="w-3 h-3 text-primary" />
-                </button>
-                <Clock className="w-4 h-4 mb-1 text-primary" />
-                <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
-                {aggregatedData.avgBudget && (
-                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
-                    <p className="text-[8px] text-primary font-bold">提案されています</p>
-                    <p className="text-[10px] text-foreground font-medium mt-0.5">{aggregatedData.avgBudget}</p>
-                  </div>
-                )}
-              </div>
-              <div className="bg-muted/50 rounded-lg p-3 relative">
-                <button onClick={() => setSettingsField("seats")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
-                  <Settings className="w-3 h-3 text-primary" />
-                </button>
-                <Users className="w-4 h-4 mb-1 text-primary" />
-                <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}{t("generic.seat")}</p>
-                {aggregatedData.reportedSeats && (
-                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
-                    <p className="text-[8px] text-primary font-bold">提案されています</p>
-                    <p className="text-[10px] text-foreground font-medium mt-0.5">{aggregatedData.reportedSeats}席</p>
-                  </div>
-                )}
-              </div>
-              <div className="bg-muted/50 rounded-lg p-3">
-                <Clock className="w-4 h-4 mb-1 text-primary" />
-                <p className="text-[9px] text-muted-foreground">{t("detail.hours")}</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{hours || "—"}</p>
-              </div>
+            {/* Source toggle dropdown */}
+            <div className="flex items-center gap-2">
+              <select
+                value={overviewSource}
+                onChange={e => setOverviewSource(e.target.value as "shop" | "user")}
+                className="flex-1 px-3 py-2 rounded-xl border border-border bg-muted/50 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              >
+                <option value="shop">お店からの情報</option>
+                <option value="user">ユーザーからの情報</option>
+              </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div className="bg-muted/50 rounded-lg p-3 relative">
-                <button onClick={() => setSettingsField("language")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
-                  <Settings className="w-3 h-3 text-primary" />
-                </button>
-                <Globe className="w-4 h-4 mb-1 text-primary" />
-                <p className="text-[9px] text-muted-foreground">言語</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">ー</p>
-                {aggregatedData.hasEnglish && (
-                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
-                    <p className="text-[8px] text-primary font-bold">提案されています</p>
-                    <p className="text-[10px] text-foreground font-medium mt-0.5">◎ 英語対応</p>
+            {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
+
+            {overviewSource === "shop" ? (
+              <>
+                {/* Shop-provided info from shops table */}
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="bg-muted/50 rounded-lg p-3 relative">
+                    <button onClick={() => setSettingsField("budget")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                      <Settings className="w-3 h-3 text-primary" />
+                    </button>
+                    <Clock className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{avgPrice || "—"}</p>
                   </div>
-                )}
-              </div>
-              <div className="bg-muted/50 rounded-lg p-3 relative">
-                <button onClick={() => setSettingsField("payment")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
-                  <Settings className="w-3 h-3 text-primary" />
-                </button>
-                <CreditCard className="w-4 h-4 mb-1 text-primary" />
-                <p className="text-[9px] text-muted-foreground">決済</p>
-                <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">ー</p>
-                {aggregatedData.hasCreditCard && (
-                  <div className="mt-1.5 pt-1.5 border-t border-border/50">
-                    <p className="text-[8px] text-primary font-bold">提案されています</p>
-                    <p className="text-[10px] text-foreground font-medium mt-0.5">◎ カード可</p>
+                  <div className="bg-muted/50 rounded-lg p-3 relative">
+                    <button onClick={() => setSettingsField("seats")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                      <Settings className="w-3 h-3 text-primary" />
+                    </button>
+                    <Users className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{seats}{t("generic.seat")}</p>
                   </div>
-                )}
-              </div>
-            </div>
+                  <div className="bg-muted/50 rounded-lg p-3">
+                    <Clock className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">{t("detail.hours")}</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{hours || "—"}</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-muted/50 rounded-lg p-3">
+                    <Globe className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">言語</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">ー</p>
+                  </div>
+                  <div className="bg-muted/50 rounded-lg p-3">
+                    <CreditCard className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">決済</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">ー</p>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* User-submitted info from shop_edit_submissions */}
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="bg-muted/50 rounded-lg p-3 relative">
+                    <button onClick={() => setSettingsField("budget")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                      <Settings className="w-3 h-3 text-primary" />
+                    </button>
+                    <Clock className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">{t("detail.budget")}</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.avgBudget || "—"}</p>
+                    {submissions && submissions.filter(s => s.budget_min).length > 0 && (
+                      <p className="text-[8px] text-primary font-bold mt-1">{submissions.filter(s => s.budget_min).length}件の報告</p>
+                    )}
+                  </div>
+                  <div className="bg-muted/50 rounded-lg p-3 relative">
+                    <button onClick={() => setSettingsField("seats")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                      <Settings className="w-3 h-3 text-primary" />
+                    </button>
+                    <Users className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">{t("detail.seats")}</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">{aggregatedData.reportedSeats ? `${aggregatedData.reportedSeats}席` : "—"}</p>
+                    {submissions && submissions.filter(s => s.seat_count).length > 0 && (
+                      <p className="text-[8px] text-primary font-bold mt-1">{submissions.filter(s => s.seat_count).length}件の報告</p>
+                    )}
+                  </div>
+                  <div className="bg-muted/50 rounded-lg p-3">
+                    <Clock className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">{t("detail.hours")}</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">—</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="bg-muted/50 rounded-lg p-3 relative">
+                    <button onClick={() => setSettingsField("language")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                      <Settings className="w-3 h-3 text-primary" />
+                    </button>
+                    <Globe className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">言語</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
+                      {aggregatedData.hasEnglish ? "◎ 英語対応" : "—"}
+                    </p>
+                  </div>
+                  <div className="bg-muted/50 rounded-lg p-3 relative">
+                    <button onClick={() => setSettingsField("payment")} className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
+                      <Settings className="w-3 h-3 text-primary" />
+                    </button>
+                    <CreditCard className="w-4 h-4 mb-1 text-primary" />
+                    <p className="text-[9px] text-muted-foreground">決済</p>
+                    <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
+                      {aggregatedData.hasCreditCard ? "◎ カード可" : "—"}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
 
             <button onClick={() => setGoogleInfoOpen(true)}
               className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-sm font-bold text-primary">

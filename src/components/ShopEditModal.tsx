@@ -177,11 +177,15 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
         });
       }
 
-      // Save submission with all new fields (contributor or not, save what we can)
-      if (isContributor && user) {
+      // Save submission with all fields for ALL users (not just contributors)
+      {
+        const deviceId = localStorage.getItem("device_id") || crypto.randomUUID();
+        localStorage.setItem("device_id", deviceId);
+        const submitterId = user?.id || deviceId;
+
         const submission: any = {
           shop_id: shopId,
-          submitted_by: user.id,
+          submitted_by: submitterId,
           genre: selectedGenre,
           recommended_dishes: recommendedDishes || favoriteMenu || null,
           notes: notes || null,
@@ -198,7 +202,12 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
           const match = selectedBudget.match(/(\d[\d,]*)/);
           if (match) submission.budget_min = parseInt(match[1].replace(/,/g, ""));
         }
-        await supabase.from("shop_edit_submissions").insert(submission);
+        // Only insert if there's meaningful data
+        const hasData = selectedGenre || favoriteMenu.trim() || rating > 0 || tasteScore > 0 || serviceScore > 0 ||
+          atmosphereScore > 0 || paymentScore > 0 || seatCount || selectedLanguages.length > 0 || selectedCategories.length > 0 || selectedBudget;
+        if (hasData) {
+          await supabase.from("shop_edit_submissions").insert(submission);
+        }
       }
 
       toast({ title: "編集内容を送信しました！" });
