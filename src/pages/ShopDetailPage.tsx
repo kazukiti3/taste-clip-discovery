@@ -106,7 +106,7 @@ import { toast } from "sonner";
 const OverviewSettingsModal = ({ open, onOpenChange, shopId, field, onSuccess }: { open: boolean; onOpenChange: (v: boolean) => void; shopId: string; field: "budget" | "seats" | "language" | "payment"; onSuccess?: () => void }) => {
   const [budgetMin, setBudgetMin] = useState("");
   const [seatCount, setSeatCount] = useState("");
-  const [language, setLanguage] = useState("英語");
+  const [selectedLangs, setSelectedLangs] = useState<string[]>([]);
   const [hasCard, setHasCard] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [seatError, setSeatError] = useState("");
@@ -130,7 +130,7 @@ const OverviewSettingsModal = ({ open, onOpenChange, shopId, field, onSuccess }:
       const payload: any = { shop_id: shopId, submitted_by: deviceId };
       if (field === "budget") payload.budget_min = parseInt(budgetMin) || null;
       if (field === "seats") payload.seat_count = parseInt(seatCount);
-      if (field === "language") payload.spoken_languages = [language];
+      if (field === "language") payload.spoken_languages = selectedLangs;
       if (field === "payment") payload.has_credit_card = hasCard;
 
       const { error } = await supabase.from("shop_edit_submissions").insert(payload);
@@ -168,17 +168,22 @@ const OverviewSettingsModal = ({ open, onOpenChange, shopId, field, onSuccess }:
           )}
           {field === "language" && (
             <div>
-              <label className="text-xs text-muted-foreground mb-1 block">対応言語</label>
-              <Select value={language} onValueChange={setLanguage}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="英語">英語</SelectItem>
-                  <SelectItem value="日本語">日本語</SelectItem>
-                  <SelectItem value="ベトナム語">ベトナム語</SelectItem>
-                  <SelectItem value="中国語">中国語</SelectItem>
-                  <SelectItem value="韓国語">韓国語</SelectItem>
-                </SelectContent>
-              </Select>
+              <label className="text-xs text-muted-foreground mb-1 block">対応言語（複数選択可）</label>
+              <div className="flex flex-wrap gap-1.5">
+                {["英語", "日本語", "ベトナム語", "中国語", "韓国語"].map(lang => (
+                  <button
+                    key={lang}
+                    onClick={() => setSelectedLangs(prev => prev.includes(lang) ? prev.filter(l => l !== lang) : [...prev, lang])}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                      selectedLangs.includes(lang)
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {field === "payment" && (
