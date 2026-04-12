@@ -203,18 +203,21 @@ function buildRankingGroups(
 const flatAreas = areaTree.map(a => ({ id: a.id, label: a.label }));
 
 // ===== THUMBNAIL CARD =====
+// TEMPORARY: Gear icon allows anyone to upload thumbnails. Tighten permissions later.
 const ShopThumbnail = ({
   restaurant,
   rank,
   onClick,
   large = false,
   shopData,
+  onGearClick,
 }: {
   restaurant: Restaurant;
   rank?: number;
   onClick: () => void;
   large?: boolean;
   shopData?: ShopRow;
+  onGearClick?: (shopId: string) => void;
 }) => (
   <button
     onClick={onClick}
@@ -245,6 +248,17 @@ const ShopThumbnail = ({
         >
           {rank + 1}
         </span>
+      )}
+      {/* TEMPORARY: Gear icon for thumbnail upload - open to anyone for now */}
+      {restaurant.shopId && onGearClick && (
+        <button
+          onClick={e => { e.stopPropagation(); onGearClick(restaurant.shopId!); }}
+          className="absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center z-10 transition-opacity opacity-60 hover:opacity-100"
+          style={{ background: "hsla(0,0%,0%,0.5)", backdropFilter: "blur(4px)" }}
+          title="サムネイル変更"
+        >
+          <Settings className="w-3 h-3 text-white" />
+        </button>
       )}
       {shopData && <ShopBadges shop={shopData} size={large ? "md" : "sm"} />}
       <div className="absolute bottom-0 left-0 right-0 px-1.5 pb-1.5">
