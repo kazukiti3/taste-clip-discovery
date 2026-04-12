@@ -476,16 +476,21 @@ const ShopDetailPage = () => {
   // Build hero media array: max 5 items (shop main image + uploaded photos)
   const heroMedia = useMemo(() => {
     const items: { url: string; type: "image" | "video" }[] = [];
-    if (heroVideo) items.push({ url: heroVideo, type: "video" });
-    else items.push({ url: heroImage, type: "image" });
+    // Add uploaded photos/videos first (prioritize real content)
     if (shopPhotos) {
       for (const p of shopPhotos) {
         if (items.length >= 5) break;
-        items.push({ url: p.image_url, type: "image" });
+        const isVideo = p.file_path?.startsWith("videos/") || p.image_url?.match(/\.(mp4|webm|mov)$/i);
+        items.push({ url: p.image_url, type: isVideo ? "video" : "image" });
       }
     }
+    // If still no items, add shop video or image (skip placeholder)
+    if (items.length === 0) {
+      if (heroVideo) items.push({ url: heroVideo, type: "video" });
+      else if (shop?.image_url && shop.image_url !== "/placeholder.svg") items.push({ url: shop.image_url, type: "image" });
+    }
     return items;
-  }, [heroVideo, heroImage, shopPhotos]);
+  }, [heroVideo, shop?.image_url, shopPhotos]);
 
   // Auto-rotate hero every 3 seconds (pause on manual swipe)
   const resetHeroTimer = useCallback(() => {
