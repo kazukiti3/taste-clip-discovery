@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const genres = [
   "焼き鳥", "焼肉", "寿司", "居酒屋", "ベトナム料理", "ラーメン",
-  "うどん", "カレー", "カフェ", "バー", "海鮮", "鉄板焼き", "フォー", "バインミー",
+  "うどん", "カレー", "カフェ", "バー", "海鮮", "鉄板焼き", "フォー", "バインミー", "マッサージ",
 ];
 
 const budgetRanges = [
@@ -74,7 +74,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
 
   const [view, setView] = useState<"main" | "contributor-login">("main");
   const [favoriteMenu, setFavoriteMenu] = useState("");
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [rating, setRating] = useState(0);
   const [uploading, setUploading] = useState(false);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
@@ -186,7 +186,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
         const submission: any = {
           shop_id: shopId,
           submitted_by: submitterId,
-          genre: selectedGenre,
+          genre: selectedGenres.length > 0 ? selectedGenres.join(",") : null,
           recommended_dishes: recommendedDishes || favoriteMenu || null,
           notes: notes || null,
           total_satisfaction_score: rating || null,
@@ -203,7 +203,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
           if (match) submission.budget_min = parseInt(match[1].replace(/,/g, ""));
         }
         // Only insert if there's meaningful data
-        const hasData = selectedGenre || favoriteMenu.trim() || rating > 0 || tasteScore > 0 || serviceScore > 0 ||
+        const hasData = selectedGenres.length > 0 || favoriteMenu.trim() || rating > 0 || tasteScore > 0 || serviceScore > 0 ||
           atmosphereScore > 0 || paymentScore > 0 || seatCount || selectedLanguages.length > 0 || selectedCategories.length > 0 || selectedBudget;
         if (hasData) {
           await supabase.from("shop_edit_submissions").insert(submission);
@@ -212,7 +212,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
 
       toast({ title: "編集内容を送信しました！" });
       // Reset all
-      setFavoriteMenu(""); setSelectedGenre(null); setRating(0);
+      setFavoriteMenu(""); setSelectedGenres([]); setRating(0);
       setPhotoFiles([]); setPhotoPreviews([]);
       setVideoFile(null); setVideoPreview(null);
       setSelectedBudget(null); setTasteScore(0); setServiceScore(0);
@@ -300,39 +300,36 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
                 )}
               </div>
 
-              {/* Add Photos */}
+              {/* Add Photos & Videos */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">📸 写真を追加</label>
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full py-3 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
-                >
-                  <ImagePlus className="w-5 h-5 mx-auto mb-1" />
-                  タップして写真を選択
-                </button>
+                <label className="text-xs font-bold text-foreground">📸 写真・動画を追加</label>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex-1 py-3 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
+                  >
+                    <ImagePlus className="w-5 h-5 mx-auto mb-1" />
+                    写真を選択
+                  </button>
+                  <button
+                    onClick={() => videoInputRef.current?.click()}
+                    className="flex-1 py-3 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
+                  >
+                    <Video className="w-5 h-5 mx-auto mb-1" />
+                    動画を選択
+                  </button>
+                </div>
                 <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handlePhotoSelect} />
-                {photoPreviews.length > 0 && (
+                <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={handleVideoSelect} />
+                {(photoPreviews.length > 0 || videoPreview) && (
                   <div className="flex gap-2 overflow-x-auto no-scrollbar pt-1">
                     {photoPreviews.map((url, i) => (
                       <img key={i} src={url} alt={`Preview ${i}`} className="w-16 h-16 rounded-lg object-cover shrink-0 border border-border/50" />
                     ))}
+                    {videoPreview && (
+                      <video src={videoPreview} className="w-16 h-16 rounded-lg object-cover shrink-0 border border-border/50" muted />
+                    )}
                   </div>
-                )}
-              </div>
-
-              {/* Add Video */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">🎬 動画を追加</label>
-                <button
-                  onClick={() => videoInputRef.current?.click()}
-                  className="w-full py-3 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:bg-muted/30 transition-colors"
-                >
-                  <Video className="w-5 h-5 mx-auto mb-1" />
-                  タップして動画を選択
-                </button>
-                <input ref={videoInputRef} type="file" accept="video/*" className="hidden" onChange={handleVideoSelect} />
-                {videoPreview && (
-                  <video src={videoPreview} className="w-24 h-16 rounded-lg object-cover border border-border/50" muted />
                 )}
               </div>
 
@@ -356,16 +353,16 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
                 </div>
               </div>
 
-              {/* Genre */}
+              {/* Genre - multi select */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">🍴 ジャンル</label>
+                <label className="text-xs font-bold text-foreground">🍴 ジャンル（複数選択可）</label>
                 <div className="flex flex-wrap gap-1.5">
                   {genres.map(g => (
                     <button
                       key={g}
-                      onClick={() => setSelectedGenre(selectedGenre === g ? null : g)}
+                      onClick={() => setSelectedGenres(prev => prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g])}
                       className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
-                        selectedGenre === g
+                        selectedGenres.includes(g)
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted/50 text-muted-foreground hover:bg-muted"
                       }`}
@@ -417,7 +414,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
               {/* Submit */}
               <Button
                 onClick={handleSubmit}
-                disabled={uploading || (photoFiles.length === 0 && !videoFile && !favoriteMenu.trim() && rating === 0 && !selectedGenre && selectedCategories.length === 0)}
+                disabled={uploading || (photoFiles.length === 0 && !videoFile && !favoriteMenu.trim() && rating === 0 && selectedGenres.length === 0 && selectedCategories.length === 0)}
                 className="w-full h-11 rounded-xl text-sm font-black"
               >
                 {uploading ? "送信中..." : "送信する"}

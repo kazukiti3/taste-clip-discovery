@@ -106,7 +106,7 @@ import { toast } from "sonner";
 const OverviewSettingsModal = ({ open, onOpenChange, shopId, field, onSuccess }: { open: boolean; onOpenChange: (v: boolean) => void; shopId: string; field: "budget" | "seats" | "language" | "payment"; onSuccess?: () => void }) => {
   const [budgetMin, setBudgetMin] = useState("");
   const [seatCount, setSeatCount] = useState("");
-  const [language, setLanguage] = useState("英語");
+  const [selectedLangs, setSelectedLangs] = useState<string[]>([]);
   const [hasCard, setHasCard] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [seatError, setSeatError] = useState("");
@@ -130,7 +130,7 @@ const OverviewSettingsModal = ({ open, onOpenChange, shopId, field, onSuccess }:
       const payload: any = { shop_id: shopId, submitted_by: deviceId };
       if (field === "budget") payload.budget_min = parseInt(budgetMin) || null;
       if (field === "seats") payload.seat_count = parseInt(seatCount);
-      if (field === "language") payload.spoken_languages = [language];
+      if (field === "language") payload.spoken_languages = selectedLangs;
       if (field === "payment") payload.has_credit_card = hasCard;
 
       const { error } = await supabase.from("shop_edit_submissions").insert(payload);
@@ -168,17 +168,22 @@ const OverviewSettingsModal = ({ open, onOpenChange, shopId, field, onSuccess }:
           )}
           {field === "language" && (
             <div>
-              <label className="text-xs text-muted-foreground mb-1 block">対応言語</label>
-              <Select value={language} onValueChange={setLanguage}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="英語">英語</SelectItem>
-                  <SelectItem value="日本語">日本語</SelectItem>
-                  <SelectItem value="ベトナム語">ベトナム語</SelectItem>
-                  <SelectItem value="中国語">中国語</SelectItem>
-                  <SelectItem value="韓国語">韓国語</SelectItem>
-                </SelectContent>
-              </Select>
+              <label className="text-xs text-muted-foreground mb-1 block">対応言語（複数選択可）</label>
+              <div className="flex flex-wrap gap-1.5">
+                {["英語", "日本語", "ベトナム語", "中国語", "韓国語"].map(lang => (
+                  <button
+                    key={lang}
+                    onClick={() => setSelectedLangs(prev => prev.includes(lang) ? prev.filter(l => l !== lang) : [...prev, lang])}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                      selectedLangs.includes(lang)
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted/50 text-muted-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {field === "payment" && (
@@ -399,15 +404,17 @@ const ShopDetailPage = () => {
   });
 
   const aggregatedData = useMemo(() => {
-    if (!submissions || submissions.length === 0) return { hasEnglish: false, hasCreditCard: false, avgBudget: null as string | null, reportedSeats: null as number | null };
-    const englishCount = submissions.filter(s => s.spoken_languages?.includes("英語")).length;
+    if (!submissions || submissions.length === 0) return { languages: [] as string[], hasCreditCard: false, avgBudget: null as string | null, reportedSeats: null as number | null };
+    const langCounts: Record<string, number> = {};
+    submissions.forEach(s => s.spoken_languages?.forEach((l: string) => { langCounts[l] = (langCounts[l] || 0) + 1; }));
+    const trustedLangs = Object.entries(langCounts).filter(([, c]) => c > submissions.length * 0.2).map(([l]) => l);
     const creditCount = submissions.filter(s => s.has_credit_card === true).length;
     const budgets = submissions.filter(s => s.budget_min).map(s => s.budget_min!);
     const seats = submissions.filter(s => s.seat_count).map(s => s.seat_count!);
     const avgBudgetVal = budgets.length > 0 ? Math.round(budgets.reduce((a, b) => a + b, 0) / budgets.length) : null;
     const avgBudgetStr = avgBudgetVal ? `${(avgBudgetVal / 1000).toFixed(0)},000ドン` : null;
     return {
-      hasEnglish: englishCount > submissions.length * 0.3,
+      languages: trustedLangs,
       hasCreditCard: creditCount > submissions.length * 0.3,
       avgBudget: avgBudgetStr,
       reportedSeats: seats.length > 0 ? Math.round(seats.reduce((a, b) => a + b, 0) / seats.length) : null,
@@ -440,7 +447,7 @@ const ShopDetailPage = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [settingsField, setSettingsField] = useState<"budget" | "seats" | "language" | "payment" | null>(null);
   const [heroSettingsOpen, setHeroSettingsOpen] = useState(false);
-  const [overviewSource, setOverviewSource] = useState<"shop" | "user">("shop");
+  const [overviewSource, setOverviewSource] = useState<"shop" | "user">("user");
 
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
@@ -471,16 +478,21 @@ const ShopDetailPage = () => {
   // Build hero media array: max 5 items (shop main image + uploaded photos)
   const heroMedia = useMemo(() => {
     const items: { url: string; type: "image" | "video" }[] = [];
-    if (heroVideo) items.push({ url: heroVideo, type: "video" });
-    else items.push({ url: heroImage, type: "image" });
+    // Add uploaded photos/videos first (prioritize real content)
     if (shopPhotos) {
       for (const p of shopPhotos) {
         if (items.length >= 5) break;
-        items.push({ url: p.image_url, type: "image" });
+        const isVideo = p.file_path?.startsWith("videos/") || p.image_url?.match(/\.(mp4|webm|mov)$/i);
+        items.push({ url: p.image_url, type: isVideo ? "video" : "image" });
       }
     }
+    // If still no items, add shop video or image (skip placeholder)
+    if (items.length === 0) {
+      if (heroVideo) items.push({ url: heroVideo, type: "video" });
+      else if (shop?.image_url && shop.image_url !== "/placeholder.svg") items.push({ url: shop.image_url, type: "image" });
+    }
     return items;
-  }, [heroVideo, heroImage, shopPhotos]);
+  }, [heroVideo, shop?.image_url, shopPhotos]);
 
   // Auto-rotate hero every 3 seconds (pause on manual swipe)
   const resetHeroTimer = useCallback(() => {
@@ -615,10 +627,14 @@ const ShopDetailPage = () => {
 
       {/* Hero carousel with max 5 items, auto-rotating every 3s */}
       <div className="relative w-full aspect-video bg-black overflow-hidden" onTouchStart={onHeroTouchStart} onTouchEnd={onHeroTouchEnd}>
-        {currentSlide?.type === "video" ? (
+        {heroMedia.length === 0 ? (
+          <div className="w-full h-full flex items-center justify-center">
+            <ImagePlus className="w-10 h-10 text-white/20" />
+          </div>
+        ) : currentSlide?.type === "video" ? (
           <video src={currentSlide.url} autoPlay loop muted={heroMuted} playsInline className="w-full h-full object-cover" />
         ) : (
-          <img src={currentSlide?.url || heroImage} alt={shop.name} className="w-full h-full object-cover transition-opacity duration-500" />
+          <img src={currentSlide?.url} alt={shop.name} className="w-full h-full object-cover transition-opacity duration-500" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
@@ -844,7 +860,7 @@ const ShopDetailPage = () => {
                     <Globe className="w-4 h-4 mb-1 text-primary" />
                     <p className="text-[9px] text-muted-foreground">言語</p>
                     <p className="text-[11px] font-bold text-foreground leading-tight mt-0.5">
-                      {aggregatedData.hasEnglish ? "◎ 英語対応" : "—"}
+                      {aggregatedData.languages.length > 0 ? `◎ ${aggregatedData.languages.join("・")}` : "—"}
                     </p>
                   </div>
                   <div className="bg-muted/50 rounded-lg p-3 relative">
