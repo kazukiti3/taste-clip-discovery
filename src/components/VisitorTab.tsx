@@ -288,6 +288,17 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
 
   const { data: shops, isLoading } = useShops();
 
+  // Fetch user-submitted genres/categories from shop_edit_submissions
+  const { data: userSubmissions } = useQuery({
+    queryKey: ["submissions_genres"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("shop_edit_submissions")
+        .select("shop_id, genre, selected_categories");
+      return data || [];
+    },
+  });
+
   // Convert DB shops to Restaurant objects grouped by sub_area
   const { shopsBySubArea, allShops, rankingGroups, shopMap } = useMemo(() => {
     if (!shops || shops.length === 0) return { shopsBySubArea: {}, allShops: [], rankingGroups: {}, shopMap: new Map<string, ShopRow>() };
