@@ -253,11 +253,11 @@ const ShopThumbnail = ({
       {restaurant.shopId && onGearClick && (
         <button
           onClick={e => { e.stopPropagation(); onGearClick(restaurant.shopId!); }}
-          className="absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center z-10 transition-opacity opacity-60 hover:opacity-100"
-          style={{ background: "hsla(0,0%,0%,0.5)", backdropFilter: "blur(4px)" }}
+          className="absolute bottom-10 right-2 w-8 h-8 rounded-full flex items-center justify-center z-10 transition-opacity opacity-60 hover:opacity-100"
+          style={{ background: "hsla(0,0%,0%,0.5)", backdropFilter: "blur(4px)", minWidth: 40, minHeight: 40 }}
           title="サムネイル変更"
         >
-          <Settings className="w-3 h-3 text-white" />
+          <Settings className="w-3.5 h-3.5 text-white" />
         </button>
       )}
       {shopData && <ShopBadges shop={shopData} size={large ? "md" : "sm"} />}
