@@ -21,6 +21,7 @@ import ShopBadges from "@/components/ShopBadges";
 import ShopEditModal from "@/components/ShopEditModal";
 import BottomNav from "@/components/BottomNav";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useShopCoupons, ShopCoupon } from "@/hooks/useShopCoupons";
 
 // ---- local storage reviews tracking ----
 const MY_REVIEWS_KEY = "my_review_ids";
