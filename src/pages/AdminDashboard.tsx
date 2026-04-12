@@ -1137,72 +1137,105 @@ const AdminDashboard = () => {
     );
   };
 
-  /* ── Business Hours Tab ─────────────────────── */
-  const renderBusinessHoursTab = () => {
+  /* ── Extra Features Tab (追加機能) ─────────────── */
+  const renderExtraFeaturesTab = () => {
     const DURATION_OPTS = [60, 90, 120, 150, 180, 210, 240];
     return (
     <div className="max-w-6xl mx-auto w-full flex-1 px-4 py-4 pb-20">
-      <h2 className="text-lg font-black text-foreground mb-4">営業時間設定</h2>
-      <div className="bg-card rounded-xl border border-border p-5 space-y-5">
-        <div className="space-y-3">
-          <label className="text-sm font-bold text-foreground">開店時間</label>
-          <input
-            type="time"
-            value={editOpenTime}
-            onChange={e => setEditOpenTime(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm"
-          />
-        </div>
-        <div className="space-y-3">
-          <label className="text-sm font-bold text-foreground">閉店時間</label>
-          <input
-            type="time"
-            value={editCloseTime}
-            onChange={e => setEditCloseTime(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm"
-          />
-        </div>
-        <div className="space-y-3">
-          <label className="text-sm font-bold text-foreground">予約時間（お客様の予約枠の長さ）</label>
-          <div className="flex flex-wrap gap-2">
-            {DURATION_OPTS.map(d => (
-              <button
-                key={d}
-                onClick={() => setEditReservationDuration(d)}
-                className={`px-3 py-2 rounded-lg text-sm font-bold transition-all ${
-                  editReservationDuration === d
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-foreground hover:bg-muted/80"
-                }`}
-              >
-                {d >= 60 ? `${Math.floor(d / 60)}時間${d % 60 > 0 ? `${d % 60}分` : ""}` : `${d}分`}
-              </button>
-            ))}
-          </div>
-          <p className="text-[10px] text-muted-foreground">
-            ※ お客様がオンライン予約する際の1枠あたりの時間です
-          </p>
-        </div>
-        <div className="bg-muted/50 rounded-xl p-4">
-          <p className="text-xs text-muted-foreground">
-            現在の営業時間: {shopOpenTime || "未設定"} 〜 {shopCloseTime || "未設定"}
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            現在の予約時間: {editReservationDuration >= 60 ? `${Math.floor(editReservationDuration / 60)}時間${editReservationDuration % 60 > 0 ? `${editReservationDuration % 60}分` : ""}` : `${editReservationDuration}分`}
-          </p>
-          <p className="text-[10px] text-muted-foreground mt-1">
-            ※ この設定は座席管理のタイムテーブルと予約可能時間に反映されます
-          </p>
-        </div>
-        <Button
-          onClick={saveBusinessHours}
-          disabled={savingHours}
-          className="w-full font-bold"
-        >
-          {savingHours ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-          保存する
-        </Button>
+      {/* Sub-tabs */}
+      <div className="flex gap-2 mb-4">
+        {([
+          { id: "hours" as const, label: "営業時間", icon: Clock },
+          { id: "coupon" as const, label: "クーポン発行", icon: Tag },
+        ]).map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            onClick={() => {
+              setExtraSubTab(id);
+              if (id === "hours") {
+                setEditOpenTime(shopOpenTime || "");
+                setEditCloseTime(shopCloseTime || "");
+              }
+            }}
+            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              extraSubTab === id
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-muted text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+          </button>
+        ))}
       </div>
+
+      {extraSubTab === "hours" ? (
+        <>
+          <h2 className="text-lg font-black text-foreground mb-4">営業時間設定</h2>
+          <div className="bg-card rounded-xl border border-border p-5 space-y-5">
+            <div className="space-y-3">
+              <label className="text-sm font-bold text-foreground">開店時間</label>
+              <input
+                type="time"
+                value={editOpenTime}
+                onChange={e => setEditOpenTime(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm"
+              />
+            </div>
+            <div className="space-y-3">
+              <label className="text-sm font-bold text-foreground">閉店時間</label>
+              <input
+                type="time"
+                value={editCloseTime}
+                onChange={e => setEditCloseTime(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm"
+              />
+            </div>
+            <div className="space-y-3">
+              <label className="text-sm font-bold text-foreground">予約時間（お客様の予約枠の長さ）</label>
+              <div className="flex flex-wrap gap-2">
+                {DURATION_OPTS.map(d => (
+                  <button
+                    key={d}
+                    onClick={() => setEditReservationDuration(d)}
+                    className={`px-3 py-2 rounded-lg text-sm font-bold transition-all ${
+                      editReservationDuration === d
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-foreground hover:bg-muted/80"
+                    }`}
+                  >
+                    {d >= 60 ? `${Math.floor(d / 60)}時間${d % 60 > 0 ? `${d % 60}分` : ""}` : `${d}分`}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[10px] text-muted-foreground">
+                ※ お客様がオンライン予約する際の1枠あたりの時間です
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-xl p-4">
+              <p className="text-xs text-muted-foreground">
+                現在の営業時間: {shopOpenTime || "未設定"} 〜 {shopCloseTime || "未設定"}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                現在の予約時間: {editReservationDuration >= 60 ? `${Math.floor(editReservationDuration / 60)}時間${editReservationDuration % 60 > 0 ? `${editReservationDuration % 60}分` : ""}` : `${editReservationDuration}分`}
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-1">
+                ※ この設定は座席管理のタイムテーブルと予約可能時間に反映されます
+              </p>
+            </div>
+            <Button
+              onClick={saveBusinessHours}
+              disabled={savingHours}
+              className="w-full font-bold"
+            >
+              {savingHours ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              保存する
+            </Button>
+          </div>
+        </>
+      ) : (
+        <CouponCreator shopId={shopId!} />
+      )}
     </div>
     );
   };
