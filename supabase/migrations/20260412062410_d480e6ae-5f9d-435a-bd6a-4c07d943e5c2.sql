@@ -1,0 +1,1 @@
+ALTER TABLE public.shop_edit_submissions DROP CONSTRAINT shop_edit_submissions_submitted_by_fkey;
