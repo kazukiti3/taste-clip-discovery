@@ -460,6 +460,15 @@ const ShopDetailPage = () => {
   // Fetch active coupons for this shop
   const { data: activeCoupons } = useShopCoupons(id);
 
+  // Fetch guerrilla coupons (is_auto=true with very short validity)
+  const guerrillaCoupons = useMemo(() => {
+    if (!activeCoupons) return [];
+    return activeCoupons.filter(c => {
+      // Guerrilla coupons have title containing "ゲリラ" or valid_from === valid_until (same-day flash)
+      return c.title.includes("ゲリラ") || (c.valid_from === c.valid_until && c.is_auto);
+    });
+  }, [activeCoupons]);
+
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
   const heroTouchStartX = useRef<number | null>(null);
