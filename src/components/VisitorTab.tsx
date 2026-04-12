@@ -232,7 +232,7 @@ const ShopThumbnail = ({
         boxShadow: "0 2px 8px hsla(0, 0%, 0%, 0.3)",
       }}
     >
-      <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-contain bg-black" />
+      <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover object-center" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
       {rank !== undefined && (
         <span
