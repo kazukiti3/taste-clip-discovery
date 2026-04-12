@@ -1686,8 +1686,8 @@ const AdminDashboard = () => {
           <h2 className="text-lg font-black text-foreground mb-4">コントリビューター投稿審査</h2>
           <AdminSubmissionReview adminUserId={adminUserId || ""} />
         </div>
-      ) : activeTab === "hours" ? (
-        renderBusinessHoursTab()
+      ) : activeTab === "extra" ? (
+        renderExtraFeaturesTab()
       ) : activeTab === "history" ? (
         renderHistoryTab()
       ) : (
