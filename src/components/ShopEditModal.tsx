@@ -186,7 +186,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
         const submission: any = {
           shop_id: shopId,
           submitted_by: submitterId,
-          genre: selectedGenre,
+          genre: selectedGenres.length > 0 ? selectedGenres.join(",") : null,
           recommended_dishes: recommendedDishes || favoriteMenu || null,
           notes: notes || null,
           total_satisfaction_score: rating || null,
@@ -203,7 +203,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
           if (match) submission.budget_min = parseInt(match[1].replace(/,/g, ""));
         }
         // Only insert if there's meaningful data
-        const hasData = selectedGenre || favoriteMenu.trim() || rating > 0 || tasteScore > 0 || serviceScore > 0 ||
+        const hasData = selectedGenres.length > 0 || favoriteMenu.trim() || rating > 0 || tasteScore > 0 || serviceScore > 0 ||
           atmosphereScore > 0 || paymentScore > 0 || seatCount || selectedLanguages.length > 0 || selectedCategories.length > 0 || selectedBudget;
         if (hasData) {
           await supabase.from("shop_edit_submissions").insert(submission);
@@ -212,7 +212,7 @@ const ShopEditModal = ({ open, onOpenChange, shopId, shopName }: ShopEditModalPr
 
       toast({ title: "編集内容を送信しました！" });
       // Reset all
-      setFavoriteMenu(""); setSelectedGenre(null); setRating(0);
+      setFavoriteMenu(""); setSelectedGenres([]); setRating(0);
       setPhotoFiles([]); setPhotoPreviews([]);
       setVideoFile(null); setVideoPreview(null);
       setSelectedBudget(null); setTasteScore(0); setServiceScore(0);
