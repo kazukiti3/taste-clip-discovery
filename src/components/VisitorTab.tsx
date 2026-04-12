@@ -947,6 +947,15 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
       {/* Bottom navigation (mobile) */}
       <BottomNav activeTab="home" onTabChange={onBottomTabChange} />
 
+      {/* TEMPORARY: Hidden file input for thumbnail upload - anyone can upload for now */}
+      <input
+        ref={thumbnailInputRef}
+        type="file"
+        accept="image/jpeg,image/jpg,image/png,image/webp"
+        className="hidden"
+        onChange={handleThumbnailUpload}
+      />
+
       {/* Add Shop Modal */}
       <AddShopModal open={addShopOpen} onOpenChange={setAddShopOpen} />
 
