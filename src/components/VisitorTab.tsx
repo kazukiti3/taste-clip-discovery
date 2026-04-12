@@ -498,7 +498,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
         emoji: genreEmoji.get(genre) || "🍽️",
         count,
       }));
-  }, [shops, activeOptions]);
+  }, [shops, activeOptions, userSubmissions]);
 
   if (isLoading) {
     return (
