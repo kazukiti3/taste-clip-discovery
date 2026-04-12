@@ -451,6 +451,7 @@ const ShopDetailPage = () => {
   // Auto-rotate between shop and user data every 5 seconds
   const [overviewShowUser, setOverviewShowUser] = useState(false);
   const [couponModalOpen, setCouponModalOpen] = useState(false);
+  const [guerrillaCouponModal, setGuerrillaCouponModal] = useState(false);
   useEffect(() => {
     const iv = setInterval(() => setOverviewShowUser(prev => !prev), 5000);
     return () => clearInterval(iv);
@@ -458,6 +459,15 @@ const ShopDetailPage = () => {
 
   // Fetch active coupons for this shop
   const { data: activeCoupons } = useShopCoupons(id);
+
+  // Fetch guerrilla coupons (is_auto=true with very short validity)
+  const guerrillaCoupons = useMemo(() => {
+    if (!activeCoupons) return [];
+    return activeCoupons.filter(c => {
+      // Guerrilla coupons have title containing "ゲリラ" or valid_from === valid_until (same-day flash)
+      return c.title.includes("ゲリラ") || (c.valid_from === c.valid_until && c.is_auto);
+    });
+  }, [activeCoupons]);
 
   // Hero carousel state
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
@@ -579,7 +589,11 @@ const ShopDetailPage = () => {
 
   const handleCheckIn = () => {
     if (!user) { setAuthOpen(true); return; }
-    alert("チェックインしました！🎉");
+    if (guerrillaCoupons.length > 0) {
+      setGuerrillaCouponModal(true);
+    } else {
+      toast.success("チェックインしました！🎉");
+    }
   };
 
   // Tab swipe removed — swipe right anywhere navigates back
@@ -722,30 +736,36 @@ const ShopDetailPage = () => {
         );
       })()}
 
-      {/* Instagram-style stats */}
-      <div className="px-4 py-3 flex items-center gap-3 border-b border-border">
-        <div className="flex items-center gap-4 flex-1">
-          <div className="flex flex-col items-center cursor-default">
-            <div className="w-12 h-12 rounded-full bg-muted border-2 border-primary/30 flex items-center justify-center">
-              <Users className="w-5 h-5 text-primary" />
-            </div>
-            <span className="text-[11px] font-black text-foreground mt-1">{followerCount}</span>
-            <span className="text-[9px] text-muted-foreground">Followers</span>
+      {/* Compact stats + actions */}
+      <div className="px-4 py-2 border-b border-border space-y-2">
+        {/* Star rating row */}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-0.5">
+            {[1, 2, 3, 4, 5].map(s => {
+              const fill = Math.min(1, Math.max(0, rating - (s - 1)));
+              return (
+                <div key={s} className="relative w-4 h-4">
+                  <Star className="w-4 h-4 text-muted-foreground/20 absolute inset-0" />
+                  <div className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <div className="flex flex-col items-center cursor-default">
-            <div className="w-12 h-12 rounded-full bg-muted border-2 border-yellow-400/30 flex items-center justify-center">
-              <Star className="w-5 h-5 text-yellow-500 fill-yellow-400" />
-            </div>
-            <span className="text-[11px] font-black text-foreground mt-1">{rating} ({reviewCount})</span>
-            <span className="text-[9px] text-muted-foreground">Reviews</span>
-          </div>
+          <span className="text-xs font-black text-foreground">{rating}</span>
+          <span className="text-[10px] text-muted-foreground">({reviewCount}件)</span>
+          <span className="mx-1 text-muted-foreground/30">|</span>
+          <Users className="w-3.5 h-3.5 text-primary" />
+          <span className="text-xs font-black text-foreground">{followerCount}</span>
         </div>
+        {/* Action buttons */}
         <div className="flex gap-2">
           <Button onClick={handleFollow} size="sm"
-            className={`rounded-full text-xs font-bold px-4 h-9 ${isFollowing ? "bg-muted text-foreground hover:bg-muted/80" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>
+            className={`rounded-full text-xs font-bold px-4 h-8 ${isFollowing ? "bg-muted text-foreground hover:bg-muted/80" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>
             {isFollowing ? "Following" : "Follow"}
           </Button>
-          <Button onClick={handleCheckIn} size="sm" variant="outline" className="rounded-full text-xs font-bold px-4 h-9">
+          <Button onClick={handleCheckIn} size="sm" variant="outline" className="rounded-full text-xs font-bold px-4 h-8">
             <CheckCircle2 className="w-3.5 h-3.5 mr-1" />Check-In
           </Button>
         </div>
@@ -794,6 +814,45 @@ const ShopDetailPage = () => {
             {(!activeCoupons || activeCoupons.length === 0) && (
               <p className="text-center text-muted-foreground text-sm py-4">現在利用可能なクーポンはありません</p>
             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Guerrilla Coupon Modal - shown on Check-In */}
+      <Dialog open={guerrillaCouponModal} onOpenChange={setGuerrillaCouponModal}>
+        <DialogContent className="max-w-[360px] rounded-2xl max-h-[80vh] overflow-y-auto p-0">
+          <div className="relative overflow-hidden">
+            <div className="bg-gradient-to-r from-yellow-500 via-orange-500 to-yellow-500 px-5 pt-6 pb-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Zap className="w-5 h-5 text-black" />
+                <h2 className="text-lg font-black text-black">ゲリラクーポン</h2>
+              </div>
+              <p className="text-xs text-black/70">チェックインありがとう！限定クーポンをGET🎉</p>
+            </div>
+            <div className="p-4 space-y-3">
+              {guerrillaCoupons.map(c => (
+                <div key={c.id} className="rounded-xl border-2 border-yellow-500/30 p-4 space-y-2 bg-yellow-500/5">
+                  <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                    <Zap className="w-4 h-4 text-yellow-500" />
+                    {c.title}
+                  </p>
+                  {c.description && <p className="text-xs text-muted-foreground">{c.description}</p>}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-3 py-1.5 rounded-xl bg-yellow-500 text-black text-sm font-black">
+                      {c.discount_type === "percent" ? `${c.discount_value}% OFF` : c.discount_type === "fixed" ? `¥${c.discount_value} OFF` : "無料特典"}
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground">残り: {c.max_uses - c.used_count}回利用可能</p>
+                </div>
+              ))}
+              {guerrillaCoupons.length === 0 && (
+                <p className="text-center text-muted-foreground text-sm py-4">現在ゲリラクーポンはありません</p>
+              )}
+              <Button onClick={() => { setGuerrillaCouponModal(false); toast.success("チェックインしました！🎉"); }}
+                className="w-full font-bold rounded-xl bg-yellow-500 hover:bg-yellow-600 text-black mt-2">
+                <CheckCircle2 className="w-4 h-4 mr-1.5" />チェックイン完了
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>

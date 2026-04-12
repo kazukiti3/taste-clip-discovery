@@ -9,7 +9,7 @@ import {
 import {
   Loader2, LogOut, RefreshCw, Store, Clock, Users,
   CheckCircle, XCircle, AlertTriangle, X, UserPlus, Unlock, Radio, Camera, Smartphone,
-  ChevronRight, ChevronLeft, Lightbulb, FileText, GripVertical, CalendarDays, Settings, Plus, Tag, Percent
+  ChevronRight, ChevronLeft, Lightbulb, FileText, GripVertical, CalendarDays, Settings, Plus, Tag, Percent, Zap
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -24,6 +24,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import AdminSubmissionReview from "@/components/AdminSubmissionReview";
 import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
 import CouponCreator from "@/components/CouponCreator";
+import GuerrillaCouponCreator from "@/components/GuerrillaCouponCreator";
 
 /* ── helpers ─────────────────────────────────────── */
 
@@ -176,7 +177,7 @@ const AdminDashboard = () => {
   const [isInserting, setIsInserting] = useState(false);
   const [liveMinutes, setLiveMinutes] = useState(getVNMinutes);
   const [activeTab, setActiveTab] = useState<"seats" | "capture" | "submissions" | "extra" | "history">("seats");
-  const [extraSubTab, setExtraSubTab] = useState<"hours" | "coupon">("hours");
+  const [extraSubTab, setExtraSubTab] = useState<"hours" | "coupon" | "guerrilla">("hours");
   const [cameraSubTab, setCameraSubTab] = useState<"camera" | "devices" | "gallery" | "mapping" | "debug">("camera");
   const [lastSynced, setLastSynced] = useState<string>(nowTimeString());
   const [statusFilter, setStatusFilter] = useState<Set<SeatDisplayStatus>>(new Set(["available", "reserved", "occupied", "unavailable"]));
@@ -1148,6 +1149,7 @@ const AdminDashboard = () => {
         {([
           { id: "hours" as const, label: "営業時間", icon: Clock },
           { id: "coupon" as const, label: "クーポン発行", icon: Tag },
+          { id: "guerrilla" as const, label: "ゲリラクーポン", icon: Zap },
         ]).map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -1158,13 +1160,13 @@ const AdminDashboard = () => {
                 setEditCloseTime(shopCloseTime || "");
               }
             }}
-            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
               extraSubTab === id
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "bg-muted text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Icon className="w-4 h-4" />
+            <Icon className="w-3.5 h-3.5" />
             {label}
           </button>
         ))}
@@ -1234,8 +1236,10 @@ const AdminDashboard = () => {
             </Button>
           </div>
         </>
-      ) : (
+      ) : extraSubTab === "coupon" ? (
         <CouponCreator shopId={shopId!} />
+      ) : (
+        <GuerrillaCouponCreator shopId={shopId!} />
       )}
     </div>
     );
