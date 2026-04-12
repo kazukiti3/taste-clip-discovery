@@ -379,6 +379,7 @@ const ReviewsSection = ({ shopId }: { shopId?: string }) => {
 const ShopDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { t } = useLanguage();
   const { data: shops, isLoading } = useShops();
   const { user } = useAuth();
@@ -955,7 +956,7 @@ const ShopDetailPage = () => {
 
       {/* Overview settings modal */}
       {settingsField && id && (
-        <OverviewSettingsModal open={!!settingsField} onOpenChange={v => { if (!v) setSettingsField(null); }} shopId={id} field={settingsField} />
+        <OverviewSettingsModal open={!!settingsField} onOpenChange={v => { if (!v) setSettingsField(null); }} shopId={id} field={settingsField} onSuccess={() => queryClient.invalidateQueries({ queryKey: ["shop_submissions", id] })} />
       )}
 
       {/* Hero media settings modal */}
