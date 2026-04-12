@@ -452,6 +452,7 @@ const ShopDetailPage = () => {
   const [overviewShowUser, setOverviewShowUser] = useState(false);
   const [couponModalOpen, setCouponModalOpen] = useState(false);
   const [guerrillaCouponModal, setGuerrillaCouponModal] = useState(false);
+  const [hasCheckedIn, setHasCheckedIn] = useState(false);
   useEffect(() => {
     const iv = setInterval(() => setOverviewShowUser(prev => !prev), 5000);
     return () => clearInterval(iv);
