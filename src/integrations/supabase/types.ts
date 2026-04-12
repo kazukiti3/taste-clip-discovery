@@ -697,6 +697,57 @@ export type Database = {
           },
         ]
       }
+      shop_coupons: {
+        Row: {
+          created_at: string
+          description: string | null
+          discount_type: string
+          discount_value: number
+          id: string
+          is_active: boolean
+          is_auto: boolean
+          max_uses: number
+          shop_id: string
+          title: string
+          updated_at: string
+          used_count: number
+          valid_from: string
+          valid_until: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          discount_type?: string
+          discount_value?: number
+          id?: string
+          is_active?: boolean
+          is_auto?: boolean
+          max_uses?: number
+          shop_id: string
+          title: string
+          updated_at?: string
+          used_count?: number
+          valid_from?: string
+          valid_until?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          discount_type?: string
+          discount_value?: number
+          id?: string
+          is_active?: boolean
+          is_auto?: boolean
+          max_uses?: number
+          shop_id?: string
+          title?: string
+          updated_at?: string
+          used_count?: number
+          valid_from?: string
+          valid_until?: string
+        }
+        Relationships: []
+      }
       shop_edit_submissions: {
         Row: {
           appetizer_score: number | null
