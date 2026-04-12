@@ -102,29 +102,48 @@ const StoriesLightbox = ({ photos, startIndex, onClose }: { photos: StoryPhoto[]
 };
 
 // ---- Overview Settings Modal (NO LOGIN REQUIRED) ----
-const OverviewSettingsModal = ({ open, onOpenChange, shopId, field }: { open: boolean; onOpenChange: (v: boolean) => void; shopId: string; field: "budget" | "seats" | "language" | "payment" }) => {
+const OverviewSettingsModal = ({ open, onOpenChange, shopId, field, onSuccess }: { open: boolean; onOpenChange: (v: boolean) => void; shopId: string; field: "budget" | "seats" | "language" | "payment"; onSuccess?: () => void }) => {
   const [budgetMin, setBudgetMin] = useState("");
   const [seatCount, setSeatCount] = useState("");
   const [language, setLanguage] = useState("英語");
   const [hasCard, setHasCard] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [seatError, setSeatError] = useState("");
 
   const titles: Record<string, string> = { budget: "予算情報を追加", seats: "座席情報を追加", language: "言語情報を追加", payment: "決済情報を追加" };
 
   const handleSubmit = async () => {
+    if (field === "seats") {
+      const num = parseInt(seatCount);
+      if (!seatCount || isNaN(num) || num <= 0 || !Number.isInteger(num)) {
+        setSeatError("正の整数を入力してください");
+        return;
+      }
+      setSeatError("");
+    }
     setSubmitting(true);
     try {
-      // Use anonymous device ID as submitter for non-logged-in users
       const deviceId = localStorage.getItem("device_id") || crypto.randomUUID();
       localStorage.setItem("device_id", deviceId);
 
       const payload: any = { shop_id: shopId, submitted_by: deviceId };
       if (field === "budget") payload.budget_min = parseInt(budgetMin) || null;
-      if (field === "seats") payload.seat_count = parseInt(seatCount) || null;
+      if (field === "seats") payload.seat_count = parseInt(seatCount);
       if (field === "language") payload.spoken_languages = [language];
       if (field === "payment") payload.has_credit_card = hasCard;
-      await supabase.from("shop_edit_submissions").insert(payload);
+
+      const { error } = await supabase.from("shop_edit_submissions").insert(payload);
+      if (error) {
+        console.error("Supabase insert error:", error);
+        toast.error("保存に失敗しました");
+        return;
+      }
+      toast.success(field === "seats" ? "席数を更新しました" : "情報を更新しました");
+      onSuccess?.();
       onOpenChange(false);
+    } catch (err) {
+      console.error("Submit error:", err);
+      toast.error("保存に失敗しました");
     } finally { setSubmitting(false); }
   };
 
