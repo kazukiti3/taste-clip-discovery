@@ -297,6 +297,54 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
   const [quickFilterModal, setQuickFilterModal] = useState<{ label: string; restaurants: Restaurant[] } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const rankingRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const thumbnailInputRef = useRef<HTMLInputElement>(null);
+
+  // TEMPORARY: Thumbnail upload state - open to anyone for quick mass upload
+  const [thumbUploadShopId, setThumbUploadShopId] = useState<string | null>(null);
+  const [thumbUploading, setThumbUploading] = useState(false);
+  const queryClient = useQueryClient();
+
+  const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !thumbUploadShopId) return;
+    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      toast.error("JPG, PNG, WebP形式のみ対応しています");
+      return;
+    }
+    setThumbUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const filePath = `${thumbUploadShopId}/thumbnail-${Date.now()}.${ext}`;
+      const { error: uploadErr } = await supabase.storage
+        .from("shop-photos")
+        .upload(filePath, file, { contentType: file.type, upsert: false });
+      if (uploadErr) throw uploadErr;
+      const { data: urlData } = supabase.storage.from("shop-photos").getPublicUrl(filePath);
+      const publicUrl = urlData.publicUrl;
+      // Update shops.image_url with the new thumbnail
+      const { error: updateErr } = await supabase
+        .from("shops")
+        .update({ image_url: publicUrl })
+        .eq("id", thumbUploadShopId);
+      if (updateErr) throw updateErr;
+      toast.success("サムネイル画像を更新しました");
+      queryClient.invalidateQueries({ queryKey: ["shops"] });
+    } catch (err) {
+      console.error("Thumbnail upload error:", err);
+      toast.error("アップロードに失敗しました");
+    } finally {
+      setThumbUploading(false);
+      setThumbUploadShopId(null);
+      if (thumbnailInputRef.current) thumbnailInputRef.current.value = "";
+    }
+  };
+
+  const openThumbUpload = (shopId: string) => {
+    setThumbUploadShopId(shopId);
+    // Trigger file picker after state update
+    setTimeout(() => thumbnailInputRef.current?.click(), 100);
+  };
 
   const { likes } = useLikes();
   const { history: viewHistory, addView } = useViewHistory();
