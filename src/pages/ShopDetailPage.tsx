@@ -1021,6 +1021,7 @@ const ShopDetailPage = () => {
                 </button>
                 <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
               </div>
+              <CompressionStatus progress={photoCompression.progress} result={photoCompression.result} error={photoCompression.error} compressing={photoCompression.compressing} />
               {shopPhotos && shopPhotos.length > 0 ? (
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                   {shopPhotos.map(photo => (
