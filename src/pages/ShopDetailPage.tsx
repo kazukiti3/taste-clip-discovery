@@ -494,6 +494,7 @@ const ShopDetailPage = () => {
 
   const { data: shopPhotos } = useShopPhotos(id);
   const addPhoto = useAddShopPhoto();
+  const photoCompression = useMediaCompression();
 
   const heroVideo = shop?.video_url || "";
   const reviewCount = reviews?.length || 0;
