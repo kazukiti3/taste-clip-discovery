@@ -2,6 +2,9 @@ import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard, Settings, ChevronLeft, ChevronRight, X, Ticket, Zap, Tag, Percent } from "lucide-react";
+import { useMediaCompression } from "@/hooks/useMediaCompression";
+import { compressImage } from "@/lib/mediaCompression";
+import CompressionStatus from "@/components/CompressionStatus";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
 import { useShopPhotos, useAddShopPhoto } from "@/hooks/useShopPhotos";
@@ -210,14 +213,23 @@ const HeroMediaSettingsModal = ({ open, onOpenChange, shopId, shopPhotos, onUplo
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  // Show up to 5 hero media
+  const compression = useMediaCompression();
   const heroMedia = shopPhotos.slice(0, 5);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploading(true);
-    try { await onUpload(file); } finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }
+    try {
+      const result = await compression.compress(file);
+      const compressed = new File([result.blob], file.name, { type: result.mimeType });
+      setUploading(true);
+      await onUpload(compressed);
+    } catch {
+      // compression error shown via CompressionStatus
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
   };
 
   return (
@@ -234,13 +246,14 @@ const HeroMediaSettingsModal = ({ open, onOpenChange, shopId, shopPhotos, onUplo
               </div>
             ))}
             {heroMedia.length < 5 && (
-              <button onClick={() => fileRef.current?.click()} disabled={uploading}
+              <button onClick={() => fileRef.current?.click()} disabled={uploading || compression.compressing}
                 className="aspect-square rounded-lg border-2 border-dashed border-border flex items-center justify-center hover:bg-muted/30 transition-colors">
                 <ImagePlus className="w-5 h-5 text-muted-foreground" />
               </button>
             )}
           </div>
           <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={handleFile} />
+          <CompressionStatus progress={compression.progress} result={compression.result} error={compression.error} compressing={compression.compressing} />
           {uploading && <p className="text-[10px] text-primary text-center">アップロード中...</p>}
           <p className="text-[9px] text-muted-foreground text-center">写真をアップロードするとメインビジュアルに表示されます</p>
         </div>
@@ -277,16 +290,19 @@ const ReviewsSection = ({ shopId }: { shopId?: string }) => {
     setUploading(true);
     let photoUrl: string | null = null;
     if (addPhoto && photoFile) {
-      const ext = photoFile.name.split(".").pop() || "jpg";
-      const rand = Math.random().toString(36).slice(2, 8);
-      const filePath = `reviews/${shopId}/${Date.now()}-${rand}.${ext}`;
-      const { error: uploadErr } = await supabase.storage
-        .from("shop-photos")
-        .upload(filePath, photoFile, { contentType: photoFile.type, upsert: false });
-      if (!uploadErr) {
-        const { data: urlData } = supabase.storage.from("shop-photos").getPublicUrl(filePath);
-        photoUrl = urlData.publicUrl;
-      }
+      try {
+        const compressed = await compressImage(photoFile);
+        const ext = compressed.mimeType === "image/webp" ? "webp" : "jpg";
+        const rand = Math.random().toString(36).slice(2, 8);
+        const filePath = `reviews/${shopId}/${Date.now()}-${rand}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("shop-photos")
+          .upload(filePath, compressed.blob, { contentType: compressed.mimeType, upsert: false });
+        if (!uploadErr) {
+          const { data: urlData } = supabase.storage.from("shop-photos").getPublicUrl(filePath);
+          photoUrl = urlData.publicUrl;
+        }
+      } catch { /* compression failed, skip photo */ }
     }
     addReview.mutate(
       { shop_id: shopId, reviewer_name: name.trim() || "匿名", rating, comment: comment.trim(), photo_url: photoUrl },
@@ -482,6 +498,7 @@ const ShopDetailPage = () => {
 
   const { data: shopPhotos } = useShopPhotos(id);
   const addPhoto = useAddShopPhoto();
+  const photoCompression = useMediaCompression();
 
   const heroVideo = shop?.video_url || "";
   const reviewCount = reviews?.length || 0;
@@ -567,14 +584,20 @@ const ShopDetailPage = () => {
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !id) return;
-    setUploading(true);
-    try { await addPhoto.mutateAsync({ shopId: id, file }); } catch { }
+    try {
+      const result = await photoCompression.compress(file);
+      const compressed = new File([result.blob], file.name, { type: result.mimeType });
+      setUploading(true);
+      await addPhoto.mutateAsync({ shopId: id, file: compressed });
+    } catch { }
     finally { setUploading(false); if (fileInputRef.current) fileInputRef.current.value = ""; }
   };
 
   const handleHeroUpload = async (file: File) => {
     if (!id) return;
-    await addPhoto.mutateAsync({ shopId: id, file });
+    const result = await photoCompression.compress(file);
+    const compressed = new File([result.blob], file.name, { type: result.mimeType });
+    await addPhoto.mutateAsync({ shopId: id, file: compressed });
   };
 
   const handleFollow = () => {
@@ -1002,6 +1025,7 @@ const ShopDetailPage = () => {
                 </button>
                 <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload} />
               </div>
+              <CompressionStatus progress={photoCompression.progress} result={photoCompression.result} error={photoCompression.error} compressing={photoCompression.compressing} />
               {shopPhotos && shopPhotos.length > 0 ? (
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                   {shopPhotos.map(photo => (
