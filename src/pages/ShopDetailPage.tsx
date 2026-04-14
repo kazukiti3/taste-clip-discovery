@@ -580,14 +580,20 @@ const ShopDetailPage = () => {
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !id) return;
-    setUploading(true);
-    try { await addPhoto.mutateAsync({ shopId: id, file }); } catch { }
+    try {
+      const result = await photoCompression.compress(file);
+      const compressed = new File([result.blob], file.name, { type: result.mimeType });
+      setUploading(true);
+      await addPhoto.mutateAsync({ shopId: id, file: compressed });
+    } catch { }
     finally { setUploading(false); if (fileInputRef.current) fileInputRef.current.value = ""; }
   };
 
   const handleHeroUpload = async (file: File) => {
     if (!id) return;
-    await addPhoto.mutateAsync({ shopId: id, file });
+    const result = await photoCompression.compress(file);
+    const compressed = new File([result.blob], file.name, { type: result.mimeType });
+    await addPhoto.mutateAsync({ shopId: id, file: compressed });
   };
 
   const handleFollow = () => {
