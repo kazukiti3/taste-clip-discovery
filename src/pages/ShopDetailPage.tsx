@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Heart, ImagePlus, Trash2, Send, CheckCircle2, Edit3, Globe, CreditCard, Settings, ChevronLeft, ChevronRight, X, Ticket, Zap, Tag, Percent } from "lucide-react";
 import { useMediaCompression } from "@/hooks/useMediaCompression";
+import { compressImage } from "@/lib/mediaCompression";
 import CompressionStatus from "@/components/CompressionStatus";
 import { useShops, ShopRow } from "@/hooks/useShops";
 import { useReviews, useAddReview, useDeleteReview } from "@/hooks/useReviews";
