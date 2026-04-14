@@ -315,21 +315,26 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
     }
     setThumbUploading(true);
     try {
-      const ext = file.name.split(".").pop() || "jpg";
+      // Compress before upload
+      const compressed = await compressImage(file);
+      const ext = compressed.mimeType === "image/webp" ? "webp" : "jpg";
       const filePath = `${thumbUploadShopId}/thumbnail-${Date.now()}.${ext}`;
       const { error: uploadErr } = await supabase.storage
         .from("shop-photos")
-        .upload(filePath, file, { contentType: file.type, upsert: false });
+        .upload(filePath, compressed.blob, { contentType: compressed.mimeType, upsert: false });
       if (uploadErr) throw uploadErr;
       const { data: urlData } = supabase.storage.from("shop-photos").getPublicUrl(filePath);
       const publicUrl = urlData.publicUrl;
-      // Update shops.image_url with the new thumbnail
       const { error: updateErr } = await supabase
         .from("shops")
         .update({ image_url: publicUrl })
         .eq("id", thumbUploadShopId);
       if (updateErr) throw updateErr;
-      toast.success("サムネイル画像を更新しました");
+      const saved = compressed.originalSize - compressed.compressedSize;
+      const msg = saved > 0
+        ? `サムネイル更新完了 (${formatFileSize(compressed.originalSize)} → ${formatFileSize(compressed.compressedSize)})`
+        : "サムネイル画像を更新しました";
+      toast.success(msg);
       queryClient.invalidateQueries({ queryKey: ["shops"] });
     } catch (err) {
       console.error("Thumbnail upload error:", err);
