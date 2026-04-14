@@ -212,14 +212,23 @@ const HeroMediaSettingsModal = ({ open, onOpenChange, shopId, shopPhotos, onUplo
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
-  // Show up to 5 hero media
+  const compression = useMediaCompression();
   const heroMedia = shopPhotos.slice(0, 5);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploading(true);
-    try { await onUpload(file); } finally { setUploading(false); if (fileRef.current) fileRef.current.value = ""; }
+    try {
+      const result = await compression.compress(file);
+      const compressed = new File([result.blob], file.name, { type: result.mimeType });
+      setUploading(true);
+      await onUpload(compressed);
+    } catch {
+      // compression error shown via CompressionStatus
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
   };
 
   return (
@@ -236,13 +245,14 @@ const HeroMediaSettingsModal = ({ open, onOpenChange, shopId, shopPhotos, onUplo
               </div>
             ))}
             {heroMedia.length < 5 && (
-              <button onClick={() => fileRef.current?.click()} disabled={uploading}
+              <button onClick={() => fileRef.current?.click()} disabled={uploading || compression.compressing}
                 className="aspect-square rounded-lg border-2 border-dashed border-border flex items-center justify-center hover:bg-muted/30 transition-colors">
                 <ImagePlus className="w-5 h-5 text-muted-foreground" />
               </button>
             )}
           </div>
           <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={handleFile} />
+          <CompressionStatus progress={compression.progress} result={compression.result} error={compression.error} compressing={compression.compressing} />
           {uploading && <p className="text-[10px] text-primary text-center">アップロード中...</p>}
           <p className="text-[9px] text-muted-foreground text-center">写真をアップロードするとメインビジュアルに表示されます</p>
         </div>
