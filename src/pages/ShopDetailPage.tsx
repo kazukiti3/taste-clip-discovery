@@ -289,16 +289,19 @@ const ReviewsSection = ({ shopId }: { shopId?: string }) => {
     setUploading(true);
     let photoUrl: string | null = null;
     if (addPhoto && photoFile) {
-      const ext = photoFile.name.split(".").pop() || "jpg";
-      const rand = Math.random().toString(36).slice(2, 8);
-      const filePath = `reviews/${shopId}/${Date.now()}-${rand}.${ext}`;
-      const { error: uploadErr } = await supabase.storage
-        .from("shop-photos")
-        .upload(filePath, photoFile, { contentType: photoFile.type, upsert: false });
-      if (!uploadErr) {
-        const { data: urlData } = supabase.storage.from("shop-photos").getPublicUrl(filePath);
-        photoUrl = urlData.publicUrl;
-      }
+      try {
+        const compressed = await compressImage(photoFile);
+        const ext = compressed.mimeType === "image/webp" ? "webp" : "jpg";
+        const rand = Math.random().toString(36).slice(2, 8);
+        const filePath = `reviews/${shopId}/${Date.now()}-${rand}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("shop-photos")
+          .upload(filePath, compressed.blob, { contentType: compressed.mimeType, upsert: false });
+        if (!uploadErr) {
+          const { data: urlData } = supabase.storage.from("shop-photos").getPublicUrl(filePath);
+          photoUrl = urlData.publicUrl;
+        }
+      } catch { /* compression failed, skip photo */ }
     }
     addReview.mutate(
       { shop_id: shopId, reviewer_name: name.trim() || "匿名", rating, comment: comment.trim(), photo_url: photoUrl },
