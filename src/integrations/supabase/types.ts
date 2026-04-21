@@ -539,6 +539,110 @@ export type Database = {
           },
         ]
       }
+      screenshot_camera_crops: {
+        Row: {
+          bbox_height: number
+          bbox_width: number
+          bbox_x: number
+          bbox_y: number
+          camera_name: string | null
+          created_at: string
+          cropped_image_path: string
+          cropped_image_url: string
+          grid_col: number | null
+          grid_row: number | null
+          id: string
+          is_seating_candidate: boolean
+          scene_type: string
+          shop_id: string
+          upload_id: string
+        }
+        Insert: {
+          bbox_height?: number
+          bbox_width?: number
+          bbox_x?: number
+          bbox_y?: number
+          camera_name?: string | null
+          created_at?: string
+          cropped_image_path: string
+          cropped_image_url: string
+          grid_col?: number | null
+          grid_row?: number | null
+          id?: string
+          is_seating_candidate?: boolean
+          scene_type?: string
+          shop_id: string
+          upload_id: string
+        }
+        Update: {
+          bbox_height?: number
+          bbox_width?: number
+          bbox_x?: number
+          bbox_y?: number
+          camera_name?: string | null
+          created_at?: string
+          cropped_image_path?: string
+          cropped_image_url?: string
+          grid_col?: number | null
+          grid_row?: number | null
+          id?: string
+          is_seating_candidate?: boolean
+          scene_type?: string
+          shop_id?: string
+          upload_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screenshot_camera_crops_upload_id_fkey"
+            columns: ["upload_id"]
+            isOneToOne: false
+            referencedRelation: "screenshot_uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      screenshot_uploads: {
+        Row: {
+          created_at: string
+          detected_cols: number | null
+          detected_rows: number | null
+          error_message: string | null
+          file_path: string
+          id: string
+          image_url: string
+          processed_at: string | null
+          shop_id: string
+          status: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          detected_cols?: number | null
+          detected_rows?: number | null
+          error_message?: string | null
+          file_path: string
+          id?: string
+          image_url: string
+          processed_at?: string | null
+          shop_id: string
+          status?: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          detected_cols?: number | null
+          detected_rows?: number | null
+          error_message?: string | null
+          file_path?: string
+          id?: string
+          image_url?: string
+          processed_at?: string | null
+          shop_id?: string
+          status?: string
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
       seat_detection_history: {
         Row: {
           camera_capture_id: string | null
@@ -693,6 +797,50 @@ export type Database = {
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shop_analysis_camera_sources: {
+        Row: {
+          camera_name: string | null
+          created_at: string
+          crop_id: string | null
+          id: string
+          is_active: boolean
+          scene_type: string
+          shop_id: string
+          source_image_path: string
+          source_image_url: string
+        }
+        Insert: {
+          camera_name?: string | null
+          created_at?: string
+          crop_id?: string | null
+          id?: string
+          is_active?: boolean
+          scene_type?: string
+          shop_id: string
+          source_image_path: string
+          source_image_url: string
+        }
+        Update: {
+          camera_name?: string | null
+          created_at?: string
+          crop_id?: string | null
+          id?: string
+          is_active?: boolean
+          scene_type?: string
+          shop_id?: string
+          source_image_path?: string
+          source_image_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_analysis_camera_sources_crop_id_fkey"
+            columns: ["crop_id"]
+            isOneToOne: false
+            referencedRelation: "screenshot_camera_crops"
             referencedColumns: ["id"]
           },
         ]
