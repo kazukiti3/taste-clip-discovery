@@ -3,8 +3,9 @@ import { useCameraDevices } from "@/hooks/useCameraDevices";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Plus, Smartphone, Tablet, Trash2, MapPin, Clock, Loader2, CheckCircle, XCircle,
+  Plus, Smartphone, Tablet, Trash2, MapPin, Clock, Loader2, CheckCircle, XCircle, Camera,
 } from "lucide-react";
+import HikConnectScreenshotAnalyzer from "./HikConnectScreenshotAnalyzer";
 
 interface Props {
   shopId: string;
@@ -21,6 +22,7 @@ const CameraDeviceManager = ({ shopId }: Props) => {
   const { toast } = useToast();
   const { devices, isLoading, addDevice, deleteDevice, updateDevice } = useCameraDevices(shopId);
   const [showForm, setShowForm] = useState(false);
+  const [showHikConnect, setShowHikConnect] = useState(false);
   const [form, setForm] = useState({
     device_name: "",
     device_type: "",
