@@ -601,6 +601,101 @@ export type Database = {
           },
         ]
       }
+      screenshot_layout_regions: {
+        Row: {
+          camera_name: string
+          created_at: string
+          device_id: string | null
+          height: number
+          id: string
+          is_active: boolean
+          shop_id: string
+          sort_order: number
+          template_id: string
+          updated_at: string
+          width: number
+          x: number
+          y: number
+        }
+        Insert: {
+          camera_name?: string
+          created_at?: string
+          device_id?: string | null
+          height?: number
+          id?: string
+          is_active?: boolean
+          shop_id: string
+          sort_order?: number
+          template_id: string
+          updated_at?: string
+          width?: number
+          x?: number
+          y?: number
+        }
+        Update: {
+          camera_name?: string
+          created_at?: string
+          device_id?: string | null
+          height?: number
+          id?: string
+          is_active?: boolean
+          shop_id?: string
+          sort_order?: number
+          template_id?: string
+          updated_at?: string
+          width?: number
+          x?: number
+          y?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screenshot_layout_regions_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "screenshot_layout_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      screenshot_layout_templates: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          reference_height: number | null
+          reference_image_path: string | null
+          reference_image_url: string | null
+          reference_width: number | null
+          shop_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          reference_height?: number | null
+          reference_image_path?: string | null
+          reference_image_url?: string | null
+          reference_width?: number | null
+          shop_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          reference_height?: number | null
+          reference_image_path?: string | null
+          reference_image_url?: string | null
+          reference_width?: number | null
+          shop_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       screenshot_uploads: {
         Row: {
           created_at: string
