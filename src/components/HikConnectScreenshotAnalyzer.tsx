@@ -150,9 +150,27 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
     },
   });
 
-  const handleFile = async (file: File) => {
+  const onPickFile = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast({ title: "Please select a JPG or PNG image", variant: "destructive" });
+      return;
+    }
+    setPendingFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    // Pre-fill manual grid using auto-detect.
+    const img = new Image();
+    img.onload = () => {
+      const g = detectGrid(img.width, img.height);
+      setManualRows(g.rows);
+      setManualCols(g.cols);
+    };
+    img.src = URL.createObjectURL(file);
+  };
+
+  const handleFile = async (file: File, rows: number, cols: number, topPct: number, bottomPct: number) => {
     if (!shopId) { toast({ title: "No shop selected", variant: "destructive" }); return; }
     if (!file.type.startsWith("image/")) { toast({ title: "Please select a JPG or PNG image", variant: "destructive" }); return; }
+    console.log(`[hik-connect] start processing rows=${rows} cols=${cols} top=${topPct}% bottom=${bottomPct}%`);
 
     setBusy(true);
     let newUploadId: string | null = null;
@@ -165,6 +183,7 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
       const up = await supabase.storage.from("camera-captures").upload(path, file, { contentType: file.type, upsert: false });
       if (up.error) throw up.error;
       const pub = supabase.storage.from("camera-captures").getPublicUrl(path);
+      console.log("[hik-connect] uploaded original:", pub.data.publicUrl);
 
       const ins = await supabase.from("screenshot_uploads").insert({
         shop_id: shopId, image_url: pub.data.publicUrl, file_path: path, status: "processing",
@@ -174,15 +193,19 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
       setUploadId(newUploadId);
 
       // 2. Load image into canvas
-      setStage("Detecting camera tiles...");
+      setStage("Loading image...");
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.src = URL.createObjectURL(file);
       await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+      console.log(`[hik-connect] image loaded ${img.width}x${img.height}`);
 
-      const { rows, cols } = detectGrid(img.width, img.height);
+      // Strip top/bottom UI chrome based on user-supplied percentages.
+      const topOffset = Math.floor(img.height * (topPct / 100));
+      const usableH = Math.floor(img.height * (1 - (topPct + bottomPct) / 100));
       const tileW = Math.floor(img.width / cols);
-      const tileH = Math.floor(img.height / rows);
+      const tileH = Math.floor(usableH / rows);
+      console.log(`[hik-connect] tile size ${tileW}x${tileH}, topOffset=${topOffset}, usableH=${usableH}`);
 
       const canvas = document.createElement("canvas");
       canvas.width = tileW; canvas.height = tileH;
@@ -195,11 +218,12 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
           idx++;
           setStage(`Cropping camera ${idx}/${rows * cols}...`);
           ctx.clearRect(0, 0, tileW, tileH);
-          ctx.drawImage(img, c * tileW, r * tileH, tileW, tileH, 0, 0, tileW, tileH);
+          ctx.drawImage(img, c * tileW, topOffset + r * tileH, tileW, tileH, 0, 0, tileW, tileH);
 
           // Classify
           const sample = ctx.getImageData(0, 0, tileW, tileH);
           const { scene, isSeating } = classifyScene(sample);
+          console.log(`[hik-connect] tile ${idx} (r=${r},c=${c}) -> scene=${scene} seating=${isSeating}`);
 
           const blob = await blobFromCanvas(canvas);
           const cropPath = `screenshots/${shopId}/${ts}_crop_${r}_${c}.jpg`;
@@ -215,7 +239,7 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
             is_seating_candidate: isSeating,
             cropped_image_url: cpub.data.publicUrl,
             cropped_image_path: cropPath,
-            bbox_x: c * tileW, bbox_y: r * tileH, bbox_width: tileW, bbox_height: tileH,
+            bbox_x: c * tileW, bbox_y: topOffset + r * tileH, bbox_width: tileW, bbox_height: tileH,
             grid_row: r, grid_col: c,
           });
         }
@@ -223,6 +247,7 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
 
       const cri = await supabase.from("screenshot_camera_crops").insert(cropRows);
       if (cri.error) throw cri.error;
+      console.log(`[hik-connect] inserted ${cropRows.length} crop rows`);
 
       await supabase.from("screenshot_uploads").update({
         status: "done", processed_at: new Date().toISOString(),
@@ -231,6 +256,9 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
 
       qc.invalidateQueries({ queryKey: ["screenshot_upload", newUploadId] });
       qc.invalidateQueries({ queryKey: ["screenshot_crops", newUploadId] });
+      setPendingFile(null);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
       toast({ title: "Analysis done", description: `Detected ${rows}×${cols} grid.` });
     } catch (err: any) {
       console.error("[hik-connect] failed:", err);
