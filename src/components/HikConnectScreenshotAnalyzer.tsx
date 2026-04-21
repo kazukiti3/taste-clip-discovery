@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Loader2, Upload, Check, Utensils, X } from "lucide-react";
+import { Camera, Loader2, Upload, Check, Utensils, X, AlertTriangle, RefreshCw } from "lucide-react";
 
 interface Props {
   shopId: string;
@@ -30,22 +30,36 @@ const sceneLabels: Record<SceneType, string> = {
   unknown: "Unknown",
 };
 
-/** Detect grid layout (rows x cols) by sampling a few common Hik-Connect layouts. */
+/**
+ * Detect grid layout. Hik-Connect tiles are landscape (~16:9 or 4:3).
+ * For phone screenshots (portrait), the most common layouts are 1x2, 2x2, 3x2.
+ * For tablet/desktop (landscape), 2x2, 3x3, 4x4 are common.
+ * We score by tile aspect closeness to 16:9 AND penalize 1x1 (rarely correct).
+ */
 function detectGrid(width: number, height: number): { rows: number; cols: number } {
-  const ratio = width / height;
-  // Common Hik-Connect tile aspect is roughly 16:9. Pick rows/cols that produce tiles closest to 16:9.
-  const candidates = [
-    { rows: 1, cols: 1 }, { rows: 1, cols: 2 }, { rows: 2, cols: 2 },
-    { rows: 2, cols: 3 }, { rows: 3, cols: 3 }, { rows: 3, cols: 4 },
-    { rows: 4, cols: 4 },
-  ];
-  let best = candidates[2];
+  const isPortrait = height > width;
+  const candidates = isPortrait
+    ? [
+        { rows: 2, cols: 1 }, { rows: 3, cols: 1 }, { rows: 4, cols: 1 },
+        { rows: 2, cols: 2 }, { rows: 3, cols: 2 }, { rows: 4, cols: 2 },
+      ]
+    : [
+        { rows: 1, cols: 2 }, { rows: 2, cols: 2 }, { rows: 2, cols: 3 },
+        { rows: 3, cols: 3 }, { rows: 3, cols: 4 }, { rows: 4, cols: 4 },
+      ];
+
+  let best = candidates[0];
   let bestScore = Infinity;
   for (const c of candidates) {
     const tileRatio = (width / c.cols) / (height / c.rows);
-    const score = Math.abs(tileRatio - 16 / 9);
+    // Hik tiles are commonly 16:9 (1.78) or 4:3 (1.33). Score against the closer one.
+    const score = Math.min(
+      Math.abs(tileRatio - 16 / 9),
+      Math.abs(tileRatio - 4 / 3),
+    );
     if (score < bestScore) { bestScore = score; best = c; }
   }
+  console.log(`[hik-connect] grid auto-detect: ${best.rows}x${best.cols} (img ${width}x${height}, portrait=${isPortrait})`);
   return best;
 }
 
@@ -93,6 +107,12 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<string>("");
   const [uploadId, setUploadId] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [manualRows, setManualRows] = useState<number>(2);
+  const [manualCols, setManualCols] = useState<number>(2);
+  const [topCropPct, setTopCropPct] = useState<number>(0);
+  const [bottomCropPct, setBottomCropPct] = useState<number>(0);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const { data: upload } = useQuery({
     queryKey: ["screenshot_upload", uploadId],
@@ -113,6 +133,10 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
       if (error) throw error;
       return data;
     },
+    refetchInterval: (query) => {
+      const d = query.state.data as any[] | undefined;
+      return d && d.length > 0 ? false : 1500;
+    },
   });
 
   const { data: sources = [] } = useQuery({
@@ -126,9 +150,27 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
     },
   });
 
-  const handleFile = async (file: File) => {
+  const onPickFile = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast({ title: "Please select a JPG or PNG image", variant: "destructive" });
+      return;
+    }
+    setPendingFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    // Pre-fill manual grid using auto-detect.
+    const img = new Image();
+    img.onload = () => {
+      const g = detectGrid(img.width, img.height);
+      setManualRows(g.rows);
+      setManualCols(g.cols);
+    };
+    img.src = URL.createObjectURL(file);
+  };
+
+  const handleFile = async (file: File, rows: number, cols: number, topPct: number, bottomPct: number) => {
     if (!shopId) { toast({ title: "No shop selected", variant: "destructive" }); return; }
     if (!file.type.startsWith("image/")) { toast({ title: "Please select a JPG or PNG image", variant: "destructive" }); return; }
+    console.log(`[hik-connect] start processing rows=${rows} cols=${cols} top=${topPct}% bottom=${bottomPct}%`);
 
     setBusy(true);
     let newUploadId: string | null = null;
@@ -141,6 +183,7 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
       const up = await supabase.storage.from("camera-captures").upload(path, file, { contentType: file.type, upsert: false });
       if (up.error) throw up.error;
       const pub = supabase.storage.from("camera-captures").getPublicUrl(path);
+      console.log("[hik-connect] uploaded original:", pub.data.publicUrl);
 
       const ins = await supabase.from("screenshot_uploads").insert({
         shop_id: shopId, image_url: pub.data.publicUrl, file_path: path, status: "processing",
@@ -150,15 +193,19 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
       setUploadId(newUploadId);
 
       // 2. Load image into canvas
-      setStage("Detecting camera tiles...");
+      setStage("Loading image...");
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.src = URL.createObjectURL(file);
       await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+      console.log(`[hik-connect] image loaded ${img.width}x${img.height}`);
 
-      const { rows, cols } = detectGrid(img.width, img.height);
+      // Strip top/bottom UI chrome based on user-supplied percentages.
+      const topOffset = Math.floor(img.height * (topPct / 100));
+      const usableH = Math.floor(img.height * (1 - (topPct + bottomPct) / 100));
       const tileW = Math.floor(img.width / cols);
-      const tileH = Math.floor(img.height / rows);
+      const tileH = Math.floor(usableH / rows);
+      console.log(`[hik-connect] tile size ${tileW}x${tileH}, topOffset=${topOffset}, usableH=${usableH}`);
 
       const canvas = document.createElement("canvas");
       canvas.width = tileW; canvas.height = tileH;
@@ -171,11 +218,12 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
           idx++;
           setStage(`Cropping camera ${idx}/${rows * cols}...`);
           ctx.clearRect(0, 0, tileW, tileH);
-          ctx.drawImage(img, c * tileW, r * tileH, tileW, tileH, 0, 0, tileW, tileH);
+          ctx.drawImage(img, c * tileW, topOffset + r * tileH, tileW, tileH, 0, 0, tileW, tileH);
 
           // Classify
           const sample = ctx.getImageData(0, 0, tileW, tileH);
           const { scene, isSeating } = classifyScene(sample);
+          console.log(`[hik-connect] tile ${idx} (r=${r},c=${c}) -> scene=${scene} seating=${isSeating}`);
 
           const blob = await blobFromCanvas(canvas);
           const cropPath = `screenshots/${shopId}/${ts}_crop_${r}_${c}.jpg`;
@@ -191,7 +239,7 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
             is_seating_candidate: isSeating,
             cropped_image_url: cpub.data.publicUrl,
             cropped_image_path: cropPath,
-            bbox_x: c * tileW, bbox_y: r * tileH, bbox_width: tileW, bbox_height: tileH,
+            bbox_x: c * tileW, bbox_y: topOffset + r * tileH, bbox_width: tileW, bbox_height: tileH,
             grid_row: r, grid_col: c,
           });
         }
@@ -199,6 +247,7 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
 
       const cri = await supabase.from("screenshot_camera_crops").insert(cropRows);
       if (cri.error) throw cri.error;
+      console.log(`[hik-connect] inserted ${cropRows.length} crop rows`);
 
       await supabase.from("screenshot_uploads").update({
         status: "done", processed_at: new Date().toISOString(),
@@ -207,6 +256,9 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
 
       qc.invalidateQueries({ queryKey: ["screenshot_upload", newUploadId] });
       qc.invalidateQueries({ queryKey: ["screenshot_crops", newUploadId] });
+      setPendingFile(null);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
       toast({ title: "Analysis done", description: `Detected ${rows}×${cols} grid.` });
     } catch (err: any) {
       console.error("[hik-connect] failed:", err);
@@ -248,18 +300,74 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
       </div>
 
       <div className="max-w-5xl mx-auto p-4 space-y-6">
-        {!uploadId && !busy && (
+        {!uploadId && !busy && !pendingFile && (
           <div
             onClick={() => fileRef.current?.click()}
             className="border-2 border-dashed border-border rounded-2xl p-12 text-center cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors"
           >
             <Upload className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
             <p className="text-sm font-bold">Upload a Hik-Connect screenshot</p>
-            <p className="text-xs text-muted-foreground mt-1">JPG or PNG · we'll auto-detect each camera tile</p>
+            <p className="text-xs text-muted-foreground mt-1">JPG or PNG · you'll confirm the grid before processing</p>
           </div>
         )}
         <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden"
-          onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) onPickFile(f);
+            e.target.value = "";
+          }} />
+
+        {pendingFile && previewUrl && !busy && !uploadId && (
+          <div className="space-y-4 bg-card border border-border rounded-2xl p-4">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-primary" />
+              <p className="text-sm font-bold">Confirm camera grid</p>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Auto-detected <strong>{manualRows}×{manualCols}</strong>. Adjust if Hik-Connect shows a different layout, then process.
+            </p>
+            <img src={previewUrl} alt="preview" className="w-full max-h-72 object-contain rounded-lg border border-border bg-muted" />
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-muted-foreground">Rows</span>
+                <select value={manualRows} onChange={(e) => setManualRows(parseInt(e.target.value))}
+                  className="w-full h-9 px-2 rounded-lg border border-border bg-background text-sm">
+                  {[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-muted-foreground">Cols</span>
+                <select value={manualCols} onChange={(e) => setManualCols(parseInt(e.target.value))}
+                  className="w-full h-9 px-2 rounded-lg border border-border bg-background text-sm">
+                  {[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-muted-foreground">Crop top %</span>
+                <input type="number" min={0} max={40} value={topCropPct}
+                  onChange={(e) => setTopCropPct(Math.max(0, Math.min(40, parseInt(e.target.value) || 0)))}
+                  className="w-full h-9 px-2 rounded-lg border border-border bg-background text-sm" />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-muted-foreground">Crop bottom %</span>
+                <input type="number" min={0} max={40} value={bottomCropPct}
+                  onChange={(e) => setBottomCropPct(Math.max(0, Math.min(40, parseInt(e.target.value) || 0)))}
+                  className="w-full h-9 px-2 rounded-lg border border-border bg-background text-sm" />
+              </label>
+            </div>
+
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => {
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                setPendingFile(null); setPreviewUrl(null);
+              }}>Cancel</Button>
+              <Button className="flex-1 gap-1.5" onClick={() => handleFile(pendingFile, manualRows, manualCols, topCropPct, bottomCropPct)}>
+                <Upload className="w-4 h-4" /> Process {manualRows * manualCols} tiles
+              </Button>
+            </div>
+          </div>
+        )}
 
         {busy && (
           <div className="bg-card border border-border rounded-xl p-6 flex items-center gap-3">
@@ -269,6 +377,27 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
               <p className="text-xs text-muted-foreground">Please wait</p>
             </div>
           </div>
+        )}
+
+        {uploadId && upload?.status === "done" && crops.length === 0 && (
+          <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-4 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-destructive shrink-0" />
+            <div className="space-y-2">
+              <p className="text-sm font-bold text-destructive">No camera tiles were detected</p>
+              <p className="text-xs text-muted-foreground">
+                The screenshot was uploaded but no crops were created. Try a different grid (rows × cols) or crop more UI from the top/bottom.
+              </p>
+              <Button size="sm" variant="outline" onClick={() => { setUploadId(null); }} className="gap-1.5">
+                <RefreshCw className="w-3 h-3" /> Try again
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {uploadId && !busy && (upload?.status === "done" || crops.length > 0) && (
+          <Button size="sm" variant="outline" onClick={() => { setUploadId(null); }} className="gap-1.5">
+            <Upload className="w-3 h-3" /> Upload another screenshot
+          </Button>
         )}
 
         {upload && (
