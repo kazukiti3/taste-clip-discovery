@@ -3,8 +3,9 @@ import { useCameraDevices } from "@/hooks/useCameraDevices";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Plus, Smartphone, Tablet, Trash2, MapPin, Clock, Loader2, CheckCircle, XCircle,
+  Plus, Smartphone, Tablet, Trash2, MapPin, Clock, Loader2, CheckCircle, XCircle, Camera,
 } from "lucide-react";
+import HikConnectScreenshotAnalyzer from "./HikConnectScreenshotAnalyzer";
 
 interface Props {
   shopId: string;
@@ -21,6 +22,7 @@ const CameraDeviceManager = ({ shopId }: Props) => {
   const { toast } = useToast();
   const { devices, isLoading, addDevice, deleteDevice, updateDevice } = useCameraDevices(shopId);
   const [showForm, setShowForm] = useState(false);
+  const [showHikConnect, setShowHikConnect] = useState(false);
   const [form, setForm] = useState({
     device_name: "",
     device_type: "",
@@ -92,10 +94,19 @@ const CameraDeviceManager = ({ shopId }: Props) => {
       )}
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-black text-foreground">Camera Devices</h2>
-        <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5" disabled={noShop}>
-          <Plus className="w-3.5 h-3.5" /> Add Device
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setShowHikConnect(true)} className="gap-1.5" disabled={noShop}>
+            <Camera className="w-3.5 h-3.5" /> Hik-Connect Screenshot
+          </Button>
+          <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5" disabled={noShop}>
+            <Plus className="w-3.5 h-3.5" /> Add Device
+          </Button>
+        </div>
       </div>
+
+      {showHikConnect && (
+        <HikConnectScreenshotAnalyzer shopId={shopId} onClose={() => setShowHikConnect(false)} />
+      )}
 
       {showForm && (
         <div className="bg-card rounded-xl border border-border p-4 space-y-3">
