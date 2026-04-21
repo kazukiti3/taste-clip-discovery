@@ -94,10 +94,19 @@ const CameraDeviceManager = ({ shopId }: Props) => {
       )}
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-black text-foreground">Camera Devices</h2>
-        <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5" disabled={noShop}>
-          <Plus className="w-3.5 h-3.5" /> Add Device
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => setShowHikConnect(true)} className="gap-1.5" disabled={noShop}>
+            <Camera className="w-3.5 h-3.5" /> Hik-Connect Screenshot
+          </Button>
+          <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5" disabled={noShop}>
+            <Plus className="w-3.5 h-3.5" /> Add Device
+          </Button>
+        </div>
       </div>
+
+      {showHikConnect && (
+        <HikConnectScreenshotAnalyzer shopId={shopId} onClose={() => setShowHikConnect(false)} />
+      )}
 
       {showForm && (
         <div className="bg-card rounded-xl border border-border p-4 space-y-3">
