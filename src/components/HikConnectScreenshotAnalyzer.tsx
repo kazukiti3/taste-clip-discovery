@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Loader2, Upload, Check, Utensils, X } from "lucide-react";
+import { Camera, Loader2, Upload, Check, Utensils, X, AlertTriangle, RefreshCw } from "lucide-react";
 
 interface Props {
   shopId: string;
@@ -30,22 +30,36 @@ const sceneLabels: Record<SceneType, string> = {
   unknown: "Unknown",
 };
 
-/** Detect grid layout (rows x cols) by sampling a few common Hik-Connect layouts. */
+/**
+ * Detect grid layout. Hik-Connect tiles are landscape (~16:9 or 4:3).
+ * For phone screenshots (portrait), the most common layouts are 1x2, 2x2, 3x2.
+ * For tablet/desktop (landscape), 2x2, 3x3, 4x4 are common.
+ * We score by tile aspect closeness to 16:9 AND penalize 1x1 (rarely correct).
+ */
 function detectGrid(width: number, height: number): { rows: number; cols: number } {
-  const ratio = width / height;
-  // Common Hik-Connect tile aspect is roughly 16:9. Pick rows/cols that produce tiles closest to 16:9.
-  const candidates = [
-    { rows: 1, cols: 1 }, { rows: 1, cols: 2 }, { rows: 2, cols: 2 },
-    { rows: 2, cols: 3 }, { rows: 3, cols: 3 }, { rows: 3, cols: 4 },
-    { rows: 4, cols: 4 },
-  ];
-  let best = candidates[2];
+  const isPortrait = height > width;
+  const candidates = isPortrait
+    ? [
+        { rows: 2, cols: 1 }, { rows: 3, cols: 1 }, { rows: 4, cols: 1 },
+        { rows: 2, cols: 2 }, { rows: 3, cols: 2 }, { rows: 4, cols: 2 },
+      ]
+    : [
+        { rows: 1, cols: 2 }, { rows: 2, cols: 2 }, { rows: 2, cols: 3 },
+        { rows: 3, cols: 3 }, { rows: 3, cols: 4 }, { rows: 4, cols: 4 },
+      ];
+
+  let best = candidates[0];
   let bestScore = Infinity;
   for (const c of candidates) {
     const tileRatio = (width / c.cols) / (height / c.rows);
-    const score = Math.abs(tileRatio - 16 / 9);
+    // Hik tiles are commonly 16:9 (1.78) or 4:3 (1.33). Score against the closer one.
+    const score = Math.min(
+      Math.abs(tileRatio - 16 / 9),
+      Math.abs(tileRatio - 4 / 3),
+    );
     if (score < bestScore) { bestScore = score; best = c; }
   }
+  console.log(`[hik-connect] grid auto-detect: ${best.rows}x${best.cols} (img ${width}x${height}, portrait=${isPortrait})`);
   return best;
 }
 
@@ -93,6 +107,12 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<string>("");
   const [uploadId, setUploadId] = useState<string | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [manualRows, setManualRows] = useState<number>(2);
+  const [manualCols, setManualCols] = useState<number>(2);
+  const [topCropPct, setTopCropPct] = useState<number>(0);
+  const [bottomCropPct, setBottomCropPct] = useState<number>(0);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const { data: upload } = useQuery({
     queryKey: ["screenshot_upload", uploadId],
@@ -112,6 +132,10 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
         .select("*").eq("upload_id", uploadId!).order("grid_row").order("grid_col");
       if (error) throw error;
       return data;
+    },
+    refetchInterval: (query) => {
+      const d = query.state.data as any[] | undefined;
+      return d && d.length > 0 ? false : 1500;
     },
   });
 
