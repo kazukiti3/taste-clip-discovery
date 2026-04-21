@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Loader2, Upload, X, AlertTriangle, CheckCircle, Settings } from "lucide-react";
 import ScreenshotTemplateEditor from "./ScreenshotTemplateEditor";
+import ScreenshotCameraManager from "./ScreenshotCameraManager";
 
 interface Props {
   shopId: string;
@@ -211,6 +212,8 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
             </div>
           </div>
         )}
+
+        {hasTemplate && <ScreenshotCameraManager shopId={shopId} />}
       </div>
     </div>
   );
