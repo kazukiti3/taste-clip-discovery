@@ -300,18 +300,74 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
       </div>
 
       <div className="max-w-5xl mx-auto p-4 space-y-6">
-        {!uploadId && !busy && (
+        {!uploadId && !busy && !pendingFile && (
           <div
             onClick={() => fileRef.current?.click()}
             className="border-2 border-dashed border-border rounded-2xl p-12 text-center cursor-pointer hover:border-primary hover:bg-primary/5 transition-colors"
           >
             <Upload className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
             <p className="text-sm font-bold">Upload a Hik-Connect screenshot</p>
-            <p className="text-xs text-muted-foreground mt-1">JPG or PNG · we'll auto-detect each camera tile</p>
+            <p className="text-xs text-muted-foreground mt-1">JPG or PNG · you'll confirm the grid before processing</p>
           </div>
         )}
         <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden"
-          onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) onPickFile(f);
+            e.target.value = "";
+          }} />
+
+        {pendingFile && previewUrl && !busy && !uploadId && (
+          <div className="space-y-4 bg-card border border-border rounded-2xl p-4">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-primary" />
+              <p className="text-sm font-bold">Confirm camera grid</p>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Auto-detected <strong>{manualRows}×{manualCols}</strong>. Adjust if Hik-Connect shows a different layout, then process.
+            </p>
+            <img src={previewUrl} alt="preview" className="w-full max-h-72 object-contain rounded-lg border border-border bg-muted" />
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-muted-foreground">Rows</span>
+                <select value={manualRows} onChange={(e) => setManualRows(parseInt(e.target.value))}
+                  className="w-full h-9 px-2 rounded-lg border border-border bg-background text-sm">
+                  {[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-muted-foreground">Cols</span>
+                <select value={manualCols} onChange={(e) => setManualCols(parseInt(e.target.value))}
+                  className="w-full h-9 px-2 rounded-lg border border-border bg-background text-sm">
+                  {[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-muted-foreground">Crop top %</span>
+                <input type="number" min={0} max={40} value={topCropPct}
+                  onChange={(e) => setTopCropPct(Math.max(0, Math.min(40, parseInt(e.target.value) || 0)))}
+                  className="w-full h-9 px-2 rounded-lg border border-border bg-background text-sm" />
+              </label>
+              <label className="space-y-1">
+                <span className="text-[10px] font-black uppercase text-muted-foreground">Crop bottom %</span>
+                <input type="number" min={0} max={40} value={bottomCropPct}
+                  onChange={(e) => setBottomCropPct(Math.max(0, Math.min(40, parseInt(e.target.value) || 0)))}
+                  className="w-full h-9 px-2 rounded-lg border border-border bg-background text-sm" />
+              </label>
+            </div>
+
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => {
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                setPendingFile(null); setPreviewUrl(null);
+              }}>Cancel</Button>
+              <Button className="flex-1 gap-1.5" onClick={() => handleFile(pendingFile, manualRows, manualCols, topCropPct, bottomCropPct)}>
+                <Upload className="w-4 h-4" /> Process {manualRows * manualCols} tiles
+              </Button>
+            </div>
+          </div>
+        )}
 
         {busy && (
           <div className="bg-card border border-border rounded-xl p-6 flex items-center gap-3">
@@ -321,6 +377,27 @@ const HikConnectScreenshotAnalyzer = ({ shopId, onClose }: Props) => {
               <p className="text-xs text-muted-foreground">Please wait</p>
             </div>
           </div>
+        )}
+
+        {uploadId && upload?.status === "done" && crops.length === 0 && (
+          <div className="bg-destructive/10 border border-destructive/30 rounded-xl p-4 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-destructive shrink-0" />
+            <div className="space-y-2">
+              <p className="text-sm font-bold text-destructive">No camera tiles were detected</p>
+              <p className="text-xs text-muted-foreground">
+                The screenshot was uploaded but no crops were created. Try a different grid (rows × cols) or crop more UI from the top/bottom.
+              </p>
+              <Button size="sm" variant="outline" onClick={() => { setUploadId(null); }} className="gap-1.5">
+                <RefreshCw className="w-3 h-3" /> Try again
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {uploadId && !busy && (upload?.status === "done" || crops.length > 0) && (
+          <Button size="sm" variant="outline" onClick={() => { setUploadId(null); }} className="gap-1.5">
+            <Upload className="w-3 h-3" /> Upload another screenshot
+          </Button>
         )}
 
         {upload && (
