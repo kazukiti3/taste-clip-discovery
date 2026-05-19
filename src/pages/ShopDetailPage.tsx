@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

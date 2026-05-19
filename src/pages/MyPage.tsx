@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Heart, LogOut, Diamond, Clock, Eye, Plus, MapPin, Star, Sparkles, Send, FileText } from "lucide-react";

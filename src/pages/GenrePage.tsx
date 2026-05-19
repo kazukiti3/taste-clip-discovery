@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState, useMemo } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useShops, ShopRow } from "@/hooks/useShops";

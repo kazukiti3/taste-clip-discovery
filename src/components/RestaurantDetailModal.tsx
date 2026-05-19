@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState, useEffect, useRef } from "react";
 import { X, Star, MapPin, Clock, Users, Play, Volume2, VolumeX, ExternalLink, Send, Heart, ImagePlus, Trash2 } from "lucide-react";
 import { useLikes } from "@/hooks/useLikes";

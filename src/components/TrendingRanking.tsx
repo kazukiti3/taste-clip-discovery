@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { Flame, TrendingUp, Bookmark } from "lucide-react";
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";

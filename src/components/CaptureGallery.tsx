@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState, useCallback } from "react";
 import { useCameraDevices, useCameraCaptures } from "@/hooks/useCameraDevices";
 import { supabase } from "@/integrations/supabase/client";

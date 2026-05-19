@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState } from "react";
 import { Star, ChevronLeft, ChevronRight, LucideIcon } from "lucide-react";
 

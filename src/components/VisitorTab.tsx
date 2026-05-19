@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { compressImage, formatFileSize } from "@/lib/mediaCompression";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
