@@ -29,7 +29,11 @@ export const uploadCameraCapture = async (
 
   const { error: uploadError } = await supabase.storage
     .from("camera-captures")
-    .upload(filePath, blob, { contentType: "image/jpeg", upsert: false });
+    .upload(filePath, blob, {
+      contentType: "image/jpeg",
+      upsert: false,
+      cacheControl: "31536000",
+    });
 
   if (uploadError) {
     return { filePath, imageUrl: "", error: uploadError.message };
