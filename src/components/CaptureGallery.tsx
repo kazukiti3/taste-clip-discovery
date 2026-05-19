@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState, useCallback } from "react";
 import { useCameraDevices, useCameraCaptures } from "@/hooks/useCameraDevices";
 import { supabase } from "@/integrations/supabase/client";
@@ -159,7 +160,7 @@ const CaptureGallery = ({ shopId }: Props) => {
             return (
               <div key={c.id} className="bg-card rounded-xl border border-border overflow-hidden">
                 <div className="aspect-video bg-muted relative">
-                  <img src={c.image_url} alt="" className="w-full h-full object-cover" />
+                  <SmartImage src={c.image_url} alt="" width={400} className="w-full h-full" />
                   <span className={`absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[8px] font-bold ${
                     c.status === "uploaded" ? "bg-green-500 text-white" : "bg-red-500 text-white"
                   }`}>

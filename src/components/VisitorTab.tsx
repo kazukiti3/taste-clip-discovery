@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { compressImage, formatFileSize } from "@/lib/mediaCompression";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -233,7 +234,7 @@ const ShopThumbnail = ({
         boxShadow: "0 2px 8px hsla(0, 0%, 0%, 0.3)",
       }}
     >
-      <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover object-center" />
+      <SmartImage src={restaurant.image} alt={restaurant.name} width={800} priority className="w-full h-full" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
       {rank !== undefined && (
         <span
@@ -779,7 +780,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                   className="w-full rounded-xl overflow-hidden relative"
                   style={{ height: 120 }}
                 >
-                  <img src={goroichi.image} alt={goroichi.name} className="w-full h-full object-cover" />
+                  <SmartImage src={goroichi.image} alt={goroichi.name} width={600} className="w-full h-full" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-3 flex items-end justify-between">
                     <div>
@@ -1092,7 +1093,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                 const shop = shops?.find(sh => sh.id === r.shopId);
                 return (
                   <button key={r.shopId || idx} onClick={() => { setQuickFilterModal(null); handleThumbnailClick(r); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all hover:scale-[1.01]" style={{ background: "hsla(0, 0%, 100%, 0.06)" }}>
-                    <img src={r.image} alt={r.name} className="w-12 h-12 rounded-lg object-cover" />
+                    <SmartImage src={r.image} alt={r.name} width={120} className="w-12 h-12 rounded-lg" />
                     <div className="text-left flex-1 min-w-0">
                       <p className="text-sm font-bold text-white truncate">{r.name}</p>
                       <p className="text-[10px] mt-0.5" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
@@ -1160,7 +1161,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                     const shop = shops?.find(sh => sh.id === r.shopId);
                     return (
                       <button key={r.shopId || idx} onClick={() => { setSearchOpen(false); setSearchQuery(""); handleThumbnailClick(r); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all hover:scale-[1.01]" style={{ background: "hsla(0, 0%, 100%, 0.06)" }}>
-                        <img src={r.image} alt={r.name} className="w-12 h-12 rounded-lg object-cover" />
+                        <SmartImage src={r.image} alt={r.name} width={120} className="w-12 h-12 rounded-lg" />
                         <div className="text-left flex-1 min-w-0">
                           <p className="text-sm font-bold text-white truncate">{r.name}</p>
                           <p className="text-[10px] mt-0.5" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
@@ -1192,7 +1193,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                     const shop = shops?.find(sh => sh.id === r.shopId);
                     return (
                       <button key={r.shopId || idx} onClick={() => { setSearchOpen(false); setSearchQuery(""); handleThumbnailClick(r); }} className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all" style={{ background: "hsla(0, 0%, 100%, 0.06)" }}>
-                        <img src={r.image} alt={r.name} className="w-10 h-10 rounded-lg object-cover" />
+                        <SmartImage src={r.image} alt={r.name} width={100} className="w-10 h-10 rounded-lg" />
                         <div className="text-left flex-1 min-w-0">
                           <p className="text-sm font-bold text-white truncate">{r.name}</p>
                           <p className="text-[10px]" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>{r.area}{shop?.genre ? ` · ${shop.genre}` : ""}</p>

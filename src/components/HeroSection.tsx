@@ -9,6 +9,10 @@ const HeroSection = () => {
         <img
           src={heroImage}
           alt="美味しい料理"
+          loading="eager"
+          // @ts-expect-error fetchpriority is a valid HTML attr
+          fetchpriority="high"
+          decoding="async"
           className="w-full h-full object-cover"
         />
         <div className="hero-overlay absolute inset-0" />

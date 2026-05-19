@@ -20,8 +20,10 @@ export interface CompressionProgress {
 
 // ─── Image compression ───
 
-const MAX_IMAGE_DIMENSION = 1920;
-const IMAGE_QUALITY = 0.82;
+// Target: keep most photos in the 300-800 KB range so they upload fast
+// and Supabase image transforms produce small thumbnails quickly.
+const MAX_IMAGE_DIMENSION = 1600;
+const IMAGE_QUALITY = 0.75;
 
 export const compressImage = (
   file: File,

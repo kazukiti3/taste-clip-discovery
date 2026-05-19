@@ -37,7 +37,11 @@ export const useAddShopPhoto = () => {
 
       const { error: uploadErr } = await supabase.storage
         .from("shop-photos")
-        .upload(filePath, file, { contentType: file.type, upsert: false });
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false,
+          cacheControl: "31536000",
+        });
       if (uploadErr) throw uploadErr;
 
       const { data: urlData } = supabase.storage

@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
 import foodThumb2 from "@/assets/food-thumb-2.jpg";
 import foodThumb3 from "@/assets/food-thumb-3.jpg";
@@ -31,7 +32,7 @@ const PopularCreators = () => {
             style={{ animationDelay: `${i * 80}ms` }}
           >
             <div className="w-18 h-18 rounded-full overflow-hidden mx-auto mb-3 ring-3 ring-accent/30 group-hover:ring-accent transition-all" style={{ width: '4.5rem', height: '4.5rem' }}>
-              <img src={c.avatar} alt={c.name} className="w-full h-full object-cover" />
+              <SmartImage src={c.avatar} alt={c.name} width={150} className="w-full h-full" />
             </div>
             <p className="text-sm font-black text-card-foreground truncate">@{c.name}</p>
             <p className="text-xs text-card-foreground/50 mt-0.5 font-medium">{c.followers} フォロワー</p>

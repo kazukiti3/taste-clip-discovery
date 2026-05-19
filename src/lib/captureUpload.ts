@@ -17,7 +17,11 @@ export const uploadCapture = async (
   // Upload to storage
   const { error: uploadError } = await supabase.storage
     .from("captures")
-    .upload(filePath, blob, { contentType: "image/jpeg", upsert: false });
+    .upload(filePath, blob, {
+      contentType: "image/jpeg",
+      upsert: false,
+      cacheControl: "31536000",
+    });
 
   if (uploadError) {
     // Insert failed record

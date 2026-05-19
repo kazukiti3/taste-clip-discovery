@@ -1,3 +1,4 @@
+import SmartImage from "@/components/ui/SmartImage";
 import { useState } from "react";
 import { Star, ChevronLeft, ChevronRight, LucideIcon } from "lucide-react";
 
@@ -97,7 +98,7 @@ const RankingStack = ({ genre, darkColor, lightColors, cards, onRestaurantClick 
                       boxShadow: "inset 0 0 20px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2)",
                     }}
                   >
-                    <img src={card.bgImage} alt="" className="w-full h-full object-cover" />
+                    <SmartImage src={card.bgImage} alt="" width={500} className="w-full h-full" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-2.5">
                       <h3 className="text-sm font-black text-white drop-shadow-lg leading-tight">
@@ -171,7 +172,7 @@ const RankingStack = ({ genre, darkColor, lightColors, cards, onRestaurantClick 
                             "0 1px 4px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.1)",
                         }}
                       >
-                        <img src={r.image} alt={r.name} className="w-full h-full object-cover" />
+                        <SmartImage src={r.image} alt={r.name} width={80} className="w-full h-full" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-[10px] font-bold text-white truncate">{r.name}</p>
