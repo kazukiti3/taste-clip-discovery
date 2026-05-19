@@ -683,7 +683,7 @@ const ShopDetailPage = () => {
         ) : currentSlide?.type === "video" ? (
           <video src={currentSlide.url} autoPlay loop muted={heroMuted} playsInline className="w-full h-full object-cover" />
         ) : (
-          <img src={currentSlide?.url} alt={shop.name} className="w-full h-full object-cover transition-opacity duration-500" />
+          <SmartImage src={currentSlide?.url} alt={shop.name} width={1200} priority loadFull className="w-full h-full transition-opacity duration-500" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
@@ -750,7 +750,7 @@ const ShopDetailPage = () => {
                   onClick={() => setStoryLightbox({ photos: photos.map(p => ({ image_url: p.image_url, created_at: p.created_at })), startIndex: 0 })}
                 >
                   <div className="w-16 h-16 rounded-full p-[2px]" style={{ background: "linear-gradient(135deg, hsl(340,80%,55%), hsl(30,100%,55%), hsl(50,100%,50%))" }}>
-                    <img src={thumb} alt={dateKey} className="w-full h-full rounded-full object-cover border-2 border-background" />
+                    <SmartImage src={thumb} alt={dateKey} width={140} className="w-full h-full rounded-full border-2 border-background" />
                   </div>
                   <span className="text-[9px] text-muted-foreground font-medium whitespace-nowrap">{label}</span>
                 </button>
@@ -1029,8 +1029,9 @@ const ShopDetailPage = () => {
               {shopPhotos && shopPhotos.length > 0 ? (
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                   {shopPhotos.map(photo => (
-                    <img key={photo.id} src={photo.image_url} alt="User photo"
-                      className="w-24 h-24 rounded-lg object-cover shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
+                    <SmartImage key={photo.id} src={photo.image_url} alt="User photo"
+                      width={200}
+                      className="w-24 h-24 rounded-lg shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
                       onClick={() => setLightboxUrl(photo.image_url)} />
                   ))}
                 </div>
@@ -1045,7 +1046,7 @@ const ShopDetailPage = () => {
           <div className="px-4 space-y-3 pb-4">
             <div className="flex items-center gap-4 bg-accent/10 rounded-xl p-4 border border-accent/20">
               <div className="relative w-24 h-24 rounded-lg overflow-hidden shrink-0 shadow-md bg-black">
-                <img src={heroImage} alt={shop.name} className="w-full h-full object-cover" />
+                <SmartImage src={heroImage} alt={shop.name} width={300} className="w-full h-full" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-1">人気メニューの価格帯</p>

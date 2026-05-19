@@ -253,7 +253,7 @@ const LocationStoriesModal = ({ open, onOpenChange, locationId, locationLabel, o
           {/* Image */}
           <div className="flex-1 relative">
             {current.image ? (
-              <img src={current.image} alt={current.restaurantName} className="w-full h-full object-cover" />
+              <SmartImage src={current.image} alt={current.restaurantName} width={1080} priority loadFull className="w-full h-full" />
             ) : (
               <div className="w-full h-full flex items-center justify-center" style={{ background: "hsl(0, 0%, 15%)" }}>
                 <span className="text-4xl">🍽️</span>

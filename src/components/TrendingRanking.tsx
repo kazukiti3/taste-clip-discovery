@@ -56,7 +56,7 @@ const TrendingRanking = () => {
             {weeklyVideos.map((v) => (
               <div key={v.rank} className="flex items-center gap-3 group cursor-pointer">
                 <RankBadge rank={v.rank} />
-                <img src={v.image} alt={v.title} className="w-12 h-12 rounded-xl object-cover shadow-sm" />
+                <SmartImage src={v.image} alt={v.title} width={120} className="w-12 h-12 rounded-xl shadow-sm" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-card-foreground truncate group-hover:text-accent transition-colors">{v.title}</p>
                   <p className="text-xs text-card-foreground/50 font-medium">{v.creator} · {v.views}</p>
@@ -76,7 +76,7 @@ const TrendingRanking = () => {
             {savedRanking.map((v) => (
               <div key={v.rank} className="flex items-center gap-3 group cursor-pointer">
                 <RankBadge rank={v.rank} />
-                <img src={v.image} alt={v.title} className="w-12 h-12 rounded-xl object-cover shadow-sm" />
+                <SmartImage src={v.image} alt={v.title} width={120} className="w-12 h-12 rounded-xl shadow-sm" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-card-foreground truncate group-hover:text-accent transition-colors">{v.title}</p>
                   <p className="text-xs text-card-foreground/50 font-medium">{v.creator} · 💾 {v.saves}</p>
@@ -96,7 +96,7 @@ const TrendingRanking = () => {
             {buzzSpots.map((s) => (
               <div key={s.rank} className="flex items-center gap-3 group cursor-pointer">
                 <RankBadge rank={s.rank} />
-                <img src={s.image} alt={s.name} className="w-12 h-12 rounded-xl object-cover shadow-sm" />
+                <SmartImage src={s.image} alt={s.name} width={120} className="w-12 h-12 rounded-xl shadow-sm" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-card-foreground truncate group-hover:text-accent transition-colors">{s.name}</p>
                   <p className="text-xs text-card-foreground/50 font-medium">{s.area} · 動画 {s.videos}本</p>

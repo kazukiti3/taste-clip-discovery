@@ -252,7 +252,7 @@ const MyPage = () => {
                         boxShadow: "0 2px 8px hsla(0, 0%, 0%, 0.3)",
                       }}
                     >
-                      <img src={r.image} alt={r.name} className="w-full h-full object-cover" />
+                      <SmartImage src={r.image} alt={r.name} width={400} className="w-full h-full" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
                       <Heart className="absolute top-1.5 right-1.5 w-4 h-4 fill-red-500 text-red-500" />
                       <div className="absolute bottom-0 left-0 right-0 px-2 pb-1.5">
@@ -298,7 +298,7 @@ const MyPage = () => {
                   style={{ background: "hsla(0, 0%, 100%, 0.04)", border: "1px solid hsla(0, 0%, 100%, 0.08)" }}
                 >
                   {item.shop?.image_url && (
-                    <img src={item.shop.image_url} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                    <SmartImage src={item.shop.image_url} alt="" width={120} className="w-12 h-12 rounded-lg shrink-0" />
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold text-white truncate">{item.shop?.name || "不明"}</p>

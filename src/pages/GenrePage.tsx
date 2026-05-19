@@ -87,7 +87,7 @@ const GenrePage = () => {
                         boxShadow: "0 2px 8px hsla(0, 0%, 0%, 0.3)",
                       }}
                     >
-                      <img src={r.image} alt={r.name} className="w-full h-full object-cover" />
+                      <SmartImage src={r.image} alt={r.name} width={500} className="w-full h-full" />
                       <ShopBadges shop={shop} size="sm" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
                       <div className="absolute bottom-0 left-0 right-0 px-2 pb-1.5">

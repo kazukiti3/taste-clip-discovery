@@ -365,7 +365,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
               className="w-full h-full object-cover transition-opacity duration-700"
             />
           ) : (
-            <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover transition-opacity duration-700" />
+            <SmartImage src={restaurant.image} alt={restaurant.name} width={1200} priority loadFull className="w-full h-full transition-opacity duration-700" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
 
@@ -529,11 +529,12 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
                 {shopPhotos && shopPhotos.length > 0 && (
                   <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                     {shopPhotos.map(photo => (
-                      <img
+                      <SmartImage
                         key={photo.id}
                         src={photo.image_url}
                         alt="User photo"
-                        className="w-24 h-24 rounded-lg object-cover shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
+                        width={200}
+                        className="w-24 h-24 rounded-lg shrink-0 border border-border/30 cursor-pointer hover:opacity-80 transition-opacity"
                         onClick={() => setLightboxUrl(photo.image_url)}
                       />
                     ))}
@@ -561,7 +562,7 @@ const RestaurantDetailModal = ({ restaurant, open, onOpenChange }: RestaurantDet
                     />
                   ) : (
                     <>
-                      <img src={restaurant.image} alt={restaurant.name} className="w-full h-full object-cover" />
+                      <SmartImage src={restaurant.image} alt={restaurant.name} width={300} className="w-full h-full" />
                       {heroVideo && (
                         <button
                           onClick={() => setFoodPlaying(true)}
