@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import ShopBadges from "@/components/ShopBadges";
 import AddShopModal from "@/components/AddShopModal";
 import KazRoomCard from "@/components/KazRoomCard";
+import { KAZ_SHOP_ID } from "@/hooks/useKazRoomStatus";
 import { toast } from "sonner";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
@@ -379,6 +380,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
     const sMap = new Map<string, ShopRow>();
 
     shops.forEach((shop, i) => {
+      if (shop.id === KAZ_SHOP_ID) return; // Kaz is rendered separately as Yoyaku Sense demo card
       const r = shopToRestaurant(shop, i);
       all.push(r);
       sMap.set(shop.id, shop);
