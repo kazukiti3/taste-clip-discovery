@@ -19,6 +19,8 @@ interface SmartImageProps
   placeholder?: boolean;
   /** Override the loading attribute (default 'lazy', or 'eager' when priority). */
   loading?: "lazy" | "eager";
+  /** Fallback label (e.g. shop name) shown when src is empty or fails to load. */
+  fallbackName?: string;
 }
 
 /**
@@ -40,6 +42,7 @@ const SmartImage = ({
   loading,
   className,
   alt = "",
+  fallbackName,
   ...rest
 }: SmartImageProps) => {
   const thumb = useMemo(
@@ -53,8 +56,39 @@ const SmartImage = ({
 
   const [thumbLoaded, setThumbLoaded] = useState(false);
   const [fullLoaded, setFullLoaded] = useState(false);
+  const [errored, setErrored] = useState(false);
 
   const finalSrc = loadFull && thumbLoaded ? src || "" : thumb;
+
+  if (!src || errored) {
+    const label = (fallbackName || alt || "").trim();
+    const initials = label
+      ? label
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0])
+          .join("")
+          .toUpperCase()
+      : "?";
+    return (
+      <div
+        className={cn(
+          "relative overflow-hidden flex items-center justify-center bg-muted text-muted-foreground",
+          className
+        )}
+        aria-label={label || alt}
+      >
+        <div className="flex flex-col items-center justify-center px-2 text-center">
+          <span className="text-2xl font-bold tracking-wide opacity-70">{initials}</span>
+          {label && (
+            <span className="mt-1 text-[10px] font-medium leading-tight line-clamp-2 opacity-80">
+              {label}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("relative overflow-hidden bg-muted", className)}>
@@ -81,6 +115,10 @@ const SmartImage = ({
             setFullLoaded(true);
           }
           rest.onLoad?.(e);
+        }}
+        onError={(e) => {
+          setErrored(true);
+          rest.onError?.(e);
         }}
         className={cn(
           "relative w-full h-full object-cover transition-opacity duration-300",
