@@ -38,6 +38,13 @@ export type Database = {
             foreignKeyName: "browsing_history_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
+          {
+            foreignKeyName: "browsing_history_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
             referencedRelation: "shops"
             referencedColumns: ["id"]
           },
@@ -113,6 +120,13 @@ export type Database = {
             foreignKeyName: "camera_captures_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
+          {
+            foreignKeyName: "camera_captures_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
             referencedRelation: "shops"
             referencedColumns: ["id"]
           },
@@ -168,6 +182,13 @@ export type Database = {
           user_agent?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "camera_devices_v2_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
           {
             foreignKeyName: "camera_devices_v2_shop_id_fkey"
             columns: ["shop_id"]
@@ -228,6 +249,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "seats"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camera_seat_mappings_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
           },
           {
             foreignKeyName: "camera_seat_mappings_shop_id_fkey"
@@ -312,6 +340,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "favorites_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
           {
             foreignKeyName: "favorites_shop_id_fkey"
             columns: ["shop_id"]
@@ -430,6 +465,13 @@ export type Database = {
             foreignKeyName: "reservation_holds_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
+          {
+            foreignKeyName: "reservation_holds_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
             referencedRelation: "shops"
             referencedColumns: ["id"]
           },
@@ -496,6 +538,13 @@ export type Database = {
             foreignKeyName: "reservations_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
+          {
+            foreignKeyName: "reservations_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
             referencedRelation: "shops"
             referencedColumns: ["id"]
           },
@@ -530,6 +579,13 @@ export type Database = {
           shop_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "reviews_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
           {
             foreignKeyName: "reviews_shop_id_fkey"
             columns: ["shop_id"]
@@ -634,6 +690,63 @@ export type Database = {
         }
         Relationships: []
       }
+      seat_status: {
+        Row: {
+          blob_area: number | null
+          blob_ratio: number | null
+          changed_ratio: number | null
+          confidence: number | null
+          id: string
+          seat_id: string | null
+          seat_key: string
+          shop_id: string
+          source: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          blob_area?: number | null
+          blob_ratio?: number | null
+          changed_ratio?: number | null
+          confidence?: number | null
+          id?: string
+          seat_id?: string | null
+          seat_key: string
+          shop_id: string
+          source?: string
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          blob_area?: number | null
+          blob_ratio?: number | null
+          changed_ratio?: number | null
+          confidence?: number | null
+          id?: string
+          seat_id?: string | null
+          seat_key?: string
+          shop_id?: string
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seat_status_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
+          {
+            foreignKeyName: "seat_status_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       seats: {
         Row: {
           ai_suggested_status: string | null
@@ -700,6 +813,13 @@ export type Database = {
             foreignKeyName: "seats_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
+          {
+            foreignKeyName: "seats_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
             referencedRelation: "shops"
             referencedColumns: ["id"]
           },
@@ -731,6 +851,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "shop_admins_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
           {
             foreignKeyName: "shop_admins_shop_id_fkey"
             columns: ["shop_id"]
@@ -872,6 +999,13 @@ export type Database = {
             foreignKeyName: "shop_edit_submissions_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
+          {
+            foreignKeyName: "shop_edit_submissions_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
             referencedRelation: "shops"
             referencedColumns: ["id"]
           },
@@ -907,6 +1041,13 @@ export type Database = {
             foreignKeyName: "shop_photos_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
+          {
+            foreignKeyName: "shop_photos_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
             referencedRelation: "shops"
             referencedColumns: ["id"]
           },
@@ -938,6 +1079,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "shop_settings_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
           {
             foreignKeyName: "shop_settings_shop_id_fkey"
             columns: ["shop_id"]
@@ -1040,9 +1188,88 @@ export type Database = {
         }
         Relationships: []
       }
+      yoyaku_seat_layouts: {
+        Row: {
+          capacity: number
+          created_at: string
+          display_order: number | null
+          display_x: number | null
+          display_y: number | null
+          id: string
+          is_active: boolean
+          seat_key: string
+          seat_name: string
+          seat_type: string
+          shop_id: string
+        }
+        Insert: {
+          capacity?: number
+          created_at?: string
+          display_order?: number | null
+          display_x?: number | null
+          display_y?: number | null
+          id?: string
+          is_active?: boolean
+          seat_key: string
+          seat_name: string
+          seat_type?: string
+          shop_id: string
+        }
+        Update: {
+          capacity?: number
+          created_at?: string
+          display_order?: number | null
+          display_x?: number | null
+          display_y?: number | null
+          id?: string
+          is_active?: boolean
+          seat_key?: string
+          seat_name?: string
+          seat_type?: string
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "yoyaku_seat_layouts_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "kaz_room_live_status"
+            referencedColumns: ["shop_id"]
+          },
+          {
+            foreignKeyName: "yoyaku_seat_layouts_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
-      [_ in never]: never
+      kaz_room_live_status: {
+        Row: {
+          area: string | null
+          blob_area: number | null
+          blob_ratio: number | null
+          capacity: number | null
+          changed_ratio: number | null
+          confidence: number | null
+          display_order: number | null
+          display_x: number | null
+          display_y: number | null
+          is_stale: boolean | null
+          layout_id: string | null
+          seat_key: string | null
+          seat_name: string | null
+          seat_type: string | null
+          shop_id: string | null
+          shop_name: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       get_admin_shop_id: { Args: { _user_id: string }; Returns: string }
