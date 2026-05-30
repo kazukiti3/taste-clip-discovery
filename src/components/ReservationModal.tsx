@@ -153,6 +153,14 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
   const [totalSeats, setTotalSeats] = useState<number>(20);
   const [reservationDuration, setReservationDuration] = useState<number>(120);
 
+  // Real-time sensor data for Goroichi (used in LIVE mode)
+  const { data: sensorRows } = useGoroichiSeatStatus();
+  const sensorMap = useMemo(() => {
+    const m = new Map<string, { is_occupied: boolean | null; updated_at: string | null }>();
+    (sensorRows ?? []).forEach((r) => m.set(r.seat_id, { is_occupied: r.is_occupied, updated_at: r.updated_at }));
+    return m;
+  }, [sensorRows]);
+
   // Current VN minutes for LIVE mode
   const [liveMinutes, setLiveMinutes] = useState(() => {
     const now = new Date();
@@ -239,6 +247,17 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
 
   const getSeatStatus = useCallback((seatId: string): { status: SeatDisplayStatus; reservation?: any } => {
     if (isLiveMode) {
+      // Goroichi: override with real-time sensor data when available
+      if (shopId === GOROICHI_SHOP_ID) {
+        const seat = dbSeats.find((s) => s.id === seatId);
+        const sensorId = seat ? goroichiSensorSeatId(seat) : null;
+        if (sensorId) {
+          const sensor = sensorMap.get(sensorId);
+          if (sensor && sensor.is_occupied != null) {
+            return { status: sensor.is_occupied ? "occupied" : "available" };
+          }
+        }
+      }
       // LIVE mode: check against current time
       const matching = reservations.filter(r =>
         r.seat_id === seatId && r.status !== "cancelled" && r.status !== "completed"
@@ -274,7 +293,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
       }
     }
     return { status: "available" };
-  }, [reservations, selectedTime, isLiveMode, liveMinutes]);
+  }, [reservations, selectedTime, isLiveMode, liveMinutes, shopId, dbSeats, sensorMap, reservationDuration]);
 
   const handleSeatClick = (seat: DbSeat) => {
     const { status } = getSeatStatus(seat.id);
