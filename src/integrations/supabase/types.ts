@@ -694,40 +694,52 @@ export type Database = {
         Row: {
           blob_area: number | null
           blob_ratio: number | null
+          camera_id: string | null
           changed_ratio: number | null
           confidence: number | null
           id: string
-          seat_id: string | null
+          is_occupied: boolean | null
+          seat_id: string
           seat_key: string
+          seat_label: string | null
           shop_id: string
           source: string
           status: string
+          store_id: string
           updated_at: string
         }
         Insert: {
           blob_area?: number | null
           blob_ratio?: number | null
+          camera_id?: string | null
           changed_ratio?: number | null
           confidence?: number | null
           id?: string
-          seat_id?: string | null
+          is_occupied?: boolean | null
+          seat_id: string
           seat_key: string
+          seat_label?: string | null
           shop_id: string
           source?: string
           status: string
+          store_id: string
           updated_at?: string
         }
         Update: {
           blob_area?: number | null
           blob_ratio?: number | null
+          camera_id?: string | null
           changed_ratio?: number | null
           confidence?: number | null
           id?: string
-          seat_id?: string | null
+          is_occupied?: boolean | null
+          seat_id?: string
           seat_key?: string
+          seat_label?: string | null
           shop_id?: string
           source?: string
           status?: string
+          store_id?: string
           updated_at?: string
         }
         Relationships: [
