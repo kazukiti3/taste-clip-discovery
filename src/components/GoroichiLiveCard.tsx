@@ -15,8 +15,8 @@ const SEAT_LABELS: Record<string, string> = {
   C01: "カウンター1",
   C02: "カウンター2",
   C03: "カウンター3",
-  T01: "テーブル1",
-  T02: "テーブル2",
+  T01: "T01 4人席",
+  T02: "T02 2人席",
 };
 
 const fmtTime = (iso: string | null | undefined) => {
