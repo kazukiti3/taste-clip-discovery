@@ -4,7 +4,6 @@ import {
   useGoroichiSeatStatus,
   GOROICHI_SHOP_ID,
   GOROICHI_SEAT_ORDER,
-  type GoroichiSeatRow,
 } from "@/hooks/useGoroichiSeatStatus";
 
 interface Props {
@@ -30,10 +29,6 @@ const GoroichiLiveCard = ({ large = true }: Props) => {
   const { data, isLoading } = useGoroichiSeatStatus();
   const seats = data ?? [];
   const hasData = seats.length > 0;
-
-  const ordered = GOROICHI_SEAT_ORDER.map(
-    (id) => seats.find((s) => s.seat_id === id) || null,
-  );
 
   const total = GOROICHI_SEAT_ORDER.length;
   const occupied = seats.filter((s) => s.is_occupied === true).length;
