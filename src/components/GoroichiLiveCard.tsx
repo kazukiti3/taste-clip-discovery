@@ -150,39 +150,87 @@ const GoroichiLiveCard = ({ large = true }: Props) => {
           利用中 {hasData ? occupied : "—"}席 · 更新 {fmtTime(latestUpdate)}
         </p>
 
-        {/* Seat chips */}
-        <div className="flex gap-1 mt-2 flex-wrap">
-          {ordered.map((seat, idx) => {
-            const id = GOROICHI_SEAT_ORDER[idx];
-            const occ = seat?.is_occupied === true;
+        {/* Mini floor plan */}
+        <div
+          className="relative w-full mt-2 rounded-md overflow-hidden"
+          style={{
+            height: 110,
+            background: "hsla(0, 0%, 100%, 0.04)",
+            border: "1px solid hsla(45, 100%, 50%, 0.18)",
+          }}
+        >
+          {/* L-shaped counter (decorative) */}
+          <div
+            className="absolute"
+            style={{
+              left: "55%",
+              top: "0%",
+              width: "12%",
+              height: "42%",
+              background: "hsla(215, 60%, 45%, 0.7)",
+              borderRadius: 2,
+            }}
+          />
+          <div
+            className="absolute"
+            style={{
+              left: "40%",
+              top: "32%",
+              width: "60%",
+              height: "12%",
+              background: "hsla(215, 60%, 45%, 0.7)",
+              borderRadius: 2,
+            }}
+          />
+          {/* Entrance */}
+          <div
+            className="absolute flex items-center justify-center"
+            style={{
+              right: 2,
+              bottom: 2,
+              width: "22%",
+              height: "16%",
+              background: "hsla(215, 60%, 45%, 0.55)",
+              borderRadius: 2,
+              fontSize: 7,
+              color: "hsl(0,0%,100%)",
+              fontWeight: 700,
+            }}
+          >
+            入口
+          </div>
+
+          {/* Seats */}
+          {(Object.keys(SEAT_POS) as Array<keyof typeof SEAT_POS>).map((id) => {
+            const pos = SEAT_POS[id];
+            const seat = seats.find((s) => s.seat_id === id) || null;
             const present = !!seat;
+            const occ = seat?.is_occupied === true;
             return (
-              <span
+              <div
                 key={id}
                 title={
                   seat
                     ? `${id} ${SEAT_LABELS[id]} · ${occ ? "利用中" : "空席"} · conf ${Number(seat.confidence ?? 0).toFixed(2)}`
                     : `${id} ${SEAT_LABELS[id]} · データなし`
                 }
-                className="px-1.5 py-0.5 rounded-md text-[9px] font-black"
+                className="absolute flex items-center justify-center font-black"
                 style={{
-                  background: !present
-                    ? "hsla(0, 0%, 25%, 0.7)"
-                    : occ
-                    ? "hsla(15, 85%, 50%, 0.9)"
-                    : "hsla(140, 70%, 38%, 0.9)",
-                  color: "hsl(0, 0%, 100%)",
-                  border: `1px solid ${
-                    !present
-                      ? "hsla(0, 0%, 50%, 0.4)"
-                      : occ
-                      ? "hsla(15, 100%, 70%, 0.6)"
-                      : "hsla(140, 90%, 60%, 0.6)"
-                  }`,
+                  left: `${pos.x}%`,
+                  top: `${pos.y}%`,
+                  width: `${pos.w}%`,
+                  height: `${pos.h}%`,
+                  background: seatFill(occ, present),
+                  border: `1px solid ${seatBorder(occ, present)}`,
+                  borderRadius: 999,
+                  color: "hsl(0,0%,100%)",
+                  fontSize: 7.5,
+                  lineHeight: 1,
+                  letterSpacing: 0,
                 }}
               >
-                {id}
-              </span>
+                {pos.label}
+              </div>
             );
           })}
         </div>
