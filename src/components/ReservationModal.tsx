@@ -73,6 +73,21 @@ const mapPosition = (seat: DbSeat, allSeats: DbSeat[]) => {
   };
 };
 
+// ---- Goroichi (五郎一ホーチミン店) demo layout override ----
+// Physical layout has only 5 active seats matching seat_status: C01/C02/C03 + T01(4人) + T02(2人).
+// Map them onto the existing DB seats by seat_name so reservations still work.
+const GOROICHI_SHOP_ID = "b0a31bcb-9812-41ac-a742-df488811e890";
+const GOROICHI_LAYOUT: Record<string, { x: number; y: number; w: number; h: number; displayName: string }> = {
+  // Counter (right side, L-shape) — C03 left, C02 mid, C01 right
+  "カウンター3": { x: 46, y: 38, w: 14, h: 20, displayName: "C03" },
+  "カウンター2": { x: 64, y: 38, w: 14, h: 20, displayName: "C02" },
+  "カウンター1": { x: 82, y: 38, w: 14, h: 20, displayName: "C01" },
+  // Tables (bottom-left)
+  "テーブルA":   { x: 32, y: 72, w: 24, h: 22, displayName: "T01 4人" },
+  "テーブルC":   { x: 6,  y: 72, w: 22, h: 22, displayName: "T02 2人" },
+};
+const goroichiPosition = (seat: DbSeat) => GOROICHI_LAYOUT[seat.seat_name] ?? null;
+
 const computeEndTime = (startTime: string, durationMin: number = 120): string => {
   const [h, m] = startTime.split(":").map(Number);
   const totalMin = h * 60 + m + durationMin;
@@ -171,7 +186,14 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
     ]);
     if (durationRes.data) setReservationDuration(parseInt(durationRes.data.setting_value) || 120);
 
-    if (seatsRes.data) setDbSeats(seatsRes.data as DbSeat[]);
+    if (seatsRes.data) {
+      let seats = seatsRes.data as DbSeat[];
+      if (shopId === GOROICHI_SHOP_ID) {
+        // Keep only the 5 seats that exist in the real layout
+        seats = seats.filter((s) => GOROICHI_LAYOUT[s.seat_name]);
+      }
+      setDbSeats(seats);
+    }
     if (reservationsRes.data) setReservations(reservationsRes.data);
     if (shopRes.data) {
       setShopOpenTime(shopRes.data.open_time || undefined);
@@ -479,8 +501,39 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                       style={{ aspectRatio: "4/3" }}
                       onClick={(e) => { if (e.target === e.currentTarget) setSelectedSeatId(null); }}
                     >
+                      {shopId === GOROICHI_SHOP_ID && (
+                        <>
+                          {/* L-shaped counter (decorative) */}
+                          <div
+                            className="absolute pointer-events-none"
+                            style={{
+                              left: "55%", top: "0%", width: "10%", height: "30%",
+                              background: "hsla(215, 60%, 45%, 0.55)", borderRadius: 4,
+                            }}
+                          />
+                          <div
+                            className="absolute pointer-events-none"
+                            style={{
+                              left: "40%", top: "22%", width: "60%", height: "10%",
+                              background: "hsla(215, 60%, 45%, 0.55)", borderRadius: 4,
+                            }}
+                          />
+                          {/* Entrance */}
+                          <div
+                            className="absolute pointer-events-none flex items-center justify-center text-white font-bold"
+                            style={{
+                              right: 4, bottom: 4, width: "20%", height: "12%",
+                              background: "hsla(215, 60%, 45%, 0.45)", borderRadius: 4, fontSize: 10,
+                            }}
+                          >
+                            入口
+                          </div>
+                        </>
+                      )}
                       {dbSeats.map(seat => {
-                        const pos = mapPosition(seat, dbSeats);
+                        const goroPos = shopId === GOROICHI_SHOP_ID ? goroichiPosition(seat) : null;
+                        const pos = goroPos ?? mapPosition(seat, dbSeats);
+                        const displayName = goroPos?.displayName ?? seat.seat_name;
                         const { status, reservation } = getSeatStatus(seat.id);
                         const isSelected = selectedSeatId === seat.id;
                         const isAvailable = status === "available";
@@ -505,7 +558,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                               minWidth: "48px", minHeight: "44px",
                             }}
                           >
-                            <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                            <span className="text-[10px] font-black leading-tight truncate w-full px-1">{displayName}</span>
                             {AnimalSeatIcon ? (
                               <AnimalSeatIcon className="w-4 h-4" style={{ color: animalSeatColor }} />
                             ) : reservation ? (
