@@ -186,7 +186,14 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
     ]);
     if (durationRes.data) setReservationDuration(parseInt(durationRes.data.setting_value) || 120);
 
-    if (seatsRes.data) setDbSeats(seatsRes.data as DbSeat[]);
+    if (seatsRes.data) {
+      let seats = seatsRes.data as DbSeat[];
+      if (shopId === GOROICHI_SHOP_ID) {
+        // Keep only the 5 seats that exist in the real layout
+        seats = seats.filter((s) => GOROICHI_LAYOUT[s.seat_name]);
+      }
+      setDbSeats(seats);
+    }
     if (reservationsRes.data) setReservations(reservationsRes.data);
     if (shopRes.data) {
       setShopOpenTime(shopRes.data.open_time || undefined);
