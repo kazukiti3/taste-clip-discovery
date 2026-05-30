@@ -12,7 +12,6 @@ import ReservationSearchPage from "./pages/ReservationSearchPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import ShopDetailPage from "./pages/ShopDetailPage";
-import KazRoomPage from "./pages/KazRoomPage";
 import BottomNav from "./components/BottomNav";
 import { useSwipeBack } from "./hooks/useSwipeBack";
 import SwipeBackIndicator from "./components/SwipeBackIndicator";
@@ -42,7 +41,6 @@ const AppLayout = () => {
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/shop/:id" element={<ShopDetailPage />} />
-        <Route path="/kaz-demo" element={<KazRoomPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/admin/login" element={<AdminLogin />} />
