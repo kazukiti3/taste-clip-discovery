@@ -89,6 +89,13 @@ const GOROICHI_LAYOUT: Record<string, { x: number; y: number; w: number; h: numb
 };
 const goroichiPosition = (seat: DbSeat) => GOROICHI_LAYOUT[seat.seat_name] ?? null;
 
+// Map a Goroichi DbSeat to its sensor seat_id (C01/C02/C03/T01/T02)
+const goroichiSensorSeatId = (seat: DbSeat): string | null => {
+  const layout = GOROICHI_LAYOUT[seat.seat_name];
+  if (!layout) return null;
+  return layout.displayName.split(" ")[0];
+};
+
 const computeEndTime = (startTime: string, durationMin: number = 120): string => {
   const [h, m] = startTime.split(":").map(Number);
   const totalMin = h * 60 + m + durationMin;
