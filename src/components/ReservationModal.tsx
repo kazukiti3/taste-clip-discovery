@@ -501,8 +501,39 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                       style={{ aspectRatio: "4/3" }}
                       onClick={(e) => { if (e.target === e.currentTarget) setSelectedSeatId(null); }}
                     >
+                      {shopId === GOROICHI_SHOP_ID && (
+                        <>
+                          {/* L-shaped counter (decorative) */}
+                          <div
+                            className="absolute pointer-events-none"
+                            style={{
+                              left: "55%", top: "0%", width: "10%", height: "30%",
+                              background: "hsla(215, 60%, 45%, 0.55)", borderRadius: 4,
+                            }}
+                          />
+                          <div
+                            className="absolute pointer-events-none"
+                            style={{
+                              left: "40%", top: "22%", width: "60%", height: "10%",
+                              background: "hsla(215, 60%, 45%, 0.55)", borderRadius: 4,
+                            }}
+                          />
+                          {/* Entrance */}
+                          <div
+                            className="absolute pointer-events-none flex items-center justify-center text-white font-bold"
+                            style={{
+                              right: 4, bottom: 4, width: "20%", height: "12%",
+                              background: "hsla(215, 60%, 45%, 0.45)", borderRadius: 4, fontSize: 10,
+                            }}
+                          >
+                            入口
+                          </div>
+                        </>
+                      )}
                       {dbSeats.map(seat => {
-                        const pos = mapPosition(seat, dbSeats);
+                        const goroPos = shopId === GOROICHI_SHOP_ID ? goroichiPosition(seat) : null;
+                        const pos = goroPos ?? mapPosition(seat, dbSeats);
+                        const displayName = goroPos?.displayName ?? seat.seat_name;
                         const { status, reservation } = getSeatStatus(seat.id);
                         const isSelected = selectedSeatId === seat.id;
                         const isAvailable = status === "available";
@@ -527,7 +558,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                               minWidth: "48px", minHeight: "44px",
                             }}
                           >
-                            <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                            <span className="text-[10px] font-black leading-tight truncate w-full px-1">{displayName}</span>
                             {AnimalSeatIcon ? (
                               <AnimalSeatIcon className="w-4 h-4" style={{ color: animalSeatColor }} />
                             ) : reservation ? (
