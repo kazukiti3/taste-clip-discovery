@@ -45,7 +45,30 @@ const GoroichiLiveCard = ({ large = true }: Props) => {
   }, null);
 
   const isLive = hasData && !isLoading;
-  const width = large ? 260 : 200;
+  const width = large ? 280 : 220;
+
+  // Floor-plan positions (% of mini layout box). Mirrors the physical layout:
+  // L-shaped counter top-right, counter seats C03/C02/C01 along bottom of counter,
+  // T02 (2人席) and T01 (4人席) tables at bottom-left, entrance bottom-right.
+  const SEAT_POS: Record<string, { x: number; y: number; w: number; h: number; label: string }> = {
+    C03: { x: 46, y: 50, w: 14, h: 18, label: "C03" },
+    C02: { x: 64, y: 50, w: 14, h: 18, label: "C02" },
+    C01: { x: 82, y: 50, w: 14, h: 18, label: "C01" },
+    T01: { x: 38, y: 80, w: 22, h: 16, label: "T01 4人" },
+    T02: { x: 12, y: 80, w: 20, h: 16, label: "T02 2人" },
+  };
+  const seatFill = (occ: boolean | null | undefined, present: boolean) =>
+    !present
+      ? "hsla(0, 0%, 25%, 0.7)"
+      : occ
+      ? "hsla(15, 85%, 50%, 0.95)"
+      : "hsla(140, 70%, 42%, 0.95)";
+  const seatBorder = (occ: boolean | null | undefined, present: boolean) =>
+    !present
+      ? "hsla(0, 0%, 50%, 0.4)"
+      : occ
+      ? "hsla(15, 100%, 70%, 0.7)"
+      : "hsla(140, 90%, 65%, 0.7)";
 
   return (
     <button
