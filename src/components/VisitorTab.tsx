@@ -17,8 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { supabase } from "@/integrations/supabase/client";
 import ShopBadges from "@/components/ShopBadges";
 import AddShopModal from "@/components/AddShopModal";
-import KazRoomCard from "@/components/KazRoomCard";
-import { KAZ_SHOP_ID } from "@/hooks/useKazRoomStatus";
+import GoroichiLiveCard from "@/components/GoroichiLiveCard";
 import { toast } from "sonner";
 
 import foodThumb1 from "@/assets/food-thumb-1.jpg";
@@ -380,7 +379,6 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
     const sMap = new Map<string, ShopRow>();
 
     shops.forEach((shop, i) => {
-      if (shop.id === KAZ_SHOP_ID) return; // Kaz is rendered separately as Yoyaku Sense demo card
       const r = shopToRestaurant(shop, i);
       all.push(r);
       sMap.set(shop.id, shop);
@@ -902,7 +900,7 @@ const VisitorTab = ({ onBottomTabChange }: VisitorTabProps) => {
                     <h3 className="text-base font-black" style={{ color: isLunchMode ? "hsl(0, 0%, 15%)" : "hsl(0, 0%, 100%)" }}>{ranking.label}</h3>
                   </div>
                   <div className="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-                    {ranking.label.includes("今すぐ") && <KazRoomCard large />}
+                    {ranking.label.includes("今すぐ") && <GoroichiLiveCard large />}
                     {ranking.restaurants.slice(0, 10).map((restaurant, idx) => (
                       <ShopThumbnail
                         key={restaurant.shopId || restaurant.id}
