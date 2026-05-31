@@ -2117,9 +2117,14 @@ const AdminDashboard = () => {
               <div className="relative w-full mt-7" style={{ paddingBottom: "68%" }} onClick={(e) => {
                 if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
               }}>
-                {filteredSeats.map(seat => {
-                  const pos = positions[seat.id];
+                {shopId === GOROICHI_SHOP_ID && <GoroichiFloorDecor />}
+                {filteredSeats
+                  .filter(seat => shopId !== GOROICHI_SHOP_ID || goroichiPositionByName(seat.seat_name))
+                  .map(seat => {
+                  const goroPos = shopId === GOROICHI_SHOP_ID ? goroichiPositionByName(seat.seat_name) : null;
+                  const pos = goroPos ?? positions[seat.id];
                   if (!pos) return null;
+                  const displayName = goroPos?.displayName ?? seat.seat_name;
                   const { status, reservation } = getSeatStatus(seat.id);
                   const isSelected = selectedSeatIds.has(seat.id);
                   const isOccupied = status === "occupied";
@@ -2145,7 +2150,7 @@ const AdminDashboard = () => {
                         animationDuration: isOccupied ? "3s" : undefined,
                       }}
                     >
-                      <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                      <span className="text-[10px] font-black leading-tight truncate w-full px-1">{displayName}</span>
                       {isOccupied && remaining !== null && isNowMode && isToday ? (
                         <span className="text-[8px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
                       ) : (
