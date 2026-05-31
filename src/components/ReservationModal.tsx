@@ -9,6 +9,13 @@ import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useGoroichiSeatStatus } from "@/hooks/useGoroichiSeatStatus";
+import {
+  GOROICHI_SHOP_ID,
+  GOROICHI_LAYOUT,
+  GoroichiFloorDecor,
+  goroichiPositionByName,
+  goroichiSensorSeatIdByName,
+} from "@/lib/goroichiLayout";
 
 type SeatStatus = "available" | "reserved" | "occupied" | "blocked";
 type SeatDisplayStatus = "available" | "reserved" | "occupied";
@@ -75,26 +82,10 @@ const mapPosition = (seat: DbSeat, allSeats: DbSeat[]) => {
 };
 
 // ---- Goroichi (五郎一ホーチミン店) demo layout override ----
-// Physical layout has only 5 active seats matching seat_status: C01/C02/C03 + T01(4人) + T02(2人).
-// Map them onto the existing DB seats by seat_name so reservations still work.
-const GOROICHI_SHOP_ID = "b0a31bcb-9812-41ac-a742-df488811e890";
-const GOROICHI_LAYOUT: Record<string, { x: number; y: number; w: number; h: number; displayName: string }> = {
-  // Counter (right side, L-shape) — C03 left, C02 mid, C01 right
-  "カウンター3": { x: 46, y: 38, w: 14, h: 20, displayName: "C03" },
-  "カウンター2": { x: 64, y: 38, w: 14, h: 20, displayName: "C02" },
-  "カウンター1": { x: 82, y: 38, w: 14, h: 20, displayName: "C01" },
-  // Tables (bottom-left)
-  "テーブルA":   { x: 32, y: 72, w: 24, h: 22, displayName: "T01 4人" },
-  "テーブルC":   { x: 6,  y: 72, w: 22, h: 22, displayName: "T02 2人" },
-};
-const goroichiPosition = (seat: DbSeat) => GOROICHI_LAYOUT[seat.seat_name] ?? null;
-
-// Map a Goroichi DbSeat to its sensor seat_id (C01/C02/C03/T01/T02)
-const goroichiSensorSeatId = (seat: DbSeat): string | null => {
-  const layout = GOROICHI_LAYOUT[seat.seat_name];
-  if (!layout) return null;
-  return layout.displayName.split(" ")[0];
-};
+// Shared layout (also used by the admin dashboard floor map).
+const goroichiPosition = (seat: DbSeat) => goroichiPositionByName(seat.seat_name);
+const goroichiSensorSeatId = (seat: DbSeat): string | null =>
+  goroichiSensorSeatIdByName(seat.seat_name);
 
 const computeEndTime = (startTime: string, durationMin: number = 120): string => {
   const [h, m] = startTime.split(":").map(Number);
@@ -529,33 +520,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                       onClick={(e) => { if (e.target === e.currentTarget) setSelectedSeatId(null); }}
                     >
                       {shopId === GOROICHI_SHOP_ID && (
-                        <>
-                          {/* L-shaped counter (decorative) */}
-                          <div
-                            className="absolute pointer-events-none"
-                            style={{
-                              left: "55%", top: "0%", width: "10%", height: "30%",
-                              background: "hsla(215, 60%, 45%, 0.55)", borderRadius: 4,
-                            }}
-                          />
-                          <div
-                            className="absolute pointer-events-none"
-                            style={{
-                              left: "40%", top: "22%", width: "60%", height: "10%",
-                              background: "hsla(215, 60%, 45%, 0.55)", borderRadius: 4,
-                            }}
-                          />
-                          {/* Entrance */}
-                          <div
-                            className="absolute pointer-events-none flex items-center justify-center text-white font-bold"
-                            style={{
-                              right: 4, bottom: 4, width: "20%", height: "12%",
-                              background: "hsla(215, 60%, 45%, 0.45)", borderRadius: 4, fontSize: 10,
-                            }}
-                          >
-                            入口
-                          </div>
-                        </>
+                        <GoroichiFloorDecor />
                       )}
                       {dbSeats.map(seat => {
                         const goroPos = shopId === GOROICHI_SHOP_ID ? goroichiPosition(seat) : null;

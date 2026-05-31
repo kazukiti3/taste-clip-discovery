@@ -25,6 +25,12 @@ import AdminSubmissionReview from "@/components/AdminSubmissionReview";
 import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
 import CouponCreator from "@/components/CouponCreator";
 import GuerrillaCouponCreator from "@/components/GuerrillaCouponCreator";
+import {
+  GOROICHI_SHOP_ID,
+  GOROICHI_LAYOUT,
+  GoroichiFloorDecor,
+  goroichiPositionByName,
+} from "@/lib/goroichiLayout";
 
 /* ── helpers ─────────────────────────────────────── */
 
@@ -1451,9 +1457,14 @@ const AdminDashboard = () => {
               </div>
             ) : (
               <div className="relative w-full" style={{ minHeight: "320px", paddingBottom: "75%" }}>
-                {historySeats.map(seat => {
-                  const pos = positions[seat.id];
+                {shopId === GOROICHI_SHOP_ID && <GoroichiFloorDecor />}
+                {historySeats
+                  .filter(seat => shopId !== GOROICHI_SHOP_ID || goroichiPositionByName(seat.seat_name))
+                  .map(seat => {
+                  const goroPos = shopId === GOROICHI_SHOP_ID ? goroichiPositionByName(seat.seat_name) : null;
+                  const pos = goroPos ?? positions[seat.id];
                   if (!pos) return null;
+                  const displayName = goroPos?.displayName ?? seat.seat_name;
                   const activeRes = historyReservations.filter(r => r.seat_id === seat.id && r.status !== "cancelled");
                   const totalBookings = activeRes.length;
                   const hasCompleted = activeRes.some(r => r.status === "completed");
@@ -1474,7 +1485,7 @@ const AdminDashboard = () => {
                         minWidth: "48px", minHeight: "44px",
                       }}
                     >
-                      <span className="text-[10px] font-black leading-tight truncate w-full px-1 text-center">{seat.seat_name}</span>
+                      <span className="text-[10px] font-black leading-tight truncate w-full px-1 text-center">{displayName}</span>
                       <span className="text-[9px] font-bold opacity-70">{totalBookings}件</span>
                     </div>
                   );
@@ -2111,9 +2122,14 @@ const AdminDashboard = () => {
               <div className="relative w-full mt-7" style={{ paddingBottom: "68%" }} onClick={(e) => {
                 if (e.target === e.currentTarget) setSelectedSeatIds(new Set());
               }}>
-                {filteredSeats.map(seat => {
-                  const pos = positions[seat.id];
+                {shopId === GOROICHI_SHOP_ID && <GoroichiFloorDecor />}
+                {filteredSeats
+                  .filter(seat => shopId !== GOROICHI_SHOP_ID || goroichiPositionByName(seat.seat_name))
+                  .map(seat => {
+                  const goroPos = shopId === GOROICHI_SHOP_ID ? goroichiPositionByName(seat.seat_name) : null;
+                  const pos = goroPos ?? positions[seat.id];
                   if (!pos) return null;
+                  const displayName = goroPos?.displayName ?? seat.seat_name;
                   const { status, reservation } = getSeatStatus(seat.id);
                   const isSelected = selectedSeatIds.has(seat.id);
                   const isOccupied = status === "occupied";
@@ -2139,7 +2155,7 @@ const AdminDashboard = () => {
                         animationDuration: isOccupied ? "3s" : undefined,
                       }}
                     >
-                      <span className="text-[10px] font-black leading-tight truncate w-full px-1">{seat.seat_name}</span>
+                      <span className="text-[10px] font-black leading-tight truncate w-full px-1">{displayName}</span>
                       {isOccupied && remaining !== null && isNowMode && isToday ? (
                         <span className="text-[8px] font-black">{remaining <= 0 ? "超過" : `${remaining}分`}</span>
                       ) : (
