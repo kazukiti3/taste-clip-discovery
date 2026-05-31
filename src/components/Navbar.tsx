@@ -12,7 +12,7 @@ const Navbar = () => {
             </svg>
           </div>
           <span className="text-xl font-bold text-primary tracking-tight font-display">
-            Taste<span className="text-accent">Clip</span>
+            Yo<span className="text-accent">yaku</span>
           </span>
         </div>
 

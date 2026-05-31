@@ -7,5 +7,5 @@
     <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
   </g>
   <!-- Text -->
-  <text x="56" y="33" font-family="Inter, sans-serif" font-weight="800" font-size="22" fill="hsl(0, 0%, 7%)">Taste<tspan fill="hsl(5, 100%, 59%)">Clip</tspan></text>
+  <text x="56" y="33" font-family="Inter, sans-serif" font-weight="800" font-size="22" fill="hsl(0, 0%, 7%)">Yo<tspan fill="hsl(5, 100%, 59%)">yaku</tspan></text>
 </svg>
