@@ -25,6 +25,12 @@ import AdminSubmissionReview from "@/components/AdminSubmissionReview";
 import { SeatLayoutEditorWithAuth } from "@/components/SeatLayoutEditor";
 import CouponCreator from "@/components/CouponCreator";
 import GuerrillaCouponCreator from "@/components/GuerrillaCouponCreator";
+import {
+  GOROICHI_SHOP_ID,
+  GOROICHI_LAYOUT,
+  GoroichiFloorDecor,
+  goroichiPositionByName,
+} from "@/lib/goroichiLayout";
 
 /* ── helpers ─────────────────────────────────────── */
 
