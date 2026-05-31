@@ -43,7 +43,7 @@ const Index = () => {
                 <Utensils className="w-4 h-4 text-primary-foreground" />
               </div>
               <span className="text-lg font-extrabold tracking-tight">
-                Taste<span className="text-accent">Clip</span>
+                Yo<span className="text-accent">yaku</span>
               </span>
             </button>
           </div>
@@ -131,14 +131,14 @@ const Index = () => {
         <footer className="section-dark px-4 md:px-12 lg:px-20 py-10">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <span className="text-sm font-bold text-white/80">
-              Taste<span className="text-primary">Clip</span>
+              Yo<span className="text-primary">yaku</span>
             </span>
             <div className="flex items-center gap-6 text-xs text-white/50">
               <a href="#" className="hover:text-white transition-colors">{t("footer.terms")}</a>
               <a href="#" className="hover:text-white transition-colors">{t("footer.privacy")}</a>
               <a href="#" className="hover:text-white transition-colors">{t("footer.contact")}</a>
             </div>
-            <p className="text-xs text-white/50">© 2026 TasteClip. All rights reserved.</p>
+            <p className="text-xs text-white/50">© 2026 Yoyaku. All rights reserved.</p>
           </div>
         </footer>
       )}

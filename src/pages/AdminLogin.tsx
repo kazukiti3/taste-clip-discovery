@@ -53,7 +53,7 @@ const AdminLogin = () => {
                 <Utensils className="w-4 h-4 text-primary-foreground" />
               </div>
               <span className="text-lg font-extrabold tracking-tight">
-                Taste<span className="text-accent">Clip</span>
+                Yo<span className="text-accent">yaku</span>
               </span>
             </a>
           </div>
@@ -74,7 +74,7 @@ const AdminLogin = () => {
               <Store className="w-7 h-7 text-primary-foreground" />
             </div>
             <h1 className="text-2xl font-black text-foreground">店舗ログイン</h1>
-            <p className="text-sm text-muted-foreground">TasteClip 管理画面</p>
+            <p className="text-sm text-muted-foreground">Yoyaku 管理画面</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">

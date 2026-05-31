@@ -39,7 +39,7 @@ const LoginPage = () => {
               <Utensils className="w-4 h-4 text-primary-foreground" />
             </div>
             <span className="text-lg font-extrabold tracking-tight">
-              Taste<span className="text-accent">Clip</span>
+              Yo<span className="text-accent">yaku</span>
             </span>
           </Link>
           <Link
@@ -59,7 +59,7 @@ const LoginPage = () => {
               <Utensils className="w-7 h-7 text-primary-foreground" />
             </div>
             <h1 className="text-2xl font-black text-foreground">ログイン</h1>
-            <p className="text-sm text-muted-foreground">TasteClipにログイン</p>
+            <p className="text-sm text-muted-foreground">Yoyakuにログイン</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">

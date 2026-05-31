@@ -196,7 +196,7 @@ const RankingStack = ({ genre, darkColor, lightColors, cards, onRestaurantClick 
                   }}
                 >
                   <span className="text-[7px] text-white/40 font-medium tracking-wider uppercase">
-                    Taste Clip Ranking
+                    Yoyaku Ranking
                   </span>
                   <div className="flex gap-0.5">
                     {[...Array(3)].map((_, si) => (
