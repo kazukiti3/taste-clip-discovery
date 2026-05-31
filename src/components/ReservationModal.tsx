@@ -9,6 +9,13 @@ import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useGoroichiSeatStatus } from "@/hooks/useGoroichiSeatStatus";
+import {
+  GOROICHI_SHOP_ID,
+  GOROICHI_LAYOUT,
+  GoroichiFloorDecor,
+  goroichiPositionByName,
+  goroichiSensorSeatIdByName,
+} from "@/lib/goroichiLayout";
 
 type SeatStatus = "available" | "reserved" | "occupied" | "blocked";
 type SeatDisplayStatus = "available" | "reserved" | "occupied";
@@ -76,13 +83,6 @@ const mapPosition = (seat: DbSeat, allSeats: DbSeat[]) => {
 
 // ---- Goroichi (五郎一ホーチミン店) demo layout override ----
 // Shared layout (also used by the admin dashboard floor map).
-import {
-  GOROICHI_SHOP_ID,
-  GOROICHI_LAYOUT,
-  GoroichiFloorDecor,
-  goroichiPositionByName,
-  goroichiSensorSeatIdByName,
-} from "@/lib/goroichiLayout";
 const goroichiPosition = (seat: DbSeat) => goroichiPositionByName(seat.seat_name);
 const goroichiSensorSeatId = (seat: DbSeat): string | null =>
   goroichiSensorSeatIdByName(seat.seat_name);
