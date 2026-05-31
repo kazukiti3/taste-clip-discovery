@@ -520,33 +520,7 @@ const ReservationModal = ({ restaurantName, shopId, open, onOpenChange, inline =
                       onClick={(e) => { if (e.target === e.currentTarget) setSelectedSeatId(null); }}
                     >
                       {shopId === GOROICHI_SHOP_ID && (
-                        <>
-                          {/* L-shaped counter (decorative) */}
-                          <div
-                            className="absolute pointer-events-none"
-                            style={{
-                              left: "55%", top: "0%", width: "10%", height: "30%",
-                              background: "hsla(215, 60%, 45%, 0.55)", borderRadius: 4,
-                            }}
-                          />
-                          <div
-                            className="absolute pointer-events-none"
-                            style={{
-                              left: "40%", top: "22%", width: "60%", height: "10%",
-                              background: "hsla(215, 60%, 45%, 0.55)", borderRadius: 4,
-                            }}
-                          />
-                          {/* Entrance */}
-                          <div
-                            className="absolute pointer-events-none flex items-center justify-center text-white font-bold"
-                            style={{
-                              right: 4, bottom: 4, width: "20%", height: "12%",
-                              background: "hsla(215, 60%, 45%, 0.45)", borderRadius: 4, fontSize: 10,
-                            }}
-                          >
-                            入口
-                          </div>
-                        </>
+                        <GoroichiFloorDecor />
                       )}
                       {dbSeats.map(seat => {
                         const goroPos = shopId === GOROICHI_SHOP_ID ? goroichiPosition(seat) : null;
