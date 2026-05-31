@@ -26,7 +26,7 @@ const SignupPage = () => {
     // Normalize invite code: trim whitespace, case-insensitive "admin" shortcut
     let normalizedCode = inviteCode.trim();
     if (normalizedCode.toLowerCase() === "admin") {
-      normalizedCode = "TASTE-DIAMOND-001";
+      normalizedCode = "YOYAKU-DIAMOND-001";
     } else {
       normalizedCode = normalizedCode.toUpperCase();
     }
@@ -166,7 +166,7 @@ const SignupPage = () => {
               <Input
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-                placeholder="例: TASTE-DIAMOND-001"
+                placeholder="例: YOYAKU-DIAMOND-001"
                 maxLength={50}
               />
               <div className="flex items-start gap-1.5 mt-1.5">

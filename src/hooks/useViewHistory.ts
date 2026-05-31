@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 
-const STORAGE_KEY = "tasteclip_view_history";
+const STORAGE_KEY = "yoyaku_view_history";
 const MAX_HISTORY = 15;
 
 export interface ViewedRestaurant {
