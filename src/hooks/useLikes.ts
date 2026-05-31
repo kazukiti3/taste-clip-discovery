@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 
-const STORAGE_KEY = "tasteclip_likes";
+const STORAGE_KEY = "yoyaku_likes";
 
 export interface LikedRestaurant {
   shopId: string;
