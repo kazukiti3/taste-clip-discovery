@@ -71,7 +71,7 @@ const InviteCodeUpgrade = ({ upgradeWithCode }: Props) => {
           <Input
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="例: TASTE-DIAMOND-001"
+            placeholder="例: YOYAKU-DIAMOND-001"
             className="text-xs h-9"
             maxLength={50}
           />
