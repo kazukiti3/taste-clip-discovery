@@ -12,13 +12,15 @@ import ReservationSearchPage from "./pages/ReservationSearchPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import ShopDetailPage from "./pages/ShopDetailPage";
+import GoroichiPrototype from "./pages/GoroichiPrototype";
+import GoroichiStaffPage from "./pages/GoroichiStaffPage";
 import BottomNav from "./components/BottomNav";
 import { useSwipeBack } from "./hooks/useSwipeBack";
 import SwipeBackIndicator from "./components/SwipeBackIndicator";
 
 const queryClient = new QueryClient();
 
-const HIDE_NAV_ROUTES = ["/admin", "/admin/login"];
+const HIDE_NAV_ROUTES = ["/admin", "/admin/login", "/goroichi"];
 
 const AppLayout = () => {
   const location = useLocation();
@@ -40,6 +42,8 @@ const AppLayout = () => {
       <SwipeBackIndicator swipeDx={swipeDx} />
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/goroichi" element={<GoroichiPrototype />} />
+        <Route path="/goroichi/staff" element={<GoroichiStaffPage />} />
         <Route path="/shop/:id" element={<ShopDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
